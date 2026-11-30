@@ -5,7 +5,7 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings }
+public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings, Export, Strip }
 
 // Acciones sobre la selección: eliminar, rotar, redimensionar, renombrar, mover, álbumes y análisis.
 public partial class MainWindowViewModel
@@ -23,10 +23,13 @@ public partial class MainWindowViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDialogOpen), nameof(IsDeleteDialog), nameof(IsRotateDialog),
-        nameof(IsResizeDialog), nameof(IsRenameDialog), nameof(IsNewAlbumDialog), nameof(IsSettingsDialog))]
+        nameof(IsResizeDialog), nameof(IsRenameDialog), nameof(IsNewAlbumDialog), nameof(IsSettingsDialog),
+        nameof(IsExportDialog), nameof(IsStripDialog))]
     private DialogKind _dialog;
 
     public bool IsSettingsDialog => Dialog == DialogKind.Settings;
+    public bool IsExportDialog => Dialog == DialogKind.Export;
+    public bool IsStripDialog => Dialog == DialogKind.Strip;
 
     public bool IsDialogOpen => Dialog != DialogKind.None;
     public bool IsDeleteDialog => Dialog == DialogKind.Delete;
@@ -49,6 +52,12 @@ public partial class MainWindowViewModel
         AnalyzeCommand.NotifyCanExecuteChanged();
         OpenNewAlbumForSelectionCommand.NotifyCanExecuteChanged();
         CompareCommand.NotifyCanExecuteChanged();
+        OpenExportCommand.NotifyCanExecuteChanged();
+        PrintCommand.NotifyCanExecuteChanged();
+        AskStripCommand.NotifyCanExecuteChanged();
+        CopyToClipboardCommand.NotifyCanExecuteChanged();
+        OpenEditorCommand.NotifyCanExecuteChanged();
+        ShowOnMapCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsBusyChanged(bool value)

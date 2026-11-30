@@ -51,6 +51,27 @@ public static class JpegOrientation
         return true;
     }
 
+    /// <summary>Pone la orientación EXIF de un JPEG en memoria a 1 (normal), si la tiene.</summary>
+    public static void ResetOrientation(byte[] b)
+    {
+        if (b.Length < 4 || b[0] != 0xFF || b[1] != 0xD8) return;
+        long pos = 2;
+        while (pos + 4 <= b.Length && b[pos] == 0xFF)
+        {
+            byte marker = b[pos + 1];
+            if (marker is 0xDA or 0xD9) return;
+            int len = b[pos + 2] << 8 | b[pos + 3];
+            if (len < 2 || pos + 2 + len > b.Length) return;
+            if (marker == 0xE1 && len >= 16 && b.AsSpan((int)pos + 4, 6).SequenceEqual("Exif\0\0"u8)
+                && TryFindOrientation(b, pos + 10, len - 8, out long at, out bool le))
+            {
+                if (le) { b[at] = 1; b[at + 1] = 0; } else { b[at] = 0; b[at + 1] = 1; }
+                return;
+            }
+            pos += 2 + len;
+        }
+    }
+
     /// <summary>Añade a un JPEG sin EXIF un bloque mínimo con la orientación indicada (tras APP0 si lo hay).</summary>
     public static byte[] WithOrientation(byte[] jpegWithoutExif, int orientation)
     {

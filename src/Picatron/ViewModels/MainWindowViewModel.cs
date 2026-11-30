@@ -118,6 +118,14 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void ApplyFilter()
     {
+        if (IsDuplicatesMode)
+        {
+            // Cambiar de carpeta, catálogo o filtro sale del modo duplicados.
+            IsDuplicatesMode = false;
+            _duplicateGroup = null;
+            _duplicateGroups = new();
+            GalleryLayoutChanged?.Invoke();
+        }
         var visible = Sorted(_all.Where(Matches));
         _matchCount = visible.Count;
         var keep = visible.ToHashSet();

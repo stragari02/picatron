@@ -15,6 +15,7 @@
     <DataTemplate x:Key="CardTemplate" x:DataType="vm:ImageItemViewModel">
       <Border Classes="card" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped" ToolTip.Tip="{Binding Path}"
               ContextRequested="OnCardContextRequested" PointerPressed="OnCardPointerPressed"
+              PointerMoved="OnCardPointerMoved" PointerReleased="OnCardPointerReleased"
               EffectiveViewportChanged="OnCardViewportChanged" SizeChanged="OnCardSizeChanged"
               AutomationProperties.Name="{Binding Name}">
         <c:AspectBox Ratio="{Binding AspectRatio}">
@@ -197,7 +198,8 @@
             <Expander.Header>
               <TextBlock Text="Carpetas" FontWeight="SemiBold" />
             </Expander.Header>
-            <TreeView ItemsSource="{Binding FolderRoots}" SelectedItem="{Binding SelectedFolder}">
+            <TreeView ItemsSource="{Binding FolderRoots}" SelectedItem="{Binding SelectedFolder}" x:Name="FolderTreeView"
+                      DragDrop.AllowDrop="True">
               <TreeView.Styles>
                 <Style Selector="TreeViewItem" x:DataType="vm:FolderNodeViewModel">
                   <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
@@ -379,7 +381,7 @@
 
       <GridSplitter Grid.Column="1" Width="3" Background="#111216" ResizeDirection="Columns" />
 
-      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*">
+      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*">
       <!-- Barra de la galería: búsqueda, filtros, orden y agrupación -->
       <Border Grid.Row="0" Background="#1A1B20" Padding="12,8" BorderBrush="#24262C" BorderThickness="0,0,0,1">
         <Grid ColumnDefinitions="*,Auto" x:Name="GalleryToolbar">
@@ -407,8 +409,20 @@
         </Grid>
       </Border>
 
+      <!-- Modo duplicados -->
+      <Border Grid.Row="1" IsVisible="{Binding IsDuplicatesMode}" Background="#2E2A1A" Padding="12,8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding DuplicatesSummary}" VerticalAlignment="Center" Foreground="#F2C94C" TextWrapping="Wrap" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="Seleccionar copias sobrantes" Command="{Binding SelectDuplicateCopiesCommand}"
+                    ToolTip.Tip="Todas menos la de mayor resolución de cada grupo" />
+            <Button Content="Salir de duplicados" Command="{Binding ExitDuplicatesCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
       <!-- Barra de acciones sobre la selección -->
-      <Border Grid.Row="1" IsVisible="{Binding HasSelection}" Background="#20232A" Padding="12,8"
+      <Border Grid.Row="2" IsVisible="{Binding HasSelection}" Background="#20232A" Padding="12,8"
               BorderBrush="#2C2F37" BorderThickness="0,0,0,1">
         <Grid ColumnDefinitions="Auto,*,Auto">
           <TextBlock Text="{Binding SelectionSummary}" VerticalAlignment="Top" FontWeight="SemiBold" Margin="4,8,16,0" />
@@ -425,8 +439,21 @@
               <Button Content="Mover a carpeta…" Command="{Binding MoveToFolderCommand}" />
               <Button Content="Álbum ▾" Click="OnAlbumMenuClick" />
               <Button Content="Comparar" ToolTip.Tip="Ver dos imágenes lado a lado (selecciona exactamente 2)" Command="{Binding CompareCommand}" />
-              <Button Content="▶ Presentación" Command="{Binding StartSlideshowCommand}" />
               <Button Content="Analizar" ToolTip.Tip="Cabecera y metadatos; con modo dev, también datos ocultos" Command="{Binding AnalyzeCommand}" />
+              <Button Content="Más ▾">
+                <Button.Flyout>
+                  <MenuFlyout>
+                    <MenuItem Header="Copiar (Ctrl+C)" Command="{Binding CopyToClipboardCommand}" />
+                    <MenuItem Header="Exportar a carpeta o ZIP…" Command="{Binding OpenExportCommand}" />
+                    <MenuItem Header="Imprimir…" Command="{Binding PrintCommand}" />
+                    <MenuItem Header="Limpiar metadatos (privacidad)…" Command="{Binding AskStripCommand}" />
+                    <MenuItem Header="Buscar duplicados en la selección" Command="{Binding FindDuplicatesCommand}" />
+                    <MenuItem Header="Editar (recortar y ajustar)…" Command="{Binding OpenEditorCommand}" />
+                    <MenuItem Header="Ver en el mapa" Command="{Binding ShowOnMapCommand}" />
+                    <MenuItem Header="▶ Presentación" Command="{Binding StartSlideshowCommand}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
               <Button Content="Eliminar" Foreground="#FF8A8A" ToolTip.Tip="Enviar a la papelera (Supr)" Command="{Binding AskDeleteCommand}" />
           </WrapPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
@@ -437,10 +464,10 @@
       </Border>
 
       <!-- Galería tipo mosaico (virtualizada: solo existen las tarjetas cercanas a la vista) -->
-      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" x:Name="GalleryScroll">
+      <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" x:Name="GalleryScroll">
         <c:VirtualGallery x:Name="Gallery" Items="{Binding Images}" ColumnWidth="{Binding ColumnWidth}" Spacing="14" Margin="16" />
       </ScrollViewer>
-      <TextBlock Grid.Row="2" Text="No hay imágenes que mostrar con este filtro." Foreground="#8A8F99"
+      <TextBlock Grid.Row="3" Text="No hay imágenes que mostrar con este filtro." Foreground="#8A8F99"
                  HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsGalleryEmpty}" />
       </Grid>
     </Grid>
@@ -492,6 +519,43 @@
         <TextBlock Text="{Binding SelectedInfo}" Foreground="#D0D3DA" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <Button Grid.Column="1" Classes="round" Content="Mostrar en carpeta" Command="{Binding RevealSelectedCommand}" />
       </Grid>
+    </Grid>
+
+    <!-- Editor: recorte y ajustes de color; guarda una copia nueva -->
+    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsEditorOpen}" Background="#F2111216" ColumnDefinitions="*,310">
+      <Panel Margin="24" x:Name="EditorArea" Background="Transparent" ClipToBounds="True"
+             PointerPressed="OnCropPressed" PointerMoved="OnCropMoved" PointerReleased="OnCropReleased">
+        <Image Source="{Binding EditorPreview}" Stretch="Uniform" x:Name="EditorImage" />
+        <Canvas IsHitTestVisible="False">
+          <Border x:Name="CropRect" BorderBrush="White" BorderThickness="2" Background="#18FFFFFF" IsVisible="False"
+                  BoxShadow="0 0 0 2000 #90000000" />
+        </Canvas>
+      </Panel>
+      <Border Grid.Column="1" Background="#1A1B20" Padding="18">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Editar" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding EditorItem.Name}" Foreground="#A0A4AE" TextTrimming="CharacterEllipsis" />
+          <TextBlock Classes="label" Text="Brillo" />
+          <Slider Minimum="-100" Maximum="100" Value="{Binding EditBrightness}" />
+          <TextBlock Classes="label" Text="Contraste" />
+          <Slider Minimum="-100" Maximum="100" Value="{Binding EditContrast}" />
+          <TextBlock Classes="label" Text="Saturación" />
+          <Slider Minimum="-100" Maximum="100" Value="{Binding EditSaturation}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="✨ Automático" Command="{Binding AutoAdjustCommand}" ToolTip.Tip="Estira el rango de luces y sombras" />
+            <Button Content="Restablecer" Command="{Binding ResetEditsCommand}" />
+          </StackPanel>
+          <TextBlock Classes="label" Text="Recorte: arrastra sobre la imagen" />
+          <ComboBox ItemsSource="{Binding CropAspects}" SelectedIndex="{Binding CropAspectIndex}" HorizontalAlignment="Stretch" />
+          <Button Content="Quitar recorte" Command="{Binding ClearCropCommand}" />
+          <TextBlock Text="Se guarda como una copia nueva («nombre (editada)»); el original no cambia."
+                     Foreground="#8A8F99" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="Cancelar" Command="{Binding CloseEditorCommand}" />
+            <Button Content="Guardar copia" Classes="accent" Command="{Binding SaveEditCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
     </Grid>
 
     <!-- Comparar dos imágenes: zoom y desplazamiento sincronizados -->
@@ -757,6 +821,35 @@
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
               <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
               <Button Content="Renombrar" Classes="accent" Command="{Binding ConfirmRenameCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Exportar -->
+          <StackPanel Spacing="10" IsVisible="{Binding IsExportDialog}">
+            <TextBlock Text="Exportar" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding SelectionSummary}" Foreground="#A0A4AE" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding ExportFolderText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Content="Elegir carpeta…" Command="{Binding PickExportFolderCommand}" />
+            </Grid>
+            <CheckBox Content="Como un solo archivo ZIP" IsChecked="{Binding ExportAsZip}" />
+            <CheckBox Content="Sin metadatos personales (GPS, cámara, fechas…)" IsChecked="{Binding ExportStripMetadata}" />
+            <TextBlock Text="Los originales no se modifican." Foreground="#8A8F99" FontSize="12" />
+            <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
+                       IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Exportar" Classes="accent" Command="{Binding ConfirmExportCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Limpiar metadatos -->
+          <StackPanel Spacing="12" IsVisible="{Binding IsStripDialog}">
+            <TextBlock Text="Limpiar metadatos" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding StripPrompt}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Limpiar" Classes="accent" Command="{Binding ConfirmStripCommand}" />
             </StackPanel>
           </StackPanel>
 

@@ -28,6 +28,9 @@ public partial class MainWindow : Window
             };
         UpdateAccordionRows();
 
+        EditorImage.SizeChanged += (_, _) => SyncCropRect();
+        FolderTreeView.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
+        FolderTreeView.AddHandler(DragDrop.DropEvent, OnTreeDrop);
         Gallery.ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)Resources["CardTemplate"]!;
         Gallery.AspectSelector = o => ((ImageItemViewModel)o).AspectRatio;
         // Una tarjeta que sale de la zona cercana a la vista libera su miniatura (salvo la imagen activa).
@@ -41,6 +44,8 @@ public partial class MainWindow : Window
             if (Vm is not { } vm) return;
             vm.PropertyChanged += OnViewModelPropertyChanged;
             vm.PickFolder = PickFolderAsync;
+            vm.CopyFilesToClipboard = CopyFilesAsync;
+            vm.ReadFilesFromClipboard = ReadClipboardFilesAsync;
             Gallery.GroupSelector = vm.GroupKey;
             vm.GalleryLayoutChanged += () =>
             {
@@ -81,6 +86,7 @@ public partial class MainWindow : Window
             Avalonia.Threading.Dispatcher.UIThread.Post(() => AlbumNameBox.Focus());
         if (e.PropertyName == nameof(MainWindowViewModel.Dialog) && Vm is { IsNewAlbumDialog: true })
             Avalonia.Threading.Dispatcher.UIThread.Post(() => SelectionAlbumBox.Focus());
+        if (e.PropertyName is nameof(MainWindowViewModel.EditCrop) or nameof(MainWindowViewModel.EditorPreview)) SyncCropRect();
         // Al pasar de imagen en el visor (o en la presentación) se quita el zoom, y al cerrarlo la galería
         // muestra la última imagen vista.
         if (e.PropertyName == nameof(MainWindowViewModel.Selected) && Vm is { } vm)
@@ -128,8 +134,76 @@ public partial class MainWindow : Window
         }
     }
 
-    // Arrastrar tarjetas (se completa en la fase de arrastrar y soltar).
-    private void OnCardPointerPressed(object? sender, PointerPressedEventArgs e) { }
+    // ── Arrastrar tarjetas: a una carpeta del árbol (mover; Ctrl = copiar) o a otra aplicación ──
+
+    private Point? _dragOrigin;
+
+    private void OnCardPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _dragOrigin = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ? e.GetPosition(this) : null;
+    }
+
+    private void OnCardPointerReleased(object? sender, PointerReleasedEventArgs e) => _dragOrigin = null;
+
+    private async void OnCardPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_dragOrigin is not { } origin || sender is not Control { DataContext: ImageItemViewModel item } || Vm is not { } vm) return;
+        var delta = e.GetPosition(this) - origin;
+        if (Math.Abs(delta.X) + Math.Abs(delta.Y) < 10) return;
+        _dragOrigin = null;
+        vm.EnsureSelected(item);
+        var data = new DataObject();
+#pragma warning disable CS0618 // FileNames: formato de lista de rutas que entiende el Explorador de Windows
+        data.Set(DataFormats.FileNames, vm.SelectedItems.Select(i => i.Path).ToList());
+#pragma warning restore CS0618
+        await DragDrop.DoDragDrop(e, data, DragDropEffects.Copy | DragDropEffects.Move);
+    }
+
+    private static IReadOnlyList<string> DroppedFiles(IDataObject data)
+    {
+#pragma warning disable CS0618
+        if (data.GetFileNames() is { } names) return names.ToList();
+#pragma warning restore CS0618
+        return data.GetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
+    }
+
+    private static FolderNodeViewModel? NodeAt(DragEventArgs e) =>
+        (e.Source as Control)?.DataContext as FolderNodeViewModel;
+
+    private void OnTreeDragOver(object? sender, DragEventArgs e)
+    {
+        bool copy = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        e.DragEffects = NodeAt(e) is { IsDrive: false } && DroppedFiles(e.Data).Count > 0
+            ? (copy ? DragDropEffects.Copy : DragDropEffects.Move)
+            : DragDropEffects.None;
+    }
+
+    private async void OnTreeDrop(object? sender, DragEventArgs e)
+    {
+        if (NodeAt(e) is not { } node || Vm is not { } vm) return;
+        var files = DroppedFiles(e.Data);
+        if (files.Count == 0) return;
+        await vm.DropFilesAsync(files, node.Path, copy: e.KeyModifiers.HasFlag(KeyModifiers.Control));
+    }
+
+    private async Task CopyFilesAsync(IReadOnlyList<string> paths)
+    {
+        if (Clipboard is null) return;
+        var data = new DataObject();
+#pragma warning disable CS0618
+        data.Set(DataFormats.FileNames, paths.ToList());
+#pragma warning restore CS0618
+        await Clipboard.SetDataObjectAsync(data);
+    }
+
+    private async Task<IReadOnlyList<string>> ReadClipboardFilesAsync()
+    {
+        if (Clipboard is null) return [];
+#pragma warning disable CS0618
+        if (await Clipboard.GetDataAsync(DataFormats.FileNames) is IEnumerable<string> names) return names.ToList();
+#pragma warning restore CS0618
+        return [];
+    }
 
     // Menú contextual: actúa sobre la selección (si la tarjeta no estaba seleccionada, pasa a ser la única).
     private void OnCardContextRequested(object? sender, ContextRequestedEventArgs e)
@@ -154,6 +228,12 @@ public partial class MainWindow : Window
         foreach (var entry in AlbumMenuItems(vm)) album.Items.Add(entry);
         menu.Items.Add(album);
         menu.Items.Add(Item(vm.DevMode ? "Analizar (modo dev)" : "Analizar", () => vm.AnalyzeCommand.Execute(null)));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Copiar", async () => await vm.CopyToClipboardCommand.ExecuteAsync(null)));
+        menu.Items.Add(Item("Exportar…", () => vm.OpenExportCommand.Execute(null)));
+        menu.Items.Add(Item("Imprimir…", () => vm.PrintCommand.Execute(null)));
+        menu.Items.Add(Item("Limpiar metadatos…", () => vm.AskStripCommand.Execute(null)));
+        if (n == 1) menu.Items.Add(Item("Editar…", () => vm.OpenEditorCommand.Execute(null)));
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(n == 1 ? "Eliminar" : $"Eliminar {n} imágenes", () => vm.AskDeleteCommand.Execute(null)));
         menu.Open(card);
@@ -316,6 +396,75 @@ public partial class MainWindow : Window
         ApplyViewerTransform();
     }
 
+    // ── Recorte en el editor ──
+
+    private Point? _cropStart;
+
+    /// <summary>Rectángulo donde se dibuja la imagen dentro del área del editor (Stretch=Uniform la centra).</summary>
+    private Rect EditorImageRect()
+    {
+        var b = EditorImage.Bounds;
+        if (Vm?.EditorPreview is not { } src || b.Width <= 0) return default;
+        var size = src.Size;
+        if (size.Width <= 0) return default;
+        double s = Math.Min(b.Width / size.Width, b.Height / size.Height);
+        double w = size.Width * s, h = size.Height * s;
+        return new Rect(b.X + (b.Width - w) / 2, b.Y + (b.Height - h) / 2, w, h);
+    }
+
+    private void OnCropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var p = e.GetPosition(EditorArea);
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || !EditorImageRect().Contains(p)) return;
+        _cropStart = p;
+        e.Pointer.Capture(EditorArea);
+    }
+
+    private void OnCropMoved(object? sender, PointerEventArgs e)
+    {
+        if (_cropStart is not { } start || Vm is not { } vm) return;
+        var img = EditorImageRect();
+        var p = e.GetPosition(EditorArea);
+        double x2 = Math.Clamp(p.X, img.X, img.Right), y2 = Math.Clamp(p.Y, img.Y, img.Bottom);
+        double w = x2 - start.X, h = y2 - start.Y;
+        if (vm.CropAspect is { } aspect && Math.Abs(w) > 1)
+        {
+            // Se ajusta el alto a la proporción y, si se sale de la imagen, se reduce el ancho.
+            h = Math.Sign(h == 0 ? 1 : h) * Math.Abs(w) / aspect;
+            double maxH = h > 0 ? img.Bottom - start.Y : start.Y - img.Y;
+            if (Math.Abs(h) > maxH) { h = Math.Sign(h) * maxH; w = Math.Sign(w) * maxH * aspect; }
+        }
+        ShowCrop(new Rect(Math.Min(start.X, start.X + w), Math.Min(start.Y, start.Y + h), Math.Abs(w), Math.Abs(h)));
+    }
+
+    private void OnCropReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_cropStart is null || Vm is not { } vm) return;
+        _cropStart = null;
+        e.Pointer.Capture(null);
+        var r = new Rect(Canvas.GetLeft(CropRect), Canvas.GetTop(CropRect), CropRect.Width, CropRect.Height);
+        var img = EditorImageRect();
+        if (!CropRect.IsVisible || r.Width < 8 || r.Height < 8 || img.Width <= 0) { vm.EditCrop = null; CropRect.IsVisible = false; return; }
+        vm.EditCrop = new Rect((r.X - img.X) / img.Width, (r.Y - img.Y) / img.Height, r.Width / img.Width, r.Height / img.Height);
+    }
+
+    private void ShowCrop(Rect r)
+    {
+        Canvas.SetLeft(CropRect, r.X);
+        Canvas.SetTop(CropRect, r.Y);
+        CropRect.Width = r.Width;
+        CropRect.Height = r.Height;
+        CropRect.IsVisible = r.Width > 1 && r.Height > 1;
+    }
+
+    /// <summary>Vuelve a colocar el rectángulo de recorte (p. ej. al cambiar el tamaño de la ventana).</summary>
+    private void SyncCropRect()
+    {
+        if (Vm?.EditCrop is not { } c) { CropRect.IsVisible = false; return; }
+        var img = EditorImageRect();
+        ShowCrop(new Rect(img.X + c.X * img.Width, img.Y + c.Y * img.Height, c.Width * img.Width, c.Height * img.Height));
+    }
+
     private WindowState _stateBeforeFullscreen = WindowState.Normal;
 
     private void OnFullscreenClick(object? sender, RoutedEventArgs e) => ToggleFullscreen();
@@ -343,6 +492,12 @@ public partial class MainWindow : Window
         if (vm.Inspector.IsOpen)
         {
             if (e.Key == Key.Escape) { vm.Inspector.CloseCommand.Execute(null); e.Handled = true; }
+            return;
+        }
+
+        if (vm.IsEditorOpen)
+        {
+            if (e.Key == Key.Escape) { vm.CloseEditorCommand.Execute(null); e.Handled = true; }
             return;
         }
 
@@ -385,6 +540,8 @@ public partial class MainWindow : Window
         {
             case Key.A when ctrl: vm.SelectAllCommand.Execute(null); break;
             case Key.Z when ctrl && vm.UndoCommand.CanExecute(null): await vm.UndoCommand.ExecuteAsync(null); break;
+            case Key.C when ctrl && vm.CopyToClipboardCommand.CanExecute(null): await vm.CopyToClipboardCommand.ExecuteAsync(null); break;
+            case Key.V when ctrl: await vm.PasteFromClipboardCommand.ExecuteAsync(null); break;
             case Key.Escape when vm.HasSelection: vm.ClearSelectionCommand.Execute(null); break;
             case Key.Delete when vm.AskDeleteCommand.CanExecute(null): vm.AskDeleteCommand.Execute(null); break;
             case Key.F2 when vm.OpenRenameCommand.CanExecute(null): vm.OpenRenameCommand.Execute(null); break;
