@@ -7,6 +7,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{024E32D6-DAE
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Picatron", "src\Picatron\Picatron.csproj", "{A7CCCB04-1F4A-42C0-9B76-066F2F1B39C0}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{5BBBB9BA-98F6-4B35-BE4D-E4B1623E1CFA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Picatron.Tests", "tests\Picatron.Tests\Picatron.Tests.csproj", "{4841B382-0009-47ED-ACA8-7D99AB7BB564}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,8 +24,13 @@ Global
 		{A7CCCB04-1F4A-42C0-9B76-066F2F1B39C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A7CCCB04-1F4A-42C0-9B76-066F2F1B39C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A7CCCB04-1F4A-42C0-9B76-066F2F1B39C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4841B382-0009-47ED-ACA8-7D99AB7BB564}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4841B382-0009-47ED-ACA8-7D99AB7BB564}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4841B382-0009-47ED-ACA8-7D99AB7BB564}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4841B382-0009-47ED-ACA8-7D99AB7BB564}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{A7CCCB04-1F4A-42C0-9B76-066F2F1B39C0} = {024E32D6-DAE7-4548-B3AA-12DD8A711073}
+		{4841B382-0009-47ED-ACA8-7D99AB7BB564} = {5BBBB9BA-98F6-4B35-BE4D-E4B1623E1CFA}
 	EndGlobalSection
 EndGlobal
