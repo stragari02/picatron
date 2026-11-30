@@ -102,6 +102,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private bool Matches(ImageItemViewModel item)
     {
+        if (!MatchesFilters(item)) return false;
         if (SelectedCatalog is { IsAlbum: true, Filter: { } inAlbum }) return inAlbum(item);
         if (SelectedFolder is { } folder && !IsInFolder(item, folder.Path)) return false;
         if (SelectedCatalog is { Filter: { } filter } && !filter(item)) return false;
@@ -150,6 +151,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         var parts = new List<string> { SelectedFolder?.Name ?? "todas las unidades" };
         if (SelectedCatalog is { IsAll: false, IsHeader: false } c) parts.Add(c.Name);
+        if (HasActiveFilters) parts.Add(string.IsNullOrWhiteSpace(SearchText) ? "con filtros" : $"«{SearchText.Trim()}»");
         var where = string.Join(" · ", parts);
         Status = _matchCount > Images.Count
             ? $"Mostrando {Images.Count:N0} de {_matchCount:N0} imágenes · {where} — elige una subcarpeta para ver el resto{scanning}"

@@ -327,7 +327,21 @@
       <!-- Barra de la galería: búsqueda, filtros, orden y agrupación -->
       <Border Grid.Row="0" Background="#1A1B20" Padding="12,8" BorderBrush="#24262C" BorderThickness="0,0,0,1">
         <Grid ColumnDefinitions="*,Auto" x:Name="GalleryToolbar">
-          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" x:Name="FilterBar" />
+          <WrapPanel Grid.Column="0" Orientation="Horizontal" x:Name="FilterBar">
+            <WrapPanel.Styles>
+              <Style Selector="WrapPanel#FilterBar > :is(Control)">
+                <Setter Property="Margin" Value="0,2,8,2" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+              </Style>
+            </WrapPanel.Styles>
+            <TextBox x:Name="SearchBox" Text="{Binding SearchText}" Watermark="🔍  Buscar por nombre, carpeta o etiqueta (Ctrl+F)"
+                     Width="300" />
+            <CalendarDatePicker SelectedDate="{Binding DateFrom}" Watermark="Desde" Width="130" />
+            <CalendarDatePicker SelectedDate="{Binding DateTo}" Watermark="Hasta" Width="130" />
+            <ComboBox ItemsSource="{Binding SizeFilterOptions}" SelectedIndex="{Binding SizeFilter}" Width="150" />
+            <ComboBox ItemsSource="{Binding ShapeFilterOptions}" SelectedIndex="{Binding ShapeFilter}" Width="170" />
+            <Button Content="✕ Quitar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
+          </WrapPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <TextBlock Text="Ordenar" Foreground="#A0A4AE" VerticalAlignment="Center" />
             <ComboBox ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" MinWidth="210" />

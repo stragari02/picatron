@@ -37,6 +37,15 @@ public partial class ImageItemViewModel : ObservableObject
     public int PixelWidth { get; private set; }
     public int PixelHeight { get; private set; }
 
+    /// <summary>Etiquetas del usuario (se guardan en la biblioteca).</summary>
+    [ObservableProperty] private IReadOnlyList<string>? _tags;
+
+    /// <summary>Valoración de 0 a 5 estrellas.</summary>
+    [ObservableProperty] private int _rating;
+
+    /// <summary>Marcada como favorita.</summary>
+    [ObservableProperty] private bool _isFavorite;
+
     /// <summary>Huella perceptual (dHash) para encontrar duplicados; 0 = sin calcular.</summary>
     public ulong Hash { get; set; }
 

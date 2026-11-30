@@ -282,6 +282,9 @@ public partial class MainWindow : Window
             return;
         }
 
+        bool ctrlKey = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+        if (e.Key == Key.F && ctrlKey) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
+
         // Galería. No interferir mientras se escribe en un campo de texto.
         if (e.Source is TextBox) return;
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);

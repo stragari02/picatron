@@ -1,0 +1,106 @@
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Picatron.ViewModels;
+
+// Búsqueda por texto y filtros (fechas, tamaño, forma). Se combinan con la carpeta y el catálogo.
+public partial class MainWindowViewModel
+{
+    public string[] SizeFilterOptions { get; } = ["Cualquier tamaño", "Más de 100 KB", "Más de 1 MB", "Más de 5 MB", "Menos de 100 KB"];
+    public string[] ShapeFilterOptions { get; } = ["Cualquier forma", "Horizontales", "Verticales", "Cuadradas", "Grandes (≥ 12 MP)", "Pequeñas (< 0,5 MP)"];
+
+    [ObservableProperty] private string _searchText = string.Empty;
+    [ObservableProperty] private DateTime? _dateFrom;
+    [ObservableProperty] private DateTime? _dateTo;
+    [ObservableProperty] private int _sizeFilter;
+    [ObservableProperty] private int _shapeFilter;
+
+    public bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(SearchText) || DateFrom is not null || DateTo is not null || SizeFilter != 0 || ShapeFilter != 0;
+
+    private DispatcherTimer? _searchDebounce;
+    private string[] _searchTerms = [];
+
+    partial void OnSearchTextChanged(string value)
+    {
+        // Espera a que se deje de escribir un momento antes de filtrar.
+        _searchDebounce ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _searchDebounce.Stop();
+        _searchDebounce.Tick -= OnSearchTick;
+        _searchDebounce.Tick += OnSearchTick;
+        _searchDebounce.Start();
+    }
+
+    private void OnSearchTick(object? sender, EventArgs e)
+    {
+        _searchDebounce?.Stop();
+        _searchTerms = SearchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        FiltersChanged();
+    }
+
+    partial void OnDateFromChanged(DateTime? value) => FiltersChanged();
+    partial void OnDateToChanged(DateTime? value) => FiltersChanged();
+    partial void OnSizeFilterChanged(int value) => FiltersChanged();
+    partial void OnShapeFilterChanged(int value) => FiltersChanged();
+
+    private void FiltersChanged()
+    {
+        OnPropertyChanged(nameof(HasActiveFilters));
+        ApplyFilter();
+    }
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        _searchTerms = [];
+#pragma warning disable MVVMTK0034 // se ponen todos a cero y se filtra una sola vez
+        _searchText = string.Empty; _dateFrom = null; _dateTo = null; _sizeFilter = 0; _shapeFilter = 0;
+#pragma warning restore MVVMTK0034
+        OnPropertyChanged(nameof(SearchText));
+        OnPropertyChanged(nameof(DateFrom));
+        OnPropertyChanged(nameof(DateTo));
+        OnPropertyChanged(nameof(SizeFilter));
+        OnPropertyChanged(nameof(ShapeFilter));
+        FiltersChanged();
+    }
+
+    /// <summary>¿Cumple la búsqueda y los filtros? (la carpeta y el catálogo se comprueban aparte).</summary>
+    private bool MatchesFilters(ImageItemViewModel i)
+    {
+        foreach (var term in _searchTerms)
+            if (!i.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase) &&
+                !i.Folder.Contains(term, StringComparison.CurrentCultureIgnoreCase) &&
+                !(i.Tags?.Any(t => t.Contains(term, StringComparison.CurrentCultureIgnoreCase)) ?? false))
+                return false;
+
+        if (DateFrom is { } from && i.Modified.Date < from.Date) return false;
+        if (DateTo is { } to && i.Modified.Date > to.Date) return false;
+
+        switch (SizeFilter)
+        {
+            case 1 when i.Size <= 100 * 1024: return false;
+            case 2 when i.Size <= 1024 * 1024: return false;
+            case 3 when i.Size <= 5 * 1024 * 1024: return false;
+            case 4 when i.Size >= 100 * 1024: return false;
+        }
+
+        if (ShapeFilter != 0)
+        {
+            // Sin dimensiones conocidas, se usa la proporción de la miniatura.
+            double ratio = i.PixelWidth > 0 ? (double)i.PixelHeight / i.PixelWidth : i.AspectRatio;
+            long pixels = (long)Math.Max(0, i.PixelWidth) * Math.Max(0, i.PixelHeight);
+            bool ok = ShapeFilter switch
+            {
+                1 => ratio < 0.9,
+                2 => ratio > 1.1,
+                3 => ratio is >= 0.9 and <= 1.1,
+                4 => pixels >= 12_000_000,
+                5 => pixels is > 0 and < 500_000,
+                _ => true,
+            };
+            if (!ok) return false;
+        }
+        return true;
+    }
+}
