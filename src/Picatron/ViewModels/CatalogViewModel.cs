@@ -51,6 +51,34 @@ public class CatalogViewModel
         int shots = images.Count(screenshots);
         if (shots > 0) list.Add(new("screenshots", "Capturas de pantalla", shots, screenshots));
 
+        Func<ImageItemViewModel, bool> favorites = i => i.IsFavorite;
+        list.Add(new("favorites", "♥ Favoritas", images.Count(favorites), favorites));
+
+        var rated = images.Where(i => i.Rating > 0).GroupBy(i => i.Rating).OrderByDescending(g => g.Key).ToList();
+        if (rated.Count > 0)
+        {
+            list.Add(Header("Por valoración"));
+            foreach (var g in rated)
+            {
+                int stars = g.Key;
+                list.Add(new("rating:" + stars, new string('★', stars) + new string('☆', 5 - stars), g.Count(), i => i.Rating == stars));
+            }
+        }
+
+        var tags = images.Where(i => i.Tags is not null).SelectMany(i => i.Tags!)
+            .GroupBy(t => t, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (tags.Count > 0)
+        {
+            list.Add(Header("Etiquetas"));
+            foreach (var g in tags)
+            {
+                string tag = g.Key;
+                list.Add(new("tag:" + tag, "# " + tag, g.Count(),
+                    i => i.Tags?.Contains(tag, StringComparer.CurrentCultureIgnoreCase) ?? false));
+            }
+        }
+
         list.Add(Header("Álbumes"));
         foreach (var album in albums.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {

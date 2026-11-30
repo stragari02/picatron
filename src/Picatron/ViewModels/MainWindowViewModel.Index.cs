@@ -124,6 +124,7 @@ public partial class MainWindowViewModel
         var matching = new List<ImageItemViewModel>();
         foreach (var item in list)
         {
+            ApplyNotes(item);
             _all.Add(item);
             _byPath[item.Path] = item;
             if (Matches(item)) matching.Add(item);

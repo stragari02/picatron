@@ -41,7 +41,12 @@ public partial class ImageItemViewModel : ObservableObject
     [ObservableProperty] private IReadOnlyList<string>? _tags;
 
     /// <summary>Valoración de 0 a 5 estrellas.</summary>
-    [ObservableProperty] private int _rating;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RatingText), nameof(HasRating))]
+    private int _rating;
+
+    public string RatingText => new('★', Rating);
+    public bool HasRating => Rating > 0;
 
     /// <summary>Marcada como favorita.</summary>
     [ObservableProperty] private bool _isFavorite;

@@ -9,6 +9,8 @@
         Background="#16171B">
 
   <Window.Resources>
+    <c:StarBrushConverter x:Key="StarBrush" />
+    <c:FavoriteBrushConverter x:Key="FavoriteBrush" />
     <!-- Tarjeta de la galería (la crea y reutiliza VirtualGallery) -->
     <DataTemplate x:Key="CardTemplate" x:DataType="vm:ImageItemViewModel">
       <Border Classes="card" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped" ToolTip.Tip="{Binding Path}"
@@ -47,6 +49,15 @@
               </Border.Background>
               <TextBlock Text="{Binding Name}" Foreground="White" FontSize="12" TextTrimming="CharacterEllipsis" />
             </Border>
+            <!-- Favorita y valoración -->
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,8" HorizontalAlignment="Left" VerticalAlignment="Top">
+              <Border Background="#A0000000" CornerRadius="9" Padding="6,1" IsVisible="{Binding IsFavorite}">
+                <TextBlock Text="♥" Foreground="#FF5C7A" FontSize="13" />
+              </Border>
+              <Border Background="#A0000000" CornerRadius="9" Padding="6,1" IsVisible="{Binding HasRating}">
+                <TextBlock Text="{Binding RatingText}" Foreground="#F2C94C" FontSize="12" />
+              </Border>
+            </StackPanel>
             <!-- Marco de la imagen seleccionada -->
             <Border CornerRadius="14" BorderThickness="3" BorderBrush="#5AA9FF" IsVisible="{Binding IsSelected}" />
           </Panel>
@@ -292,6 +303,51 @@
                   <Border CornerRadius="8" ClipToBounds="True" Background="#24262D" MaxHeight="170" Margin="0,0,0,4">
                     <Image Source="{Binding Current.Thumbnail}" Stretch="Uniform" />
                   </Border>
+                  <!-- Valoración y favorita (se aplican a toda la selección) -->
+                  <StackPanel Orientation="Horizontal" Spacing="0" Margin="0,4,0,0">
+                    <StackPanel.Styles>
+                      <Style Selector="Button.star">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Padding" Value="3,0" />
+                        <Setter Property="FontSize" Value="22" />
+                      </Style>
+                    </StackPanel.Styles>
+                    <Button Classes="star" Content="★" ToolTip.Tip="1 estrella (tecla 1)" Command="{Binding SetRatingCommand}" CommandParameter="1"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=1}" />
+                    <Button Classes="star" Content="★" ToolTip.Tip="2 estrellas (tecla 2)" Command="{Binding SetRatingCommand}" CommandParameter="2"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=2}" />
+                    <Button Classes="star" Content="★" ToolTip.Tip="3 estrellas (tecla 3)" Command="{Binding SetRatingCommand}" CommandParameter="3"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=3}" />
+                    <Button Classes="star" Content="★" ToolTip.Tip="4 estrellas (tecla 4)" Command="{Binding SetRatingCommand}" CommandParameter="4"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=4}" />
+                    <Button Classes="star" Content="★" ToolTip.Tip="5 estrellas (tecla 5)" Command="{Binding SetRatingCommand}" CommandParameter="5"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=5}" />
+                    <Button Classes="star" Content="♥" ToolTip.Tip="Favorita (tecla F)" Margin="10,0,0,0" Command="{Binding ToggleFavoriteCommand}"
+                            Foreground="{Binding Current.IsFavorite, Converter={StaticResource FavoriteBrush}}" />
+                  </StackPanel>
+                  <TextBlock Classes="label" Text="Etiquetas" />
+                  <ItemsControl ItemsSource="{Binding Current.Tags}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Background="#2C3340" CornerRadius="10" Padding="8,2,2,2" Margin="0,2,6,2">
+                          <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" />
+                            <Button Content="✕" Padding="5,0" FontSize="10" Background="Transparent" ToolTip.Tip="Quitar etiqueta"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveTagCommand}"
+                                    CommandParameter="{Binding}" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBox Text="{Binding NewTag}" Watermark="Añadir etiqueta y pulsar Intro" FontSize="12" Margin="0,4,0,0">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding AddTagCommand}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
                   <TextBlock Classes="label" Text="Nombre" />
                   <TextBlock Classes="value" Text="{Binding Current.Name}" />
                   <Grid ColumnDefinitions="*,*">

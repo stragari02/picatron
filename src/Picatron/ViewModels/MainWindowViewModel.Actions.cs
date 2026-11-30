@@ -522,6 +522,7 @@ public partial class MainWindowViewModel
                 albumsChanged = true;
                 if (fresh is not null) album.Paths.Add(fresh.Path);
             }
+            MoveNotes(old, fresh);
             replaced[old] = fresh;
         }
 
@@ -536,6 +537,7 @@ public partial class MainWindowViewModel
         }
 
         if (albumsChanged) SaveAlbums();
+        _library.Save();
         _indexDirty = true;
 
         // La selección se conserva: las imágenes cambiadas pasan a su versión nueva y las borradas salen.

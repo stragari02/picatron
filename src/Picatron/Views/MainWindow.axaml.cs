@@ -388,6 +388,9 @@ public partial class MainWindow : Window
             case Key.Escape when vm.HasSelection: vm.ClearSelectionCommand.Execute(null); break;
             case Key.Delete when vm.AskDeleteCommand.CanExecute(null): vm.AskDeleteCommand.Execute(null); break;
             case Key.F2 when vm.OpenRenameCommand.CanExecute(null): vm.OpenRenameCommand.Execute(null); break;
+            case >= Key.D0 and <= Key.D5 when !ctrl && vm.HasSelection: vm.SetRatingCommand.Execute(((int)(e.Key - Key.D0)).ToString()); break;
+            case >= Key.NumPad0 and <= Key.NumPad5 when vm.HasSelection: vm.SetRatingCommand.Execute(((int)(e.Key - Key.NumPad0)).ToString()); break;
+            case Key.F when !ctrl && vm.HasSelection: vm.ToggleFavoriteCommand.Execute(null); break;
             default: return;
         }
         e.Handled = true;
