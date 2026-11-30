@@ -484,7 +484,11 @@ public partial class MainWindowViewModel
     // ── Análisis ──────────────────────────────────────────────────
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private void Analyze() => Inspector.Start(SelectedItems, DevMode);
+    private void Analyze()
+    {
+        Inspector.PickFolder = PickFolder;
+        Inspector.Start(SelectedItems, DevMode);
+    }
 
     // ── Aplicar cambios de archivos al índice ────────────────────
 

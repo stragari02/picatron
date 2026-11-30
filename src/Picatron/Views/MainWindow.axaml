@@ -462,7 +462,8 @@
           </WrapPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
             <Button Content="Seleccionar todo" ToolTip.Tip="Ctrl+A" Command="{Binding SelectAllCommand}" />
-            <Button Content="✕" ToolTip.Tip="Quitar la selección (Esc)" Command="{Binding ClearSelectionCommand}" />
+            <Button Content="✕" ToolTip.Tip="Quitar la selección (Esc)" Command="{Binding ClearSelectionCommand}"
+                    AutomationProperties.Name="Quitar la selección" />
           </StackPanel>
         </Grid>
       </Border>
@@ -490,9 +491,9 @@
         </Border>
       </Border>
       <Button Grid.Row="0" Classes="round" Content="‹" FontSize="28" HorizontalAlignment="Left" VerticalAlignment="Center"
-              Margin="10,0" Command="{Binding PreviousCommand}" />
+              Margin="10,0" Command="{Binding PreviousCommand}" AutomationProperties.Name="Imagen anterior" ToolTip.Tip="Anterior (←)" />
       <Button Grid.Row="0" Classes="round" Content="›" FontSize="28" HorizontalAlignment="Right" VerticalAlignment="Center"
-              Margin="10,0" Command="{Binding NextCommand}" />
+              Margin="10,0" Command="{Binding NextCommand}" AutomationProperties.Name="Imagen siguiente" ToolTip.Tip="Siguiente (→)" />
       <!-- Herramientas del visor -->
       <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
                   VerticalAlignment="Top" Margin="12">
@@ -500,8 +501,8 @@
                       ToolTip.Tip="Pasar las imágenes automáticamente (Espacio)" Foreground="White" />
         <ToggleButton Classes="round" Content="ℹ Info" IsChecked="{Binding IsViewerInfoOpen}" ToolTip.Tip="Datos de la foto (I)"
                       Foreground="White" />
-        <Button Classes="round" Content="⛶" ToolTip.Tip="Pantalla completa (F11)" Click="OnFullscreenClick" />
-        <Button Classes="round" Content="✕" ToolTip.Tip="Cerrar (Esc)" Command="{Binding CloseViewerCommand}" />
+        <Button Classes="round" Content="⛶" ToolTip.Tip="Pantalla completa (F11)" Click="OnFullscreenClick" AutomationProperties.Name="Pantalla completa" />
+        <Button Classes="round" Content="✕" ToolTip.Tip="Cerrar (Esc)" Command="{Binding CloseViewerCommand}" AutomationProperties.Name="Cerrar visor" />
       </StackPanel>
       <!-- Panel EXIF -->
       <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Width="320" IsVisible="{Binding IsViewerInfoOpen}"
@@ -570,7 +571,8 @@
           RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*" PointerWheelChanged="OnCompareWheel">
       <TextBlock Grid.ColumnSpan="2" Text="Comparar · rueda para ampliar ambas, arrastra para moverlas"
                  Foreground="#A0A4AE" Margin="20,16" />
-      <Button Grid.Column="1" Classes="round" Content="✕" HorizontalAlignment="Right" Margin="12" Command="{Binding CloseCompareCommand}" />
+      <Button Grid.Column="1" Classes="round" Content="✕" HorizontalAlignment="Right" Margin="12" Command="{Binding CloseCompareCommand}"
+              AutomationProperties.Name="Cerrar comparación" ToolTip.Tip="Cerrar (Esc)" />
       <Border Grid.Row="1" Grid.Column="0" ClipToBounds="True" Margin="16,0,8,0" Background="Transparent"
               PointerPressed="OnViewerPointerPressed" PointerMoved="OnViewerPointerMoved" PointerReleased="OnViewerPointerReleased">
         <Image Source="{Binding CompareLeftImage}" Stretch="Uniform" x:Name="CompareLeftImage" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -595,7 +597,11 @@
                   Padding="10,3" Margin="0,0,12,0" VerticalAlignment="Center">
             <TextBlock Text="Modo dev" Foreground="#F2C94C" FontSize="12" />
           </Border>
-          <Button Grid.Column="2" Content="✕ Cerrar" Command="{Binding Inspector.CloseCommand}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <Button Content="Exportar informe…" Command="{Binding Inspector.ExportReportCommand}"
+                    ToolTip.Tip="Guarda el análisis como HTML y JSON (incluye la huella SHA-256 de cada archivo)" />
+            <Button Content="✕ Cerrar" Command="{Binding Inspector.CloseCommand}" />
+          </StackPanel>
         </Grid>
       </Border>
       <Grid Grid.Row="1" ColumnDefinitions="270,*">
@@ -692,7 +698,7 @@
                   </ScrollViewer>
                 </TabItem>
 
-                <TabItem Header="Mensajes ocultos (LSB)" IsVisible="{Binding DevMode}">
+                <TabItem Header="Mensajes ocultos (LSB/DCT)" IsVisible="{Binding DevMode}">
                   <ScrollViewer>
                     <StackPanel Margin="0,8,0,0" Spacing="8">
                       <TextBlock Text="{Binding LsbNote}" Foreground="#A0A4AE" TextWrapping="Wrap" />
@@ -731,6 +737,33 @@
                           <SelectableTextBlock Text="{Binding TrailingHexDump}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
                         </Border>
                       </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Entropía" IsVisible="{Binding DevMode}">
+                  <StackPanel Margin="0,8,0,0" Spacing="10">
+                    <TextBlock Text="{Binding EntropySummary}" TextWrapping="Wrap" />
+                    <c:EntropyChart Values="{Binding EntropyValues}" EndFraction="{Binding EndFraction}" Height="220" />
+                    <TextBlock Text="Cada barra es un tramo del archivo, del principio (izquierda) al final. Azul: datos regulares · verde: mezcla · rojo: comprimido o cifrado (cerca de 8 bits/byte). La línea discontinua marca 7 bits/byte."
+                               Foreground="#8A8F99" FontSize="12" TextWrapping="Wrap" />
+                  </StackPanel>
+                </TabItem>
+
+                <TabItem Header="Textos" IsVisible="{Binding DevMode}">
+                  <ScrollViewer>
+                    <StackPanel Margin="0,8,0,0">
+                      <TextBlock Text="Textos legibles dentro del archivo (como el comando «strings»), hasta 500." Foreground="#8A8F99" Margin="0,0,0,8" />
+                      <ItemsControl ItemsSource="{Binding StringRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:InspectorRow">
+                            <Grid ColumnDefinitions="160,*" Margin="0,1">
+                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+                              <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" TextWrapping="Wrap" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
                     </StackPanel>
                   </ScrollViewer>
                 </TabItem>

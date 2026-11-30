@@ -51,7 +51,17 @@ public sealed class InspectionResult
     public List<Finding> Findings { get; } = new();
     public List<EmbeddedHit> Embedded { get; } = new();
     public LsbReport? Lsb { get; set; }
+    public DctReport? Dct { get; set; }
     public string? Error { get; set; }
+
+    /// <summary>Huella SHA-256 del archivo (para informes y para buscarlo en otras herramientas).</summary>
+    public string Sha256 { get; set; } = string.Empty;
+
+    /// <summary>Textos legibles dentro del archivo (como el comando «strings»): posición y contenido.</summary>
+    public List<(long Offset, string Text, string Encoding)> Strings { get; } = new();
+
+    /// <summary>Entropía (0–8 bits/byte) de cada tramo del archivo, de principio a fin.</summary>
+    public double[] EntropyMap { get; set; } = [];
 
     public Severity Worst => Findings.Count == 0 ? Severity.Info : Findings.Max(f => f.Severity);
 

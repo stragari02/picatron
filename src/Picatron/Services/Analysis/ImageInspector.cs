@@ -70,10 +70,21 @@ public static partial class ImageInspector
             AnalyzeTrailing(b, r);
             CheckMetadata(b, r);
             EmbeddedScanner.Scan(b, r);
+            r.Sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(b)).ToLowerInvariant();
             if (devMode)
             {
                 ct.ThrowIfCancellationRequested();
                 r.Lsb = LsbAnalyzer.Analyze(path, r, ct);
+                if (r.Format == "JPEG")
+                {
+                    r.Dct = JpegDctAnalyzer.Analyze(b);
+                    if (r.Dct is { Applicable: true, JstegP: > 0.95 })
+                        r.Findings.Add(new Finding(Severity.Warning, "Indicio de esteganografía en los coeficientes DCT (JSteg)",
+                            $"Las parejas de coeficientes están casi igualadas (p = {r.Dct.JstegP:F3}). Es lo que deja JSteg al insertar datos. " +
+                            "Es un indicio, no una prueba."));
+                }
+                ExtractStrings(b, r);
+                r.EntropyMap = EntropyMap(b, 160);
             }
         }
         catch (OperationCanceledException) { throw; }
@@ -684,6 +695,43 @@ public static partial class ImageInspector
         r.Findings.Add(new Finding(Severity.Warning, "Hay datos después del final de la imagen",
             $"{Bytes.Size(r.TrailingBytes)} a partir de 0x{start:X} ({kind}, entropía {r.TrailingEntropy:F2} bits/byte). " +
             "Los visores los ignoran, por eso es un escondite habitual de archivos y mensajes."));
+    }
+
+    // ── Textos y mapa de entropía (modo dev) ──────────────────────
+
+    /// <summary>Como el comando «strings»: tramos legibles en ASCII (≥ 6) y UTF-16 (≥ 6 caracteres).</summary>
+    private static void ExtractStrings(byte[] b, InspectionResult r)
+    {
+        const int max = 500, min = 6;
+        int start = -1;
+        for (int i = 0; i <= b.Length && r.Strings.Count < max; i++)
+        {
+            bool ok = i < b.Length && b[i] is >= 0x20 and < 0x7F;
+            if (ok) { if (start < 0) start = i; continue; }
+            if (start >= 0 && i - start >= min) r.Strings.Add((start, Encoding.ASCII.GetString(b, start, Math.Min(i - start, 200)), "ASCII"));
+            start = -1;
+        }
+        // UTF-16 LE: carácter imprimible seguido de 0x00
+        start = -1;
+        for (int i = 0; i + 1 <= b.Length && r.Strings.Count < max; i += 2)
+        {
+            bool ok = i + 1 < b.Length && b[i] is >= 0x20 and < 0x7F && b[i + 1] == 0;
+            if (ok) { if (start < 0) start = i; continue; }
+            if (start >= 0 && (i - start) / 2 >= min)
+                r.Strings.Add((start, Encoding.Unicode.GetString(b, start, Math.Min(i - start, 400)), "UTF-16"));
+            start = -1;
+        }
+        r.Strings.Sort((a, c) => a.Offset.CompareTo(c.Offset));
+    }
+
+    private static double[] EntropyMap(byte[] b, int buckets)
+    {
+        if (b.Length == 0) return [];
+        buckets = Math.Min(buckets, Math.Max(1, b.Length / 64));
+        var map = new double[buckets];
+        long size = (b.Length + buckets - 1) / buckets;
+        for (int i = 0; i < buckets; i++) map[i] = Bytes.Entropy(b, i * size, size);
+        return map;
     }
 
     // ── Metadatos raros ──────────────────────────────────────────

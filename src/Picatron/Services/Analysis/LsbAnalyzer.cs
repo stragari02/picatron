@@ -20,8 +20,8 @@ internal static class LsbAnalyzer
         var empty = Array.Empty<(string, double, double)>();
         if (r.IsLossy)
             return new LsbReport(false,
-                "No aplica: es un formato con pérdida. La compresión altera los bits bajos de los píxeles, así que la " +
-                "esteganografía en JPEG se hace en los coeficientes DCT, que este análisis no revisa.",
+                "No aplica a los píxeles: es un formato con pérdida. La compresión altera los bits bajos, así que la " +
+                "esteganografía en JPEG se hace en los coeficientes DCT; ese análisis aparece más abajo.",
                 0, 0, empty, Array.Empty<LsbVariant>());
 
         using var codec = SKCodec.Create(path);
@@ -248,7 +248,7 @@ internal static class LsbAnalyzer
 
     // ── Función gamma incompleta regularizada P(a, x) (Numerical Recipes) ──
 
-    private static double RegularizedGammaP(double a, double x)
+    internal static double RegularizedGammaP(double a, double x)
     {
         if (x <= 0) return 0;
         if (x < a + 1)

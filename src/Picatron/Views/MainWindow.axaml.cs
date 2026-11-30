@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using Picatron.ViewModels;
 
 namespace Picatron.Views;
@@ -123,6 +124,7 @@ public partial class MainWindow : Window
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         vm.ClickSelect(item, ctrl, shift);
+        Gallery.Focus(); // las flechas pasan a mover por la galería
     }
 
     private async void OnCardDoubleTapped(object? sender, TappedEventArgs e)
@@ -317,6 +319,30 @@ public partial class MainWindow : Window
         double scaling = TopLevel.GetTopLevel(card)?.RenderScaling ?? 1;
         double px = card.Bounds.Width > 0 ? card.Bounds.Width * scaling : 400;
         return Math.Clamp((int)Math.Ceiling(px / 80) * 80, 160, 1600);
+    }
+
+    // ── Teclado en la galería ──
+
+    /// <summary>¿El foco está en la galería (o en ningún control que use las flechas)?</summary>
+    private bool GalleryHasFocus()
+    {
+        var focused = FocusManager?.GetFocusedElement();
+        return focused is null || focused == this || focused is Visual v && (v == Gallery || GalleryScroll.IsVisualAncestorOf(v));
+    }
+
+    private void MoveInGallery(MainWindowViewModel vm, Key key, bool extend)
+    {
+        if (vm.Images.Count == 0) return;
+        ImageItemViewModel? next;
+        if (vm.Current is not { } current || !vm.Images.Contains(current)) next = vm.Images[0];
+        else
+        {
+            var (dx, dy) = key switch { Key.Left => (-1, 0), Key.Right => (1, 0), Key.Up => (0, -1), _ => (0, 1) };
+            next = Gallery.Neighbor(current, dx, dy) as ImageItemViewModel;
+        }
+        if (next is null) return;
+        vm.ClickSelect(next, ctrl: false, shift: extend);
+        Gallery.ScrollIntoView(next);
     }
 
     // ── Visor ──
@@ -548,6 +574,18 @@ public partial class MainWindow : Window
             case >= Key.D0 and <= Key.D5 when !ctrl && vm.HasSelection: vm.SetRatingCommand.Execute(((int)(e.Key - Key.D0)).ToString()); break;
             case >= Key.NumPad0 and <= Key.NumPad5 when vm.HasSelection: vm.SetRatingCommand.Execute(((int)(e.Key - Key.NumPad0)).ToString()); break;
             case Key.F when !ctrl && vm.HasSelection: vm.ToggleFavoriteCommand.Execute(null); break;
+            case Key.Left or Key.Right or Key.Up or Key.Down when GalleryHasFocus():
+                MoveInGallery(vm, e.Key, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                break;
+            case Key.Home or Key.End when GalleryHasFocus() && vm.Images.Count > 0:
+                var target = e.Key == Key.Home ? vm.Images[0] : vm.Images[^1];
+                vm.ClickSelect(target, false, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                Gallery.ScrollIntoView(target);
+                break;
+            case Key.Enter when GalleryHasFocus() && vm.Current is { } toOpen:
+                ResetZoom();
+                await vm.Open(toOpen);
+                break;
             default: return;
         }
         e.Handled = true;

@@ -66,6 +66,7 @@ public class VirtualGallery : Panel
 
     public VirtualGallery()
     {
+        Focusable = true;
         EffectiveViewportChanged += (_, e) =>
         {
             var old = _viewport;

@@ -63,6 +63,10 @@ public partial class InspectionEntryViewModel : ObservableObject
     public string? Error => Result?.Error;
     public string LsbNote { get; private set; } = string.Empty;
     public string EmbeddedSummary { get; private set; } = string.Empty;
+    public List<InspectorRow> StringRows { get; private set; } = new();
+    public double[]? EntropyValues => Result?.EntropyMap;
+    public double? EndFraction => Result is { EndOfImage: > 0, FileSize: > 0 } r ? (double)r.EndOfImage / r.FileSize : null;
+    public string EntropySummary { get; private set; } = string.Empty;
     public string? TrailingHexDump => Result?.TrailingHexDump;
     public bool HasTrailing => Result?.TrailingHexDump is not null;
     public bool HasMetadata => MetadataRows.Count > 0;
@@ -71,6 +75,7 @@ public partial class InspectionEntryViewModel : ObservableObject
     public void Fill(InspectionResult r)
     {
         HeaderRows = r.Header.Select(h => new InspectorRow(h.Name, h.Value)).ToList();
+        if (r.Sha256.Length > 0) HeaderRows.Add(new InspectorRow("SHA-256", r.Sha256));
         StructureRows = r.Structure.Select(s => new StructureRow(
             s.Offset < 0 ? "" : $"0x{s.Offset:X}", s.Offset < 0 ? "" : Bytes.Size(s.Length), s.Type, s.Note)).ToList();
         MetadataRows = r.Metadata.Select(m => new InspectorRow($"{m.Group} · {m.Name}", m.Value.Length > 4000 ? m.Value[..4000] + "…" : m.Value)).ToList();
@@ -109,6 +114,30 @@ public partial class InspectionEntryViewModel : ObservableObject
         else
         {
             LsbNote = "Activa el modo dev para buscar mensajes en los bits bajos.";
+        }
+
+        if (r.Dct is { } dct)
+        {
+            LsbRows.Add(new InspectorRow("Coeficientes DCT (JPEG)", dct.Note));
+            if (dct.Applicable)
+            {
+                LsbRows.Add(new InspectorRow("Chi-cuadrado JSteg",
+                    string.Create(CultureInfo.CurrentCulture, $"p = {dct.JstegP:F3}  (cerca de 1 = parejas igualadas, indicio de JSteg)"),
+                    dct.JstegP > 0.95 ? "#F2C94C" : "#E4E6EB"));
+                var h = dct.Histogram;
+                long one = h.GetValueOrDefault(1) + h.GetValueOrDefault(-1), two = h.GetValueOrDefault(2) + h.GetValueOrDefault(-2);
+                LsbRows.Add(new InspectorRow("Histograma AC (±1 a ±5)",
+                    string.Join("  ·  ", Enumerable.Range(1, 5).Select(v => $"±{v}: {h.GetValueOrDefault(v) + h.GetValueOrDefault(-v):N0}")) +
+                    (two > 0 ? string.Create(CultureInfo.CurrentCulture, $"   (±1/±2 = {(double)one / two:F2}; F5 suele subir esta proporción)") : "")));
+            }
+        }
+
+        StringRows = r.Strings.Select(s => new InspectorRow($"0x{s.Offset:X}  {s.Encoding}", s.Text)).ToList();
+        if (r.EntropyMap.Length > 0)
+        {
+            double avg = r.EntropyMap.Average(), high = r.EntropyMap.Count(e => e > 7.5) * 100.0 / r.EntropyMap.Length;
+            EntropySummary = $"Media {avg:F2} bits/byte · {high:F0} % del archivo por encima de 7,5 (comprimido o cifrado). " +
+                             (EndFraction is { } f ? $"La línea amarilla marca el final de la imagen ({f:P0} del archivo)." : "");
         }
 
         EmbeddedRows = r.Embedded.Select(h => new InspectorRow(
@@ -193,6 +222,64 @@ public partial class InspectorViewModel : ObservableObject
         Progress = devMode
             ? $"{done} analizadas · {flagged} con hallazgos"
             : $"{done} analizadas";
+    }
+
+    /// <summary>Lo pone la ventana principal: selector de carpetas.</summary>
+    public Func<string, Task<string?>>? PickFolder { get; set; }
+
+    /// <summary>Guarda el análisis como informe HTML (para leer) y JSON (para otras herramientas).</summary>
+    [RelayCommand]
+    private async Task ExportReport()
+    {
+        var done = Entries.Where(e => e.Result is not null).ToList();
+        if (done.Count == 0 || PickFolder is null) return;
+        if (await PickFolder("Carpeta para el informe") is not { } folder) return;
+        var stamp = DateTime.Now.ToString("yyyy-MM-dd HHmmss");
+        var baseName = Path.Combine(folder, $"Picatron - análisis {stamp}");
+        await Task.Run(() =>
+        {
+            var json = done.Select(e => e.Result!).Select(r => new
+            {
+                r.Path, r.Format, r.FileSize, r.Sha256, r.EndOfImage, r.TrailingBytes,
+                Header = r.Header.Select(h => new { h.Name, h.Value }),
+                Metadata = r.Metadata.Select(m => new { m.Group, m.Name, m.Value }),
+                Findings = r.Findings.Select(f => new { Severity = f.Severity.ToString(), f.Title, f.Detail }),
+                Embedded = r.Embedded.Select(h => new { h.Offset, h.Kind, h.AfterEnd }),
+                Lsb = r.Lsb is { } l ? new { l.Applicable, l.Note, ChiSquare = l.ChiSquare.Select(c => new { c.Channel, c.PStart, c.PFull }), Variants = l.Variants } : null,
+                Dct = r.Dct is { } d ? new { d.Applicable, d.Note, d.Blocks, d.JstegP } : null,
+                r.Error,
+            });
+            File.WriteAllText(baseName + ".json", System.Text.Json.JsonSerializer.Serialize(json, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+
+            static string E(string s) => System.Net.WebUtility.HtmlEncode(s);
+            var html = new System.Text.StringBuilder();
+            html.Append("<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><title>Análisis de imágenes · Picatron</title>")
+                .Append("<style>body{font-family:system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#1d1f24}")
+                .Append("h2{margin-top:2.5rem;border-bottom:1px solid #ddd;padding-bottom:.3rem}table{border-collapse:collapse;width:100%}")
+                .Append("td{border-bottom:1px solid #eee;padding:.3rem .5rem;vertical-align:top}td:first-child{color:#666;width:30%}")
+                .Append(".Danger{color:#b00020;font-weight:600}.Warning{color:#a66b00;font-weight:600}.Info{color:#2c5d8a}code{word-break:break-all}</style>")
+                .Append($"<h1>Análisis de {done.Count} imagen(es)</h1><p>Generado por Picatron el {DateTime.Now:f}.</p>");
+            foreach (var r in done.Select(e => e.Result!))
+            {
+                html.Append($"<h2>{E(Path.GetFileName(r.Path))}</h2><p><code>{E(r.Path)}</code><br>SHA-256: <code>{r.Sha256}</code></p>");
+                html.Append("<h3>Hallazgos</h3><ul>");
+                if (r.Findings.Count == 0) html.Append("<li>Ninguno.</li>");
+                foreach (var f in r.Findings.OrderByDescending(f => f.Severity))
+                    html.Append($"<li><span class=\"{f.Severity}\">{E(f.Title)}</span>: {E(f.Detail)}</li>");
+                html.Append("</ul><h3>Cabecera</h3><table>");
+                foreach (var h in r.Header) html.Append($"<tr><td>{E(h.Name)}</td><td>{E(h.Value)}</td></tr>");
+                html.Append("</table>");
+                if (r.Metadata.Count > 0)
+                {
+                    html.Append("<h3>Metadatos</h3><table>");
+                    foreach (var m in r.Metadata) html.Append($"<tr><td>{E(m.Group)} · {E(m.Name)}</td><td>{E(m.Value.Length > 2000 ? m.Value[..2000] + "…" : m.Value)}</td></tr>");
+                    html.Append("</table>");
+                }
+            }
+            html.Append("</html>");
+            File.WriteAllText(baseName + ".html", html.ToString());
+        });
+        Progress = $"Informe guardado: {baseName}.html y .json";
     }
 
     [RelayCommand]
