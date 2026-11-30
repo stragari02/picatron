@@ -10,8 +10,16 @@ public partial class MainWindowViewModel
     private ImageItemViewModel? _anchor;
 
     /// <summary>Imágenes seleccionadas, en el orden en que aparecen en la galería.</summary>
-    public List<ImageItemViewModel> SelectedItems =>
-        _selection.OrderBy(i => Images.IndexOf(i) is var n && n < 0 ? int.MaxValue : n).ToList();
+    public List<ImageItemViewModel> SelectedItems
+    {
+        get
+        {
+            if (_selection.Count <= 1) return _selection.ToList();
+            var order = new Dictionary<ImageItemViewModel, int>(Images.Count);
+            for (int i = 0; i < Images.Count; i++) order[Images[i]] = i;
+            return _selection.OrderBy(i => order.GetValueOrDefault(i, int.MaxValue)).ToList();
+        }
+    }
 
     public int SelectionCount => _selection.Count;
     public bool HasSelection => _selection.Count > 0;

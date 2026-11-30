@@ -121,14 +121,17 @@ public partial class MainWindowViewModel
         var list = items.Where(i => !_byPath.ContainsKey(i.Path)).ToList();
         foreach (var group in list.GroupBy(i => i.Folder, StringComparer.OrdinalIgnoreCase))
             _tree.AddImages(group.Key, group.Count());
+        var matching = new List<ImageItemViewModel>();
         foreach (var item in list)
         {
             _all.Add(item);
             _byPath[item.Path] = item;
-            if (!Matches(item)) continue;
-            _matchCount++;
-            if (Images.Count < MaxShown) InsertSorted(item);
+            if (Matches(item)) matching.Add(item);
         }
+        _matchCount += matching.Count;
+        // Pocas: se insertan en su sitio. Muchas: se rehace la lista ordenada de una vez (mucho más rápido).
+        if (matching.Count <= 50) foreach (var item in matching) InsertSorted(item);
+        else if (matching.Count > 0) Images = new ObservableCollection<ImageItemViewModel>(Sorted(Images.Concat(matching)));
         if (list.Count > 0) _indexDirty = true;
         UpdateStatus();
     }
@@ -197,13 +200,15 @@ public partial class MainWindowViewModel
             await Task.Delay(1500, ct);
             var pending = _all.Where(i => i.PixelWidth == 0).ToList();
             // Primero las de la galería, que son las que se ven.
-            pending = pending.OrderBy(i => Images.Contains(i) ? 0 : 1).ToList();
-            foreach (var chunk in pending.Chunk(200))
+            var shown = Images.ToHashSet();
+            pending = pending.OrderBy(i => shown.Contains(i) ? 0 : 1).ToList();
+            foreach (var chunk in pending.Chunk(300))
             {
                 var sizes = await Task.Run(() => chunk.Select(i => (Item: i, Size: ThumbnailLoader.ReadSize(i.Path))).ToList(), ct);
                 foreach (var (item, size) in sizes)
                     item.SetPixelSize(size?.Width ?? -1, size?.Height ?? -1);
                 _indexDirty = true;
+                GalleryLayoutChanged?.Invoke(); // las tarjetas toman su forma real
             }
             SaveIndex();
         }

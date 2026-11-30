@@ -11,12 +11,6 @@ public partial class MainWindowViewModel : ObservableObject
 {
     private CancellationTokenSource? _cts;
 
-    /// <summary>
-    /// Máximo de imágenes en la galería a la vez: cada tarjeta es un control, y una unidad entera
-    /// puede tener decenas de miles. Para ver el resto hay que elegir una subcarpeta.
-    /// </summary>
-    public const int MaxShown = 1000;
-
     /// <summary>Todas las imágenes indexadas, sin filtrar.</summary>
     private readonly List<ImageItemViewModel> _all = new();
 
@@ -123,14 +117,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void ApplyFilter()
     {
-        var visible = new List<ImageItemViewModel>(Math.Min(MaxShown, _all.Count));
-        _matchCount = 0;
-        foreach (var item in _all)
-        {
-            if (!Matches(item)) continue;
-            _matchCount++;
-            if (visible.Count < MaxShown) visible.Add(item);
-        }
+        var visible = Sorted(_all.Where(Matches));
+        _matchCount = visible.Count;
         var keep = visible.ToHashSet();
         // Las tarjetas que desaparecen ya no reciben avisos de desplazamiento: libera sus miniaturas aquí.
         foreach (var item in Images)
@@ -140,8 +128,11 @@ public partial class MainWindowViewModel : ObservableObject
         UpdateStatus();
     }
 
+    public bool IsGalleryEmpty => Images.Count == 0 && _all.Count > 0 && _scanningDrive is null;
+
     private void UpdateStatus()
     {
+        OnPropertyChanged(nameof(IsGalleryEmpty));
         var scanning = _scanningDrive is { } d ? $" · indexando {d}…" : string.Empty;
         if (_all.Count == 0)
         {

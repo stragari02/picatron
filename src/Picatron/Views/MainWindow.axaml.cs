@@ -27,11 +27,25 @@ public partial class MainWindow : Window
             };
         UpdateAccordionRows();
 
+        Gallery.ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)Resources["CardTemplate"]!;
+        Gallery.AspectSelector = o => ((ImageItemViewModel)o).AspectRatio;
+        // Una tarjeta que sale de la zona cercana a la vista libera su miniatura (salvo la imagen activa).
+        Gallery.ItemRecycled = o =>
+        {
+            if (o is ImageItemViewModel item && Vm is { } v && v.Current != item && v.Selected != item) item.ReleaseThumbnail();
+        };
+
         DataContextChanged += (_, _) =>
         {
             if (Vm is not { } vm) return;
             vm.PropertyChanged += OnViewModelPropertyChanged;
             vm.PickFolder = PickFolderAsync;
+            Gallery.GroupSelector = vm.GroupKey;
+            vm.GalleryLayoutChanged += () =>
+            {
+                Gallery.GroupSelector = vm.GroupKey;
+                Gallery.InvalidateLayout();
+            };
             RestoreWindowState(vm.Settings);
         };
         Closing += (_, _) =>
@@ -105,6 +119,9 @@ public partial class MainWindow : Window
             await vm.Open(item);
         }
     }
+
+    // Arrastrar tarjetas (se completa en la fase de arrastrar y soltar).
+    private void OnCardPointerPressed(object? sender, PointerPressedEventArgs e) { }
 
     // Menú contextual: actúa sobre la selección (si la tarjeta no estaba seleccionada, pasa a ser la única).
     private void OnCardContextRequested(object? sender, ContextRequestedEventArgs e)
