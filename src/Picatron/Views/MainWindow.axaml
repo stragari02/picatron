@@ -1,0 +1,651 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Picatron.ViewModels"
+        xmlns:c="using:Picatron.Controls"
+        x:Class="Picatron.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Picatron"
+        Width="1360" Height="840" MinWidth="640" MinHeight="400"
+        Background="#16171B">
+
+  <Window.Resources>
+    <StreamGeometry x:Key="FolderIcon">M2,5 C2,3.9 2.9,3 4,3 L9,3 L11,5 L20,5 C21.1,5 22,5.9 22,7 L22,18 C22,19.1 21.1,20 20,20 L4,20 C2.9,20 2,19.1 2,18 Z</StreamGeometry>
+    <StreamGeometry x:Key="DriveIcon">M3,13 L5.5,5.5 C5.8,4.6 6.6,4 7.5,4 L16.5,4 C17.4,4 18.2,4.6 18.5,5.5 L21,13 L21,18 C21,19.1 20.1,20 19,20 L5,20 C3.9,20 3,19.1 3,18 Z M5,14 L5,18 L19,18 L19,14 Z M16,15 A1,1 0 1 0 16,17 A1,1 0 1 0 16,15 Z</StreamGeometry>
+    <StreamGeometry x:Key="ImageIcon">M4,4 L20,4 C21.1,4 22,4.9 22,6 L22,18 C22,19.1 21.1,20 20,20 L4,20 C2.9,20 2,19.1 2,18 L2,6 C2,4.9 2.9,4 4,4 Z M5,17 L19,17 L14.5,11 L11,15.5 L8.5,12.5 Z M8,10 A1.8,1.8 0 1 0 8,6.4 A1.8,1.8 0 1 0 8,10 Z</StreamGeometry>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="#23252B" />
+      <Setter Property="BoxShadow" Value="0 4 14 0 #50000000" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="RenderTransform" Value="scale(1)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover">
+      <Setter Property="RenderTransform" Value="scale(1.02)" />
+      <Setter Property="BoxShadow" Value="0 8 24 0 #80000000" />
+    </Style>
+    <Style Selector="Border.card Border.caption">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover Border.caption">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Esqueleto de las imágenes no cargadas: fondo con degradado suave, sombra interior y un brillo que lo recorre. -->
+    <Style Selector="Border.skeleton">
+      <Setter Property="BoxShadow" Value="inset 0 0 28 0 #38000000" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#2E3139" Offset="0" />
+          <GradientStop Color="#24262D" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Border.shimmer">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransform">
+        <TranslateTransform X="-180" />
+      </Setter>
+    </Style>
+    <!-- El brillo solo se anima en las tarjetas cercanas a la zona visible (clase "near", la pone la vista). -->
+    <Style Selector="Border.card.near Border.shimmer">
+      <Setter Property="Opacity" Value="1" />
+      <Style.Animations>
+        <Animation Duration="0:0:1.6" IterationCount="Infinite" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="TranslateTransform.X" Value="-180" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="TranslateTransform.X" Value="720" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
+    <Style Selector="Button.round">
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Background" Value="#40FFFFFF" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Padding" Value="14,8" />
+    </Style>
+
+    <!-- Panel lateral -->
+    <Style Selector="Expander.section">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="Background" Value="#1F2026" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="#8A8F99" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="0,8,0,1" />
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="Foreground" Value="#E4E6EB" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <!-- Barra superior -->
+    <Border Grid.Row="0" Background="#1D1F24" Padding="16,10">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+        <TextBlock Grid.Column="0" Text="Picatron" FontSize="20" FontWeight="SemiBold"
+                   VerticalAlignment="Center" Margin="0,0,20,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="#A0A4AE"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
+        <ToggleSwitch Grid.Column="5" IsChecked="{Binding DevMode}" OnContent="Modo dev" OffContent="Modo dev"
+                      Margin="12,0,0,0" VerticalAlignment="Center"
+                      ToolTip.Tip="Añade al análisis: mensajes ocultos (LSB), metadatos raros y programas incrustados" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0">
+          <TextBlock Text="Tamaño" Foreground="#A0A4AE" VerticalAlignment="Center" />
+          <Slider Width="140" Minimum="0" Maximum="{Binding MaxSizeLevel}" Value="{Binding SizeLevel}"
+                  TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" />
+          <TextBlock Text="{Binding SizeName}" Width="64" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Grid.Column="3" Content="Abrir en explorador" Command="{Binding OpenRootInExplorerCommand}" Margin="0,0,8,0" />
+        <Button Grid.Column="4" Content="Actualizar" Command="{Binding RefreshCommand}" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="280,Auto,*">
+      <!-- Panel lateral: acordeón con carpetas, catálogos e información -->
+      <Border Grid.Column="0" Background="#1A1B20" Padding="8,10">
+        <Grid x:Name="Accordion" RowDefinitions="*,Auto,Auto">
+
+          <Expander Grid.Row="0" Classes="section" x:Name="FoldersSection" IsExpanded="True">
+            <Expander.Header>
+              <TextBlock Text="Carpetas" FontWeight="SemiBold" />
+            </Expander.Header>
+            <TreeView ItemsSource="{Binding FolderRoots}" SelectedItem="{Binding SelectedFolder}">
+              <TreeView.Styles>
+                <Style Selector="TreeViewItem" x:DataType="vm:FolderNodeViewModel">
+                  <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                  <Setter Property="MinHeight" Value="30" />
+                </Style>
+              </TreeView.Styles>
+              <TreeView.ItemTemplate>
+                <TreeDataTemplate x:DataType="vm:FolderNodeViewModel" ItemsSource="{Binding Children}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Path}">
+                    <PathIcon Data="{StaticResource FolderIcon}" Width="15" Height="15" Foreground="#E2B85C" Margin="0,0,8,0"
+                              IsVisible="{Binding IsFolder}" />
+                    <PathIcon Data="{StaticResource DriveIcon}" Width="16" Height="16" Foreground="#9BB4D6" Margin="0,0,8,0"
+                              IsVisible="{Binding IsDrive}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding CountText}" Foreground="#7D828C" FontSize="12"
+                               Margin="8,0,4,0" VerticalAlignment="Center" />
+                  </Grid>
+                </TreeDataTemplate>
+              </TreeView.ItemTemplate>
+            </TreeView>
+          </Expander>
+
+          <Expander Grid.Row="1" Classes="section" x:Name="CatalogsSection">
+            <Expander.Header>
+              <TextBlock Text="Catálogos" FontWeight="SemiBold" />
+            </Expander.Header>
+            <DockPanel>
+              <!-- Acciones de álbum -->
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                <Button Content="+ Crear álbum" Command="{Binding BeginCreateAlbumCommand}" />
+                <Button Content="Eliminar álbum" Command="{Binding BeginDeleteAlbumCommand}"
+                        ToolTip.Tip="Selecciona un álbum de la lista para eliminarlo" />
+              </StackPanel>
+
+              <!-- Crear: nombre del álbum -->
+              <Border DockPanel.Dock="Top" IsVisible="{Binding IsCreatingAlbum}" Background="#26282F"
+                      CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                <StackPanel Spacing="8">
+                  <TextBox x:Name="AlbumNameBox" Text="{Binding NewAlbumName}" Watermark="Nombre del álbum">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding CreateAlbumCommand}" />
+                      <KeyBinding Gesture="Escape" Command="{Binding CancelAlbumEditCommand}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                  <TextBlock Text="{Binding AlbumError}" Foreground="#E08A8A" FontSize="12"
+                             IsVisible="{Binding AlbumError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Content="Crear" Classes="accent" Command="{Binding CreateAlbumCommand}" />
+                    <Button Content="Cancelar" Command="{Binding CancelAlbumEditCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Eliminar: confirmación -->
+              <Border DockPanel.Dock="Top" IsVisible="{Binding IsConfirmingDelete}" Background="#33262A"
+                      CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{Binding DeleteAlbumPrompt}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Content="Eliminar" Background="#9B3B3B" Foreground="White" Command="{Binding DeleteAlbumCommand}" />
+                    <Button Content="Cancelar" Command="{Binding CancelAlbumEditCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+            <ListBox ItemsSource="{Binding Catalogs}" SelectedItem="{Binding SelectedCatalog}" Background="Transparent">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem" x:DataType="vm:CatalogViewModel">
+                  <Setter Property="IsEnabled" Value="{Binding IsSelectable}" />
+                  <Setter Property="Padding" Value="10,6" />
+                  <Setter Property="CornerRadius" Value="6" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CatalogViewModel">
+                  <Panel>
+                    <TextBlock Text="{Binding Name}" IsVisible="{Binding IsHeader}" Foreground="#7D828C"
+                               FontSize="11" FontWeight="SemiBold" Margin="0,6,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSelectable}">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="#7D828C" FontSize="12"
+                                 VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </Grid>
+                  </Panel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            </DockPanel>
+          </Expander>
+
+          <Expander Grid.Row="2" Classes="section" x:Name="InfoSection">
+            <Expander.Header>
+              <TextBlock Text="Información" FontWeight="SemiBold" />
+            </Expander.Header>
+            <ScrollViewer>
+              <Panel>
+                <TextBlock Text="Haz clic en una imagen para ver su información." Foreground="#8A8F99"
+                           TextWrapping="Wrap" IsVisible="{Binding !HasCurrent}" />
+                <StackPanel IsVisible="{Binding HasCurrent}">
+                  <Border IsVisible="{Binding HasMultipleSelection}" Background="#26303F" CornerRadius="6" Padding="8,6" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding SelectionSummary}" TextWrapping="Wrap" FontSize="12" />
+                  </Border>
+                  <Border CornerRadius="8" ClipToBounds="True" Background="#24262D" MaxHeight="170" Margin="0,0,0,4">
+                    <Image Source="{Binding Current.Thumbnail}" Stretch="Uniform" />
+                  </Border>
+                  <TextBlock Classes="label" Text="Nombre" />
+                  <TextBlock Classes="value" Text="{Binding Current.Name}" />
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel>
+                      <TextBlock Classes="label" Text="Formato" />
+                      <TextBlock Classes="value" Text="{Binding Current.Format}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Classes="label" Text="Tamaño" />
+                      <TextBlock Classes="value" Text="{Binding Current.SizeText}" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="label" Text="Dimensiones" />
+                  <TextBlock Classes="value" Text="{Binding Current.Dimensions, FallbackValue='…', TargetNullValue='…'}" />
+                  <TextBlock Classes="label" Text="Modificada" />
+                  <TextBlock Classes="value" Text="{Binding Current.Modified, StringFormat='{}{0:dddd d MMM yyyy, HH:mm}'}" />
+                  <TextBlock Classes="label" Text="Carpeta" />
+                  <TextBlock Classes="value" Text="{Binding Current.Folder}" FontSize="12" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                    <Button Content="Abrir" Command="{Binding OpenCurrentCommand}" />
+                    <Button Content="Mostrar en carpeta" Command="{Binding RevealCurrentCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Panel>
+            </ScrollViewer>
+          </Expander>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="1" Width="3" Background="#111216" ResizeDirection="Columns" />
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,*">
+      <!-- Barra de acciones sobre la selección -->
+      <Border Grid.Row="0" IsVisible="{Binding HasSelection}" Background="#20232A" Padding="12,8"
+              BorderBrush="#2C2F37" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Text="{Binding SelectionSummary}" VerticalAlignment="Top" FontWeight="SemiBold" Margin="4,8,16,0" />
+          <WrapPanel Grid.Column="1" Orientation="Horizontal">
+            <WrapPanel.Styles>
+              <Style Selector="WrapPanel > Button">
+                <Setter Property="Margin" Value="0,2,6,2" />
+              </Style>
+            </WrapPanel.Styles>
+              <Button Content="↺ Girar" ToolTip.Tip="Girar 90° a la izquierda" Command="{Binding AskRotateCommand}" CommandParameter="left" />
+              <Button Content="↻ Girar" ToolTip.Tip="Girar 90° a la derecha" Command="{Binding AskRotateCommand}" CommandParameter="right" />
+              <Button Content="Redimensionar…" ToolTip.Tip="Crear copias más pequeñas con otro nombre" Command="{Binding OpenResizeCommand}" />
+              <Button Content="Renombrar…" ToolTip.Tip="Renombrar en lote (F2)" Command="{Binding OpenRenameCommand}" />
+              <Button Content="Mover a carpeta…" Command="{Binding MoveToFolderCommand}" />
+              <Button Content="Álbum ▾" Click="OnAlbumMenuClick" />
+              <Button Content="Analizar" ToolTip.Tip="Cabecera y metadatos; con modo dev, también datos ocultos" Command="{Binding AnalyzeCommand}" />
+              <Button Content="Eliminar" Foreground="#FF8A8A" ToolTip.Tip="Enviar a la papelera (Supr)" Command="{Binding AskDeleteCommand}" />
+          </WrapPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
+            <Button Content="Seleccionar todo" ToolTip.Tip="Ctrl+A" Command="{Binding SelectAllCommand}" />
+            <Button Content="✕" ToolTip.Tip="Quitar la selección (Esc)" Command="{Binding ClearSelectionCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Galería tipo mosaico -->
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Images}" Margin="16">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <c:MasonryPanel ColumnWidth="{Binding ColumnWidth}" Spacing="14" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ImageItemViewModel">
+              <Border Classes="card" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped" ToolTip.Tip="{Binding Path}"
+                      ContextRequested="OnCardContextRequested"
+                      EffectiveViewportChanged="OnCardViewportChanged" SizeChanged="OnCardSizeChanged">
+                <c:AspectBox Ratio="{Binding AspectRatio}">
+                  <Panel>
+                    <!-- Esqueleto mientras carga (o mientras la miniatura está liberada) -->
+                    <Border Classes="skeleton" IsVisible="{Binding IsLoading}" ClipToBounds="True">
+                      <Panel>
+                        <PathIcon Data="{StaticResource ImageIcon}" Width="30" Height="30" Foreground="#3A3E48"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Classes="shimmer" Width="150" HorizontalAlignment="Left">
+                          <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                              <GradientStop Color="#00FFFFFF" Offset="0" />
+                              <GradientStop Color="#12FFFFFF" Offset="0.5" />
+                              <GradientStop Color="#00FFFFFF" Offset="1" />
+                            </LinearGradientBrush>
+                          </Border.Background>
+                        </Border>
+                      </Panel>
+                    </Border>
+                    <Border Background="#3A2A2A" IsVisible="{Binding Failed}">
+                      <TextBlock Text="No se pudo leer" Foreground="#C08080" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Image Source="{Binding Thumbnail}" Stretch="Uniform"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <Border Classes="caption" VerticalAlignment="Bottom" Padding="10,6">
+                      <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                          <GradientStop Color="#00000000" Offset="0" />
+                          <GradientStop Color="#C0000000" Offset="1" />
+                        </LinearGradientBrush>
+                      </Border.Background>
+                      <TextBlock Text="{Binding Name}" Foreground="White" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    </Border>
+                    <!-- Marco de la imagen seleccionada -->
+                    <Border CornerRadius="14" BorderThickness="3" BorderBrush="#5AA9FF" IsVisible="{Binding IsSelected}" />
+                  </Panel>
+                </c:AspectBox>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      </Grid>
+    </Grid>
+
+    <!-- Visor ampliado -->
+    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsViewerOpen}" Background="#EE0B0C0E"
+          RowDefinitions="*,Auto" x:Name="Viewer" PointerWheelChanged="OnViewerWheel">
+      <Border Grid.Row="0" ClipToBounds="True" Margin="60,24,60,8" Tapped="OnViewerBackgroundTapped" Background="Transparent">
+        <Border CornerRadius="10" ClipToBounds="True" HorizontalAlignment="Center" VerticalAlignment="Center"
+                BoxShadow="0 10 40 0 #A0000000" x:Name="ViewerFrame">
+          <Image Source="{Binding FullImage}" Stretch="Uniform" x:Name="ViewerImage"
+                 RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Border>
+      </Border>
+      <Button Grid.Row="0" Classes="round" Content="‹" FontSize="28" HorizontalAlignment="Left" VerticalAlignment="Center"
+              Margin="10,0" Command="{Binding PreviousCommand}" />
+      <Button Grid.Row="0" Classes="round" Content="›" FontSize="28" HorizontalAlignment="Right" VerticalAlignment="Center"
+              Margin="10,0" Command="{Binding NextCommand}" />
+      <Button Grid.Row="0" Classes="round" Content="✕" HorizontalAlignment="Right" VerticalAlignment="Top"
+              Margin="12" Command="{Binding CloseViewerCommand}" />
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="20,4,20,16">
+        <TextBlock Text="{Binding SelectedInfo}" Foreground="#D0D3DA" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1" Classes="round" Content="Mostrar en carpeta" Command="{Binding RevealSelectedCommand}" />
+      </Grid>
+    </Grid>
+
+    <!-- Ventana de análisis -->
+    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding Inspector.IsOpen}" Background="#16171B" RowDefinitions="Auto,*">
+      <Border Grid.Row="0" Background="#1D1F24" Padding="16,10">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <TextBlock Text="{Binding Inspector.Title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Inspector.Progress}" Foreground="#A0A4AE" VerticalAlignment="Center" />
+          </StackPanel>
+          <Border Grid.Column="1" IsVisible="{Binding Inspector.DevMode}" Background="#3A2F12" CornerRadius="10"
+                  Padding="10,3" Margin="0,0,12,0" VerticalAlignment="Center">
+            <TextBlock Text="Modo dev" Foreground="#F2C94C" FontSize="12" />
+          </Border>
+          <Button Grid.Column="2" Content="✕ Cerrar" Command="{Binding Inspector.CloseCommand}" />
+        </Grid>
+      </Border>
+      <Grid Grid.Row="1" ColumnDefinitions="270,*">
+        <ListBox ItemsSource="{Binding Inspector.Entries}" SelectedItem="{Binding Inspector.SelectedEntry}" Background="#1A1B20">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:InspectionEntryViewModel">
+              <Grid ColumnDefinitions="26,*">
+                <TextBlock Text="{Binding StatusIcon}" Foreground="{Binding StatusBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <ContentControl Grid.Column="1" Content="{Binding Inspector.SelectedEntry}" Margin="16,8,16,12">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:InspectionEntryViewModel">
+              <TabControl>
+                <TabItem Header="Cabecera">
+                  <ScrollViewer>
+                    <StackPanel Spacing="4" Margin="0,8,0,0">
+                      <TextBlock Text="Analizando…" Foreground="#8A8F99" IsVisible="{Binding !IsDone}" />
+                      <TextBlock Text="{Binding Error}" Foreground="#E08A8A" TextWrapping="Wrap"
+                                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <ItemsControl ItemsSource="{Binding HeaderRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:InspectorRow">
+                            <Grid ColumnDefinitions="220,*" Margin="0,3">
+                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" />
+                              <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="Estructura del archivo" FontWeight="SemiBold" Margin="0,18,0,6" IsVisible="{Binding IsDone}" />
+                      <Grid ColumnDefinitions="110,100,220,*" IsVisible="{Binding IsDone}">
+                        <TextBlock Text="Offset" Foreground="#8A8F99" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="Tamaño" Foreground="#8A8F99" FontSize="12" />
+                        <TextBlock Grid.Column="2" Text="Bloque" Foreground="#8A8F99" FontSize="12" />
+                        <TextBlock Grid.Column="3" Text="Nota" Foreground="#8A8F99" FontSize="12" />
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding StructureRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:StructureRow">
+                            <Grid ColumnDefinitions="110,100,220,*" Margin="0,2">
+                              <SelectableTextBlock Text="{Binding Offset}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+                              <TextBlock Grid.Column="1" Text="{Binding Length}" FontSize="12" />
+                              <TextBlock Grid.Column="2" Text="{Binding Type}" FontSize="12" />
+                              <TextBlock Grid.Column="3" Text="{Binding Note}" Foreground="#A0A4AE" FontSize="12" TextWrapping="Wrap" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Metadatos">
+                  <ScrollViewer>
+                    <StackPanel Margin="0,8,0,0">
+                      <TextBlock Text="Este archivo no tiene metadatos (EXIF, textos, comentarios ni XMP)." Foreground="#8A8F99"
+                                 IsVisible="{Binding HasNoMetadata}" />
+                      <ItemsControl ItemsSource="{Binding MetadataRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:InspectorRow">
+                            <Grid ColumnDefinitions="300,*" Margin="0,3">
+                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" TextWrapping="Wrap" Margin="0,0,12,0" />
+                              <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Hallazgos" IsVisible="{Binding DevMode}">
+                  <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding FindingRows}" Margin="0,8,0,0">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InspectorRow">
+                          <Border Background="#1F2127" CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
+                            <Grid ColumnDefinitions="28,*">
+                              <TextBlock Text="{Binding Icon}" Foreground="{Binding Brush}" FontSize="16" />
+                              <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{Binding Name}" Foreground="{Binding Brush}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" Foreground="#D0D3DA" />
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Mensajes ocultos (LSB)" IsVisible="{Binding DevMode}">
+                  <ScrollViewer>
+                    <StackPanel Margin="0,8,0,0" Spacing="8">
+                      <TextBlock Text="{Binding LsbNote}" Foreground="#A0A4AE" TextWrapping="Wrap" />
+                      <ItemsControl ItemsSource="{Binding LsbRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:InspectorRow">
+                            <Grid ColumnDefinitions="220,*" Margin="0,4">
+                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" />
+                              <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{Binding Brush}" TextWrapping="Wrap" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Contenido incrustado" IsVisible="{Binding DevMode}">
+                  <ScrollViewer>
+                    <StackPanel Margin="0,8,0,0" Spacing="8">
+                      <TextBlock Text="{Binding EmbeddedSummary}" TextWrapping="Wrap" />
+                      <ItemsControl ItemsSource="{Binding EmbeddedRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:InspectorRow">
+                            <Grid ColumnDefinitions="28,110,*" Margin="0,3">
+                              <TextBlock Text="{Binding Icon}" Foreground="{Binding Brush}" />
+                              <SelectableTextBlock Grid.Column="1" Text="{Binding Name}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+                              <TextBlock Grid.Column="2" Text="{Binding Value}" Foreground="{Binding Brush}" TextWrapping="Wrap" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <StackPanel IsVisible="{Binding HasTrailing}" Spacing="6">
+                        <TextBlock Text="Primeros bytes después del final de la imagen" FontWeight="SemiBold" Margin="0,10,0,0" />
+                        <Border Background="#101114" CornerRadius="6" Padding="10">
+                          <SelectableTextBlock Text="{Binding TrailingHexDump}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+                        </Border>
+                      </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                </TabItem>
+              </TabControl>
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+      </Grid>
+    </Grid>
+
+    <!-- Diálogos de acciones -->
+    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsDialogOpen}" Background="#B0000000">
+      <Border Background="#202229" CornerRadius="12" Padding="22" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center"
+              BoxShadow="0 10 40 0 #A0000000">
+        <StackPanel Spacing="12">
+
+          <!-- Eliminar -->
+          <StackPanel Spacing="12" IsVisible="{Binding IsDeleteDialog}">
+            <TextBlock Text="Eliminar" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding DeletePrompt}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Enviar a la papelera" Background="#9B3B3B" Foreground="White" Command="{Binding ConfirmDeleteCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Rotar -->
+          <StackPanel Spacing="12" IsVisible="{Binding IsRotateDialog}">
+            <TextBlock Text="Girar" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding RotatePrompt}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Girar y guardar" Classes="accent" Command="{Binding ConfirmRotateCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Redimensionar -->
+          <StackPanel Spacing="10" IsVisible="{Binding IsResizeDialog}">
+            <TextBlock Text="Crear copias redimensionadas" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="Los originales no se tocan: se crean archivos nuevos." Foreground="#A0A4AE" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ComboBox SelectedIndex="{Binding ResizeModeIndex}" Width="170">
+                <ComboBoxItem Content="Lado mayor (px)" />
+                <ComboBoxItem Content="Porcentaje (%)" />
+              </ComboBox>
+              <TextBox Text="{Binding ResizeValue}" Width="90" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Content="3840" Command="{Binding SetResizePresetCommand}" CommandParameter="3840" />
+              <Button Content="1920" Command="{Binding SetResizePresetCommand}" CommandParameter="1920" />
+              <Button Content="1280" Command="{Binding SetResizePresetCommand}" CommandParameter="1280" />
+              <Button Content="800" Command="{Binding SetResizePresetCommand}" CommandParameter="800" />
+              <Button Content="50 %" Command="{Binding SetResizePresetCommand}" CommandParameter="50%" />
+              <Button Content="25 %" Command="{Binding SetResizePresetCommand}" CommandParameter="25%" />
+            </StackPanel>
+            <TextBlock Classes="label" Text="Nombre de los archivos nuevos" />
+            <TextBox Text="{Binding ResizePattern}" />
+            <TextBlock Text="{}Usa {nombre}, {ancho}, {alto} y {n} (número de orden)." Foreground="#8A8F99" FontSize="12" />
+            <TextBlock Classes="label" Text="Carpeta de destino" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Text="{Binding ResizeFolderText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Content="Elegir…" Margin="8,0,0,0" Command="{Binding PickResizeFolderCommand}" />
+              <Button Grid.Column="2" Content="Misma carpeta" Margin="6,0,0,0" Command="{Binding ResetResizeFolderCommand}" />
+            </Grid>
+            <TextBlock Text="{Binding ResizePreview}" Foreground="#9BB4D6" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
+                       IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Crear copias" Classes="accent" Command="{Binding ConfirmResizeCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Renombrar -->
+          <StackPanel Spacing="10" IsVisible="{Binding IsRenameDialog}">
+            <TextBlock Text="Renombrar en lote" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="Se numeran en el orden de la galería y se conserva la extensión." Foreground="#A0A4AE" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <StackPanel Margin="0,0,8,0">
+                <TextBlock Classes="label" Text="Nombre base" />
+                <TextBox Text="{Binding RenameBase}" Watermark="Vacaciones" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                <TextBlock Classes="label" Text="Empieza en" />
+                <TextBox Text="{Binding RenameStart}" Width="80" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="label" Text="Dígitos" />
+                <TextBox Text="{Binding RenameDigits}" Width="70" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{Binding RenamePreview}" Foreground="#9BB4D6" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
+                       IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Renombrar" Classes="accent" Command="{Binding ConfirmRenameCommand}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Nuevo álbum con la selección -->
+          <StackPanel Spacing="10" IsVisible="{Binding IsNewAlbumDialog}">
+            <TextBlock Text="Nuevo álbum con la selección" FontSize="18" FontWeight="SemiBold" />
+            <TextBox x:Name="SelectionAlbumBox" Text="{Binding SelectionAlbumName}" Watermark="Nombre del álbum">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding ConfirmNewAlbumForSelectionCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+            <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
+                       IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Crear y añadir" Classes="accent" Command="{Binding ConfirmNewAlbumForSelectionCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
