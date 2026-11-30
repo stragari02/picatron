@@ -32,7 +32,25 @@ public partial class MainWindow : Window
             if (Vm is not { } vm) return;
             vm.PropertyChanged += OnViewModelPropertyChanged;
             vm.PickFolder = PickFolderAsync;
+            RestoreWindowState(vm.Settings);
         };
+        Closing += (_, _) =>
+        {
+            if (Vm is not { } vm) return;
+            var s = vm.Settings;
+            s.WindowMaximized = WindowState == WindowState.Maximized;
+            if (WindowState == WindowState.Normal) { s.WindowWidth = Width; s.WindowHeight = Height; }
+            s.PanelWidth = BodyGrid.ColumnDefinitions[0].ActualWidth;
+            vm.Shutdown();
+        };
+    }
+
+    private void RestoreWindowState(Services.AppSettings s)
+    {
+        Width = Math.Max(MinWidth, s.WindowWidth);
+        Height = Math.Max(MinHeight, s.WindowHeight);
+        if (s.WindowMaximized) WindowState = WindowState.Maximized;
+        BodyGrid.ColumnDefinitions[0].Width = new GridLength(Math.Clamp(s.PanelWidth, 200, 600));
     }
 
     private async Task<string?> PickFolderAsync(string title)

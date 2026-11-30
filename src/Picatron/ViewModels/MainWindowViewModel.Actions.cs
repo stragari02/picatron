@@ -5,7 +5,7 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum }
+public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings }
 
 // Acciones sobre la selección: eliminar, rotar, redimensionar, renombrar, mover, álbumes y análisis.
 public partial class MainWindowViewModel
@@ -23,8 +23,10 @@ public partial class MainWindowViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDialogOpen), nameof(IsDeleteDialog), nameof(IsRotateDialog),
-        nameof(IsResizeDialog), nameof(IsRenameDialog), nameof(IsNewAlbumDialog))]
+        nameof(IsResizeDialog), nameof(IsRenameDialog), nameof(IsNewAlbumDialog), nameof(IsSettingsDialog))]
     private DialogKind _dialog;
+
+    public bool IsSettingsDialog => Dialog == DialogKind.Settings;
 
     public bool IsDialogOpen => Dialog != DialogKind.None;
     public bool IsDeleteDialog => Dialog == DialogKind.Delete;
@@ -504,11 +506,13 @@ public partial class MainWindowViewModel
             old.IsSelected = false;
             _tree.AddImages(old.Folder, -1);
 
+            _byPath.Remove(old.Path);
             ImageItemViewModel? fresh = null;
-            if (newPath is not null && File.Exists(newPath))
+            if (newPath is not null && File.Exists(newPath) && !_byPath.ContainsKey(newPath))
             {
                 fresh = new ImageItemViewModel(new FileInfo(newPath));
                 _all[at] = fresh;
+                _byPath[fresh.Path] = fresh;
                 _tree.AddImages(fresh.Folder, +1);
             }
             foreach (var album in _albums)
@@ -531,30 +535,28 @@ public partial class MainWindowViewModel
         }
 
         if (albumsChanged) SaveAlbums();
-        var newSelection = reselect
-            ? replaced.Values.Where(v => v is not null && Images.Contains(v)).Cast<ImageItemViewModel>().ToList()
-            : new List<ImageItemViewModel>();
+        _indexDirty = true;
+
+        // La selección se conserva: las imágenes cambiadas pasan a su versión nueva y las borradas salen.
+        // Con reselect, además, quedan seleccionadas todas las que se acaban de modificar.
+        var visible = Images.ToHashSet();
+        var keep = _selection
+            .Select(s => replaced.TryGetValue(s, out var f) ? f : s)
+            .Where(s => s is not null && visible.Contains(s)).Cast<ImageItemViewModel>();
+        if (reselect) keep = keep.Concat(replaced.Values.Where(v => v is not null && visible.Contains(v)).Cast<ImageItemViewModel>());
+        var newSelection = keep.Distinct().ToList();
         var newCurrent = Current is not null && replaced.TryGetValue(Current, out var c) ? c : Current;
-        SetSelection(newSelection, newCurrent is not null && Images.Contains(newCurrent) ? newCurrent : newSelection.LastOrDefault());
+        SetSelection(newSelection, newCurrent is not null && visible.Contains(newCurrent) ? newCurrent : newSelection.LastOrDefault());
         _matchCount = _all.Count(Matches);
         RebuildCatalogs();
     }
 
-    /// <summary>Añade al índice archivos nuevos (copias redimensionadas).</summary>
+    /// <summary>Añade al índice archivos nuevos (copias redimensionadas, cambios detectados en disco…).</summary>
     private void AddNewFiles(IEnumerable<string> paths)
     {
-        foreach (var p in paths)
-        {
-            if (!File.Exists(p)) continue;
-            var item = new ImageItemViewModel(new FileInfo(p));
-            _all.Add(item);
-            _tree.AddImages(item.Folder, 1);
-            if (Matches(item))
-            {
-                _matchCount++;
-                if (Images.Count < MaxShown) Images.Add(item);
-            }
-        }
+        var items = paths.Where(File.Exists).Select(p => new ImageItemViewModel(new FileInfo(p))).ToList();
+        if (items.Count == 0) return;
+        AddItems(items);
         RebuildCatalogs();
     }
 }

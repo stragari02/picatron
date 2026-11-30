@@ -12,7 +12,7 @@ public static class ImageScanner
     /// y carpetas de desarrollo, llenas de iconos y recursos que no son fotos del usuario.
     /// También se saltan las que empiezan por punto y las ocultas o de sistema.
     /// </summary>
-    public static readonly HashSet<string> SkippedFolders = new(StringComparer.OrdinalIgnoreCase)
+    public static readonly HashSet<string> DefaultSkippedFolders = new(StringComparer.OrdinalIgnoreCase)
     {
         "Windows", "Program Files", "Program Files (x86)", "ProgramData", "AppData", "$Recycle.Bin",
         "System Volume Information", "Recovery", "PerfLogs", "MSOCache", "OneDriveTemp",
@@ -45,11 +45,29 @@ public static class ImageScanner
         }
     }
 
+    /// <summary>¿Es una imagen que se indexaría (extensión conocida y fuera de carpetas excluidas u ocultas)?</summary>
+    public static bool IsRelevant(string path, HashSet<string> excluded)
+    {
+        if (!Extensions.Contains(Path.GetExtension(path))) return false;
+        var dir = Path.GetDirectoryName(path);
+        if (dir is null) return true;
+        foreach (var part in dir.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+            if (part.StartsWith('.') || excluded.Contains(part)) return false;
+        return !Path.GetFileName(path).StartsWith('.');
+    }
+
+    /// <summary>¿La carpeta está excluida (ella o alguna superior)?</summary>
+    public static bool IsExcludedFolder(string folder, HashSet<string> excluded) =>
+        folder.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries).Skip(1)
+              .Any(part => part.StartsWith('.') || excluded.Contains(part));
+
     /// <summary>
-    /// Recorre una carpeta o unidad completa devolviendo imágenes. Salta <see cref="SkippedFolders"/>,
-    /// carpetas ocultas, de sistema, sin permiso y enlaces (para no entrar en bucles).
+    /// Recorre una carpeta o unidad completa devolviendo imágenes. Salta las carpetas de <paramref name="excluded"/>,
+    /// las ocultas, de sistema, sin permiso y los enlaces (para no entrar en bucles).
     /// </summary>
-    public static IEnumerable<FileInfo> Scan(string root, CancellationToken ct = default)
+    public static IEnumerable<FileInfo> Scan(string root, CancellationToken ct = default) => Scan(root, DefaultSkippedFolders, ct);
+
+    public static IEnumerable<FileInfo> Scan(string root, HashSet<string> excluded, CancellationToken ct = default)
     {
         if (!Directory.Exists(root)) yield break;
         var options = new EnumerationOptions
@@ -71,9 +89,9 @@ public static class ImageScanner
             {
                 if (entry is DirectoryInfo sub)
                 {
-                    if (!sub.Name.StartsWith('.') && !SkippedFolders.Contains(sub.Name)) pending.Push(sub);
+                    if (!sub.Name.StartsWith('.') && !excluded.Contains(sub.Name)) pending.Push(sub);
                 }
-                else if (entry is FileInfo file && Extensions.Contains(file.Extension))
+                else if (entry is FileInfo file && Extensions.Contains(file.Extension) && !file.Name.StartsWith('.'))
                 {
                     yield return file;
                 }

@@ -125,11 +125,14 @@
           <TextBlock Text="{Binding SizeName}" Width="64" VerticalAlignment="Center" />
         </StackPanel>
         <Button Grid.Column="3" Content="Abrir en explorador" Command="{Binding OpenRootInExplorerCommand}" Margin="0,0,8,0" />
-        <Button Grid.Column="4" Content="Actualizar" Command="{Binding RefreshCommand}" />
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8">
+          <Button Content="Actualizar" Command="{Binding RefreshCommand}" ToolTip.Tip="Volver a comprobar las carpetas" />
+          <Button Content="⚙ Ajustes" Command="{Binding OpenSettingsCommand}" />
+        </StackPanel>
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="280,Auto,*">
+    <Grid Grid.Row="1" ColumnDefinitions="280,Auto,*" x:Name="BodyGrid">
       <!-- Panel lateral: acordeón con carpetas, catálogos e información -->
       <Border Grid.Column="0" Background="#1A1B20" Padding="8,10">
         <Grid x:Name="Accordion" RowDefinitions="*,Auto,Auto">
@@ -628,6 +631,48 @@
               <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
               <Button Content="Renombrar" Classes="accent" Command="{Binding ConfirmRenameCommand}" />
             </StackPanel>
+          </StackPanel>
+
+          <!-- Ajustes -->
+          <StackPanel Spacing="10" IsVisible="{Binding IsSettingsDialog}">
+            <TextBlock Text="Ajustes" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Classes="label" Text="Qué indexar" />
+            <RadioButton GroupName="scope" Content="Todas las unidades del equipo" IsChecked="{Binding SettingsAllDrives}" />
+            <RadioButton GroupName="scope" Content="Solo estas carpetas:" IsChecked="{Binding SettingsOnlyFolders}" />
+            <ItemsControl ItemsSource="{Binding SettingsFolders}" Margin="24,0,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                    <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="1" Content="Quitar" Padding="8,2" FontSize="12"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveIndexedFolderCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="+ Añadir carpeta…" Margin="24,0,0,0" Command="{Binding AddIndexedFolderCommand}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="label" Text="Carpetas que se omiten (una por línea)" />
+              <Button Grid.Column="1" Content="Restablecer" Padding="8,2" FontSize="12" Command="{Binding ResetExcludedCommand}" />
+            </Grid>
+            <TextBox Text="{Binding SettingsExcluded}" AcceptsReturn="True" Height="110" TextWrapping="NoWrap" FontSize="12" />
+            <TextBlock Classes="label" Text="Dibujo" />
+            <ComboBox SelectedIndex="{Binding SettingsRenderIndex}" HorizontalAlignment="Stretch">
+              <ComboBoxItem Content="CPU: menos memoria" />
+              <ComboBoxItem Content="GPU: más fluido, más memoria" />
+            </ComboBox>
+            <TextBlock Text="El modo de dibujo se aplica al volver a abrir Picatron." Foreground="#8A8F99" FontSize="12" />
+            <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
+                       IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Button Content="Borrar índice y reindexar" Command="{Binding ClearIndexCommand}"
+                      ToolTip.Tip="Vuelve a recorrer todas las carpetas desde cero" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+                <Button Content="Guardar" Classes="accent" Command="{Binding SaveSettingsCommand}" />
+              </StackPanel>
+            </Grid>
           </StackPanel>
 
           <!-- Nuevo álbum con la selección -->

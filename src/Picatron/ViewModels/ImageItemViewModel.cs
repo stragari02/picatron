@@ -2,6 +2,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Picatron.Services;
+using CachedImage = Picatron.Services.CachedImage;
 
 namespace Picatron.ViewModels;
 
@@ -11,15 +12,46 @@ public partial class ImageItemViewModel : ObservableObject
     private int _loadingWidth;
 
     public ImageItemViewModel(FileInfo file)
+        : this(file.FullName, file.Length, file.LastWriteTime, 0, 0, 0) { }
+
+    /// <summary>Desde el índice guardado: sin tocar el disco.</summary>
+    public ImageItemViewModel(CachedImage c)
+        : this(c.Path, c.Size, new DateTime(c.ModifiedTicks), c.Width, c.Height, c.Hash) { }
+
+    private ImageItemViewModel(string path, long size, DateTime modified, int width, int height, ulong hash)
     {
-        Path = file.FullName;
-        Name = file.Name;
-        Folder = file.DirectoryName ?? string.Empty;
-        Modified = file.LastWriteTime;
-        Size = file.Length;
-        var ext = file.Extension.TrimStart('.').ToUpperInvariant();
+        Path = path;
+        Name = System.IO.Path.GetFileName(path);
+        Folder = System.IO.Path.GetDirectoryName(path) ?? string.Empty;
+        Modified = modified;
+        Size = size;
+        var ext = System.IO.Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
         Format = ext == "JPEG" ? "JPG" : ext;
+        PixelWidth = width;
+        PixelHeight = height;
+        Hash = hash;
+        if (width > 0 && height > 0) AspectRatio = (double)height / width;
     }
+
+    /// <summary>Ancho y alto visibles (ya orientados); 0 mientras no se conocen.</summary>
+    public int PixelWidth { get; private set; }
+    public int PixelHeight { get; private set; }
+
+    /// <summary>Huella perceptual (dHash) para encontrar duplicados; 0 = sin calcular.</summary>
+    public ulong Hash { get; set; }
+
+    public void SetPixelSize(int width, int height)
+    {
+        PixelWidth = width;
+        PixelHeight = height;
+        if (width > 0 && height > 0 && Thumbnail is null) AspectRatio = (double)height / width;
+        if (Dimensions is null && width > 0) Dimensions = $"{width} × {height} px";
+    }
+
+    public CachedImage ToCache() => new(Path, Size, Modified.Ticks, PixelWidth, PixelHeight, Hash);
+
+    /// <summary>¿El archivo en disco sigue siendo el mismo que el indexado?</summary>
+    public bool SameAs(FileInfo f) => f.Length == Size && f.LastWriteTime.Ticks == Modified.Ticks;
 
     public string Path { get; }
     public string Name { get; }

@@ -94,11 +94,33 @@ public class FolderTree
         return node;
     }
 
-    /// <summary>Suma imágenes a una carpeta y a todas sus carpetas superiores.</summary>
+    /// <summary>Carpetas que se quedan en el árbol aunque no tengan imágenes (p. ej. la carpeta Imágenes).</summary>
+    private readonly HashSet<string> _pinned = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Pin(string path) => _pinned.Add(Normalize(path));
+
+    /// <summary>
+    /// Suma (o resta) imágenes a una carpeta y a todas sus superiores. Las carpetas que se quedan sin
+    /// imágenes desaparecen del árbol, salvo las unidades y las fijadas.
+    /// </summary>
     public void AddImages(string folder, int count)
     {
-        for (var node = Ensure(folder); node is not null; node = node.Parent)
+        var start = count < 0 ? Find(folder) : Ensure(folder);
+        for (var node = start; node is not null; node = node.Parent)
             node.ImageCount += count;
+        if (count < 0) Prune(start);
+    }
+
+    private void Prune(FolderNodeViewModel? node)
+    {
+        while (node is { IsDrive: false, ImageCount: <= 0, Parent: { } parent } && node.Children.Count == 0
+               && !_pinned.Any(p => p.Equals(node.Path, StringComparison.OrdinalIgnoreCase)
+                                    || p.StartsWith(node.Path + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+        {
+            parent.Children.Remove(node);
+            _nodes.Remove(node.Path);
+            node = parent;
+        }
     }
 
     /// <summary>Expande las carpetas superiores para que el nodo quede visible.</summary>

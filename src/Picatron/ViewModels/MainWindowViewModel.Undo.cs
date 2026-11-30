@@ -72,8 +72,7 @@ public partial class MainWindowViewModel
         return backup;
     }
 
-    private ImageItemViewModel? ItemByPath(string path) =>
-        _all.FirstOrDefault(i => i.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
+    private ImageItemViewModel? ItemByPath(string path) => _byPath.GetValueOrDefault(path);
 
     /// <summary>Deshacer para archivos modificados en su sitio: restaura las copias de seguridad.</summary>
     private void PushRestoreUndo(string description, List<(string Path, string Backup)> backups)
