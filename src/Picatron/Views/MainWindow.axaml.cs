@@ -253,6 +253,7 @@ public partial class MainWindow : Window
         switch (e.Key)
         {
             case Key.A when ctrl: vm.SelectAllCommand.Execute(null); break;
+            case Key.Z when ctrl && vm.UndoCommand.CanExecute(null): await vm.UndoCommand.ExecuteAsync(null); break;
             case Key.Escape when vm.HasSelection: vm.ClearSelectionCommand.Execute(null); break;
             case Key.Delete when vm.AskDeleteCommand.CanExecute(null): vm.AskDeleteCommand.Execute(null); break;
             case Key.F2 when vm.OpenRenameCommand.CanExecute(null): vm.OpenRenameCommand.Execute(null); break;

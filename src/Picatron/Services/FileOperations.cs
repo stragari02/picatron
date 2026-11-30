@@ -98,10 +98,19 @@ public static class FileOperations
         _ => SKEncodedImageFormat.Jpeg,
     };
 
-    /// <summary>Gira la imagen 90° y la guarda sobre el mismo archivo (a través de un temporal).</summary>
-    public static void Rotate(string path, bool clockwise)
+    /// <summary>
+    /// Gira la imagen 90°. En JPEG lo hace sin pérdida cambiando la orientación EXIF; en los demás
+    /// formatos vuelve a guardar los píxeles conservando los metadatos. Devuelve true si fue sin pérdida.
+    /// </summary>
+    public static bool Rotate(string path, bool clockwise)
     {
-        using var source = SKBitmap.Decode(path) ?? throw new InvalidOperationException("No se pudo leer la imagen.");
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        if (ext is ".jpg" or ".jpeg" && JpegOrientation.TryRotate(path, clockwise)) return true;
+
+        var original = File.ReadAllBytes(path);
+        var origin = ThumbnailLoader.ReadOrigin(path);
+        var raw = SKBitmap.Decode(path) ?? throw new InvalidOperationException("No se pudo leer la imagen.");
+        using var source = ThumbnailLoader.Orient(raw, origin);
         using var rotated = new SKBitmap(new SKImageInfo(source.Height, source.Width, source.ColorType, source.AlphaType));
         using (var canvas = new SKCanvas(rotated))
         {
@@ -117,7 +126,18 @@ public static class FileOperations
             }
             canvas.DrawBitmap(source, 0, 0);
         }
-        SaveReplacing(rotated, path, FormatFor(path));
+        var encoded = Encode(rotated, FormatFor(path));
+        // Los píxeles ya quedan derechos: si había orientación EXIF en un PNG, se descarta para no girar dos veces.
+        JpegOrientation.WriteAtomically(path, MetadataTools.CarryOver(original, encoded, dropOrientation: origin != SKEncodedOrigin.TopLeft));
+        return ext == ".png"; // PNG no pierde calidad al volver a guardarse
+    }
+
+    private static byte[] Encode(SKBitmap bitmap, SKEncodedImageFormat format)
+    {
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(format, format == SKEncodedImageFormat.Jpeg ? 95 : 100)
+                         ?? throw new InvalidOperationException("No se pudo codificar la imagen.");
+        return data.ToArray();
     }
 
     // ── Redimensionar ────────────────────────────────────────────
@@ -139,13 +159,14 @@ public static class FileOperations
     /// </summary>
     public static string? CreateResizedCopy(string path, ResizeMode mode, double value, string pattern, string? outputFolder, int n)
     {
-        using var codec = SKCodec.Create(path) ?? throw new InvalidOperationException("No se pudo leer la imagen.");
-        var target = TargetSize(codec.Info.Width, codec.Info.Height, mode, value);
+        var size = ThumbnailLoader.ReadSize(path) ?? throw new InvalidOperationException("No se pudo leer la imagen.");
+        var target = TargetSize(size.Width, size.Height, mode, value);
         if (target is null) return null;
 
-        using var source = SKBitmap.Decode(codec) ?? throw new InvalidOperationException("No se pudo decodificar la imagen.");
-        var info = new SKImageInfo(target.Value.Width, target.Value.Height, source.ColorType, source.AlphaType);
-        using var resized = source.Resize(info, SKFilterQuality.High) ?? throw new InvalidOperationException("No se pudo redimensionar.");
+        // Decodificada ya orientada: la copia queda derecha sin depender de la etiqueta EXIF.
+        using var oriented = ThumbnailLoader.DecodeOriented(path) ?? throw new InvalidOperationException("No se pudo decodificar la imagen.");
+        var info = new SKImageInfo(target.Value.Width, target.Value.Height, oriented.ColorType, oriented.AlphaType);
+        using var resized = oriented.Resize(info, SKFilterQuality.High) ?? throw new InvalidOperationException("No se pudo redimensionar.");
 
         var ext = CanReencode(path) ? Path.GetExtension(path) : ".png";
         var name = SanitizeFileName(pattern
@@ -163,23 +184,4 @@ public static class FileOperations
         return destination;
     }
 
-    private static void SaveReplacing(SKBitmap bitmap, string path, SKEncodedImageFormat format)
-    {
-        var tmp = path + ".picatron.tmp";
-        try
-        {
-            using (var image = SKImage.FromBitmap(bitmap))
-            using (var data = image.Encode(format, format == SKEncodedImageFormat.Jpeg ? 95 : 100))
-            using (var stream = File.Create(tmp))
-            {
-                if (data is null) throw new InvalidOperationException("No se pudo codificar la imagen.");
-                data.SaveTo(stream);
-            }
-            File.Move(tmp, path, overwrite: true);
-        }
-        finally
-        {
-            if (File.Exists(tmp)) File.Delete(tmp);
-        }
-    }
 }

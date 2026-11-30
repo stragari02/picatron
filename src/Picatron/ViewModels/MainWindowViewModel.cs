@@ -317,8 +317,10 @@ public partial class MainWindowViewModel : ObservableObject
             AlbumError = "Ya existe un álbum con ese nombre.";
             return;
         }
+        var snapshot = SnapshotAlbums();
         _albums.Add(new Album { Name = name });
         if (!SaveAlbums()) { _albums.RemoveAt(_albums.Count - 1); return; }
+        PushAlbumUndo($"crear el álbum «{name}»", snapshot);
         IsCreatingAlbum = false;
         RebuildCatalogs();
         Status = $"Álbum «{name}» creado. Clic derecho en una imagen → Añadir a álbum.";
@@ -346,26 +348,13 @@ public partial class MainWindowViewModel : ObservableObject
     {
         IsConfirmingDelete = false;
         if (SelectedCatalog?.Album is not { } album) return;
+        var snapshot = SnapshotAlbums();
         int index = _albums.IndexOf(album);
         _albums.Remove(album);
         if (!SaveAlbums()) { _albums.Insert(index, album); return; }
+        PushAlbumUndo($"eliminar el álbum «{album.Name}»", snapshot);
         RebuildCatalogs(CatalogViewModel.AllKey, reapplyFilter: true);
         Status = $"Álbum «{album.Name}» eliminado.";
-    }
-
-    public void AddToAlbum(Album album, ImageItemViewModel item)
-    {
-        if (!album.Paths.Add(item.Path)) return;
-        if (!SaveAlbums()) { album.Paths.Remove(item.Path); return; }
-        RebuildCatalogs();
-        Status = $"«{item.Name}» añadida al álbum «{album.Name}».";
-    }
-
-    public void RemoveFromAlbum(Album album, ImageItemViewModel item)
-    {
-        if (!album.Paths.Remove(item.Path)) return;
-        if (!SaveAlbums()) { album.Paths.Add(item.Path); return; }
-        RebuildCatalogs(reapplyFilter: true);
     }
 
     private bool SaveAlbums()

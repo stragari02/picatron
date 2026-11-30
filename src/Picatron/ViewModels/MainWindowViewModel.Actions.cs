@@ -48,7 +48,11 @@ public partial class MainWindowViewModel
         OpenNewAlbumForSelectionCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnIsBusyChanged(bool value) => NotifySelectionCommands();
+    partial void OnIsBusyChanged(bool value)
+    {
+        NotifySelectionCommands();
+        NotifyUndo();
+    }
 
     [RelayCommand]
     private void CloseDialog()
@@ -82,7 +86,7 @@ public partial class MainWindowViewModel
             ApplyFileChanges(items.Where(i => deleted.Contains(i.Path)).Select(i => (i, (string?)null)));
             int failed = items.Count - deleted.Count;
             Status = failed == 0
-                ? $"{Count(deleted.Count)} enviada(s) a la papelera."
+                ? $"{Count(deleted.Count)} enviada(s) a la papelera. Para recuperarlas, ábrela desde el escritorio."
                 : $"{Count(deleted.Count)} enviada(s) a la papelera; {failed} no se pudieron eliminar (en uso o sin permiso).";
         });
     }
@@ -98,8 +102,8 @@ public partial class MainWindowViewModel
             var items = SelectedItems;
             int unsupported = items.Count(i => !FileOperations.CanReencode(i.Path));
             var dir = _rotateClockwise ? "a la derecha" : "a la izquierda";
-            var text = $"Girar {Count(items.Count - unsupported)} 90° {dir} y guardar sobre el archivo original. " +
-                       "Las JPG pierden algo de calidad al volver a comprimirse y se pierden los metadatos (EXIF).";
+            var text = $"Girar {Count(items.Count - unsupported)} 90° {dir}. Las JPG y PNG se giran sin perder calidad " +
+                       "y se conservan sus metadatos; las WebP se vuelven a comprimir. Se puede deshacer con Ctrl+Z.";
             if (unsupported > 0) text += $" {Count(unsupported)} en GIF/BMP/ICO no se pueden girar y se omitirán.";
             return text;
         }
@@ -122,18 +126,28 @@ public partial class MainWindowViewModel
         await RunBusy($"Girando {Count(items.Count)}…", async () =>
         {
             var errors = new List<string>();
+            var backups = new List<(string Path, string Backup)>();
+            int lossless = 0;
             var done = await Task.Run(() =>
             {
                 var ok = new List<ImageItemViewModel>();
                 foreach (var item in items)
                 {
-                    try { FileOperations.Rotate(item.Path, clockwise); ok.Add(item); }
+                    try
+                    {
+                        var backup = Backup(item.Path);
+                        if (FileOperations.Rotate(item.Path, clockwise)) lossless++;
+                        backups.Add((item.Path, backup));
+                        ok.Add(item);
+                    }
                     catch (Exception ex) { errors.Add($"{item.Name}: {ex.Message}"); }
                 }
                 return ok;
             });
             ApplyFileChanges(done.Select(i => (i, (string?)i.Path)), reselect: true);
-            Status = errors.Count == 0 ? $"{Count(done.Count)} girada(s)." : $"{Count(done.Count)} girada(s); errores: {string.Join("; ", errors.Take(3))}";
+            PushRestoreUndo($"girar {Count(done.Count)}", backups);
+            var msg = $"{Count(done.Count)} girada(s)" + (lossless > 0 ? $", {lossless} sin pérdida" : "");
+            Status = errors.Count == 0 ? msg + "." : $"{msg}; errores: {string.Join("; ", errors.Take(3))}";
         });
     }
 
@@ -253,6 +267,13 @@ public partial class MainWindowViewModel
                 return paths;
             });
             AddNewFiles(created);
+            if (created.Count > 0)
+                PushUndo($"crear {Count(created.Count)} redimensionada(s)", async () =>
+                {
+                    var removed = (await Task.Run(() => FileOperations.MoveToRecycleBin(created))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    ApplyFileChanges(removed.Select(ItemByPath).Where(i => i is not null).Select(i => (i!, (string?)null)));
+                    return $"Deshecho: {Count(removed.Count)} copia(s) enviada(s) a la papelera.";
+                });
             var msg = $"{Count(created.Count)} creada(s)";
             if (skipped > 0) msg += $"; {skipped} omitida(s) por ser ya más pequeñas";
             if (errors.Count > 0) msg += $"; errores: {string.Join("; ", errors.Take(3))}";
@@ -351,6 +372,7 @@ public partial class MainWindowViewModel
                 }
                 return ok;
             });
+            PushMoveUndo($"renombrar {Count(done.Count)}", done.Where(d => d.Item2 is not null).Select(d => (d.Item1.Path, d.Item2!)).ToList());
             ApplyFileChanges(done, reselect: true);
             Status = errors.Count == 0 ? $"{Count(done.Count)} renombrada(s)." : $"{Count(done.Count)} renombrada(s); errores: {string.Join("; ", errors.Take(3))}";
         });
@@ -383,6 +405,7 @@ public partial class MainWindowViewModel
                 }
                 return ok;
             });
+            PushMoveUndo($"mover {Count(done.Count)}", done.Select(d => (d.Item1.Path, d.Item2!)).ToList());
             ApplyFileChanges(done);
             var msg = $"{Count(done.Count)} movida(s) a {folder}";
             if (renamed > 0) msg += $" ({renamed} con otro nombre porque ya existía uno igual)";
@@ -413,10 +436,12 @@ public partial class MainWindowViewModel
             DialogError = "Ya existe un álbum con ese nombre.";
             return;
         }
+        var snapshot = SnapshotAlbums();
         var album = new Album { Name = name };
         foreach (var item in _selection) album.Paths.Add(item.Path);
         _albums.Add(album);
         if (!SaveAlbums()) { _albums.Remove(album); return; }
+        PushAlbumUndo($"crear el álbum «{name}»", snapshot);
         Dialog = DialogKind.None;
         RebuildCatalogs();
         Status = $"Álbum «{name}» creado con {Count(album.Paths.Count)}.";
@@ -424,18 +449,22 @@ public partial class MainWindowViewModel
 
     public void AddSelectionToAlbum(Album album)
     {
+        var snapshot = SnapshotAlbums();
         var added = _selection.Where(i => album.Paths.Add(i.Path)).ToList();
         if (added.Count == 0) { Status = $"Ya estaban todas en «{album.Name}»."; return; }
         if (!SaveAlbums()) { foreach (var i in added) album.Paths.Remove(i.Path); return; }
+        PushAlbumUndo($"añadir {Count(added.Count)} a «{album.Name}»", snapshot);
         RebuildCatalogs();
         Status = $"{Count(added.Count)} añadida(s) a «{album.Name}».";
     }
 
     public void RemoveSelectionFromAlbum(Album album)
     {
+        var snapshot = SnapshotAlbums();
         var removed = _selection.Where(i => album.Paths.Remove(i.Path)).ToList();
         if (removed.Count == 0) return;
         if (!SaveAlbums()) { foreach (var i in removed) album.Paths.Add(i.Path); return; }
+        PushAlbumUndo($"quitar {Count(removed.Count)} de «{album.Name}»", snapshot);
         RebuildCatalogs(reapplyFilter: true);
         Status = $"{Count(removed.Count)} quitada(s) de «{album.Name}».";
     }

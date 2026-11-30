@@ -118,6 +118,7 @@
                       Margin="12,0,0,0" VerticalAlignment="Center"
                       ToolTip.Tip="Añade al análisis: mensajes ocultos (LSB), metadatos raros y programas incrustados" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0">
+          <Button Content="↶ Deshacer" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoTip}" Margin="0,0,12,0" />
           <TextBlock Text="Tamaño" Foreground="#A0A4AE" VerticalAlignment="Center" />
           <Slider Width="140" Minimum="0" Maximum="{Binding MaxSizeLevel}" Value="{Binding SizeLevel}"
                   TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" />
