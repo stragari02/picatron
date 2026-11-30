@@ -54,6 +54,11 @@ public static partial class ImageInspector
                 case "BMP": ParseBmp(b, r); break;
                 case "WebP": ParseWebp(b, r); break;
                 case "ICO": case "CUR": ParseIco(b, r); break;
+                case "TIFF" or "HEIF" or "AVIF" or "CR3" or "RAF" or "Vídeo MP4" or "Vídeo QuickTime" or "Vídeo AVI" or "Vídeo Matroska/WebM" or "Vídeo WMV":
+                    r.IsLossy = r.Format.StartsWith("Vídeo") || r.Format is "HEIF" or "AVIF";
+                    r.Header.Add(new HeaderField("Estructura", "Formato reconocido por su firma; Picatron no analiza su estructura interna."));
+                    if (r.Format == "TIFF") ExifReader.Read(b, 0, b.Length, r); // TIFF y RAW basados en TIFF: mismo formato que EXIF
+                    break;
                 default:
                     r.Findings.Add(new Finding(Severity.Warning, "Formato no reconocido",
                         "La firma del archivo no corresponde a ningún formato de imagen soportado."));
@@ -90,6 +95,23 @@ public static partial class ImageInspector
         if (Bytes.Matches(b, 0, "RIFF"u8) && Bytes.Matches(b, 8, "WEBP"u8)) return "WebP";
         if (Bytes.Matches(b, 0, [0, 0, 1, 0])) return "ICO";
         if (Bytes.Matches(b, 0, [0, 0, 2, 0])) return "CUR";
+        if (Bytes.Matches(b, 0, "II*\0"u8) || Bytes.Matches(b, 0, "MM\0*"u8)) return "TIFF";
+        if (Bytes.Matches(b, 4, "ftyp"u8))
+        {
+            var brand = Bytes.Ascii(b, 8, 4);
+            return brand switch
+            {
+                "heic" or "heix" or "hevc" or "heim" or "heis" or "mif1" or "msf1" => "HEIF",
+                "avif" or "avis" => "AVIF",
+                "crx " => "CR3",
+                "qt  " => "Vídeo QuickTime",
+                _ => "Vídeo MP4",
+            };
+        }
+        if (Bytes.Matches(b, 0, "RIFF"u8) && Bytes.Matches(b, 8, "AVI "u8)) return "Vídeo AVI";
+        if (Bytes.Matches(b, 0, [0x1A, 0x45, 0xDF, 0xA3])) return "Vídeo Matroska/WebM";
+        if (Bytes.Matches(b, 0, [0x30, 0x26, 0xB2, 0x75])) return "Vídeo WMV";
+        if (Bytes.Matches(b, 0, "FUJIFILMCCD-RAW"u8)) return "RAF";
         if (Bytes.Matches(b, 0, "MZ"u8)) return "Ejecutable de Windows (MZ)";
         if (Bytes.Matches(b, 0, "PK\u0003\u0004"u8)) return "ZIP";
         if (Bytes.Matches(b, 0, "%PDF"u8)) return "PDF";
@@ -101,6 +123,11 @@ public static partial class ImageInspector
         ("PNG", "PNG") or ("GIF", "GIF") or ("BMP", "BMP") or ("WebP", "WEBP") or ("ICO", "ICO") or ("CUR", "CUR") => true,
         ("JPEG", "JPG" or "JPEG" or "JPE" or "JFIF") => true,
         ("ICO", "CUR") or ("BMP", "WBMP") => true,
+        // Muchos RAW de cámara son TIFF por dentro.
+        ("TIFF", "TIF" or "TIFF" or "DNG" or "CR2" or "NEF" or "ARW" or "ORF" or "RW2" or "SRW" or "PEF") => true,
+        ("HEIF", "HEIC" or "HEIF") or ("AVIF", "AVIF") or ("CR3", "CR3") or ("RAF", "RAF") => true,
+        ("Vídeo MP4", "MP4" or "M4V" or "3GP" or "MOV") or ("Vídeo QuickTime", "MOV" or "MP4") => true,
+        ("Vídeo AVI", "AVI") or ("Vídeo Matroska/WebM", "MKV" or "WEBM") or ("Vídeo WMV", "WMV") => true,
         _ => false,
     };
 

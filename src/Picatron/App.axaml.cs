@@ -15,6 +15,8 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             MainWindowViewModel.ClearUndoFolder();
+            // HEIC, RAW, TIFF, vídeos…: lo que Skia no decodifica lo pide a Windows.
+            Services.ThumbnailLoader.ExternalThumbnail = Services.ShellThumbnails.Get;
             var vm = new MainWindowViewModel();
             desktop.MainWindow = new MainWindow { DataContext = vm };
             _ = vm.LoadAsync();

@@ -2,10 +2,41 @@ namespace Picatron.Services;
 
 public static class ImageScanner
 {
-    public static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>Formatos que decodifica SkiaSharp (en todos los sistemas).</summary>
+    public static readonly HashSet<string> SkiaExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".ico", ".wbmp"
     };
+
+    /// <summary>Formatos que se muestran con las miniaturas de Windows (si hay códec instalado).</summary>
+    public static readonly HashSet<string> ShellImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".heic", ".heif", ".avif", ".tif", ".tiff", ".jxr", ".hdp",
+        ".dng", ".cr2", ".cr3", ".nef", ".arw", ".orf", ".rw2", ".raf", ".srw", ".pef",
+    };
+
+    public static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp4", ".mov", ".m4v", ".avi", ".mkv", ".wmv", ".webm", ".3gp", ".mts",
+    };
+
+    /// <summary>Extensiones que se indexan ahora mismo (depende del sistema y de Ajustes).</summary>
+    public static HashSet<string> Extensions { get; private set; } = Build(includeVideos: true);
+
+    public static void Configure(bool includeVideos) => Extensions = Build(includeVideos);
+
+    private static HashSet<string> Build(bool includeVideos)
+    {
+        var set = new HashSet<string>(SkiaExtensions, StringComparer.OrdinalIgnoreCase);
+        if (OperatingSystem.IsWindows())
+        {
+            set.UnionWith(ShellImageExtensions);
+            if (includeVideos) set.UnionWith(VideoExtensions);
+        }
+        return set;
+    }
+
+    public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
 
     /// <summary>
     /// Carpetas que no se recorren al indexar una unidad: sistema, programas, datos de aplicaciones

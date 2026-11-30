@@ -21,6 +21,7 @@ public partial class MainWindowViewModel
     [ObservableProperty] private ObservableCollection<string> _settingsFolders = new();
     [ObservableProperty] private string _settingsExcluded = string.Empty;
     [ObservableProperty] private int _settingsRenderIndex; // 0 = CPU, 1 = GPU
+    [ObservableProperty] private bool _settingsIncludeVideos;
 
     [RelayCommand]
     private void OpenSettings()
@@ -29,6 +30,7 @@ public partial class MainWindowViewModel
         SettingsFolders = new ObservableCollection<string>(Settings.IndexedFolders);
         SettingsExcluded = string.Join(Environment.NewLine, Settings.ExcludedFolders);
         SettingsRenderIndex = Settings.UseGpu ? 1 : 0;
+        SettingsIncludeVideos = Settings.IncludeVideos;
         DialogError = null;
         Dialog = DialogKind.Settings;
     }
@@ -63,7 +65,9 @@ public partial class MainWindowViewModel
         var excluded = SettingsExcluded.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         bool scopeChanged = !folders.SequenceEqual(Settings.IndexedFolders, StringComparer.OrdinalIgnoreCase)
-                            || !excluded.Order().SequenceEqual(Settings.ExcludedFolders.Order(), StringComparer.OrdinalIgnoreCase);
+                            || !excluded.Order().SequenceEqual(Settings.ExcludedFolders.Order(), StringComparer.OrdinalIgnoreCase)
+                            || SettingsIncludeVideos != Settings.IncludeVideos;
+        Settings.IncludeVideos = SettingsIncludeVideos;
         bool gpuChanged = (SettingsRenderIndex == 1) != Settings.UseGpu;
 
         Settings.IndexedFolders = folders;

@@ -41,6 +41,7 @@ public partial class MainWindowViewModel
         _matchCount = 0;
         Select(null);
         _excluded = Settings.ExcludedSet();
+        ImageScanner.Configure(Settings.IncludeVideos);
 
         // Árbol: las unidades (o solo las carpetas elegidas en Ajustes) y la carpeta Imágenes seleccionada.
         _tree = new FolderTree();

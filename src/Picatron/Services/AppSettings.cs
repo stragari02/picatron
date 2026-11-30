@@ -16,6 +16,9 @@ public class AppSettings
     /// <summary>Nombres de carpeta que no se recorren (sistema, programas, desarrollo…).</summary>
     public List<string> ExcludedFolders { get; set; } = ImageScanner.DefaultSkippedFolders.Order().ToList();
 
+    /// <summary>Indexar también vídeos (miniatura de Windows; se abren con el reproductor del sistema).</summary>
+    public bool IncludeVideos { get; set; } = true;
+
     /// <summary>Dibujar con la GPU (más fluido, más memoria) o con la CPU. Se aplica al reiniciar.</summary>
     public bool UseGpu { get; set; }
 

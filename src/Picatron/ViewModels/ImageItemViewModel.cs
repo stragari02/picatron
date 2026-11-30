@@ -73,6 +73,7 @@ public partial class ImageItemViewModel : ObservableObject
     public DateTime Modified { get; }
     public long Size { get; }
     public string Format { get; }
+    public bool IsVideo => ImageScanner.IsVideo(Path);
 
     public string SizeText => Size switch
     {

@@ -44,6 +44,15 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private void ToggleSlideshow() => IsSlideshow = !IsSlideshow;
 
+    [RelayCommand]
+    private void PlaySelected()
+    {
+        if (Selected is not { } item) return;
+        IsSlideshow = false;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(item.Path) { UseShellExecute = true }); }
+        catch (Exception ex) { Status = $"No se pudo abrir el vídeo: {ex.Message}"; }
+    }
+
     // ── Panel de información EXIF del visor ──
 
     [ObservableProperty] private bool _isViewerInfoOpen;
