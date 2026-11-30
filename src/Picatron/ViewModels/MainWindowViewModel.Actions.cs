@@ -48,6 +48,7 @@ public partial class MainWindowViewModel
         MoveToFolderCommand.NotifyCanExecuteChanged();
         AnalyzeCommand.NotifyCanExecuteChanged();
         OpenNewAlbumForSelectionCommand.NotifyCanExecuteChanged();
+        CompareCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsBusyChanged(bool value)

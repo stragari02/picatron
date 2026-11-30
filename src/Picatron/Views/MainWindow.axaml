@@ -368,6 +368,8 @@
               <Button Content="Renombrar…" ToolTip.Tip="Renombrar en lote (F2)" Command="{Binding OpenRenameCommand}" />
               <Button Content="Mover a carpeta…" Command="{Binding MoveToFolderCommand}" />
               <Button Content="Álbum ▾" Click="OnAlbumMenuClick" />
+              <Button Content="Comparar" ToolTip.Tip="Ver dos imágenes lado a lado (selecciona exactamente 2)" Command="{Binding CompareCommand}" />
+              <Button Content="▶ Presentación" Command="{Binding StartSlideshowCommand}" />
               <Button Content="Analizar" ToolTip.Tip="Cabecera y metadatos; con modo dev, también datos ocultos" Command="{Binding AnalyzeCommand}" />
               <Button Content="Eliminar" Foreground="#FF8A8A" ToolTip.Tip="Enviar a la papelera (Supr)" Command="{Binding AskDeleteCommand}" />
           </WrapPanel>
@@ -388,9 +390,12 @@
     </Grid>
 
     <!-- Visor ampliado -->
-    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsViewerOpen}" Background="#EE0B0C0E"
-          RowDefinitions="*,Auto" x:Name="Viewer" PointerWheelChanged="OnViewerWheel">
-      <Border Grid.Row="0" ClipToBounds="True" Margin="60,24,60,8" Tapped="OnViewerBackgroundTapped" Background="Transparent">
+    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsViewerOpen}" Background="#F00B0C0E"
+          RowDefinitions="*,Auto" ColumnDefinitions="*,Auto" x:Name="Viewer" PointerWheelChanged="OnViewerWheel">
+      <!-- Zona de la imagen: rueda = zoom, arrastrar = mover, doble clic = 1×/2× -->
+      <Border Grid.Row="0" ClipToBounds="True" Margin="60,56,60,8" Tapped="OnViewerBackgroundTapped" Background="Transparent"
+              x:Name="ViewerArea" PointerPressed="OnViewerPointerPressed" PointerMoved="OnViewerPointerMoved"
+              PointerReleased="OnViewerPointerReleased" DoubleTapped="OnViewerDoubleTapped">
         <Border CornerRadius="10" ClipToBounds="True" HorizontalAlignment="Center" VerticalAlignment="Center"
                 BoxShadow="0 10 40 0 #A0000000" x:Name="ViewerFrame">
           <Image Source="{Binding FullImage}" Stretch="Uniform" x:Name="ViewerImage"
@@ -401,12 +406,54 @@
               Margin="10,0" Command="{Binding PreviousCommand}" />
       <Button Grid.Row="0" Classes="round" Content="›" FontSize="28" HorizontalAlignment="Right" VerticalAlignment="Center"
               Margin="10,0" Command="{Binding NextCommand}" />
-      <Button Grid.Row="0" Classes="round" Content="✕" HorizontalAlignment="Right" VerticalAlignment="Top"
-              Margin="12" Command="{Binding CloseViewerCommand}" />
+      <!-- Herramientas del visor -->
+      <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
+                  VerticalAlignment="Top" Margin="12">
+        <ToggleButton Classes="round" Content="▶ Presentación" IsChecked="{Binding IsSlideshow}"
+                      ToolTip.Tip="Pasar las imágenes automáticamente (Espacio)" Foreground="White" />
+        <ToggleButton Classes="round" Content="ℹ Info" IsChecked="{Binding IsViewerInfoOpen}" ToolTip.Tip="Datos de la foto (I)"
+                      Foreground="White" />
+        <Button Classes="round" Content="⛶" ToolTip.Tip="Pantalla completa (F11)" Click="OnFullscreenClick" />
+        <Button Classes="round" Content="✕" ToolTip.Tip="Cerrar (Esc)" Command="{Binding CloseViewerCommand}" />
+      </StackPanel>
+      <!-- Panel EXIF -->
+      <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Width="320" IsVisible="{Binding IsViewerInfoOpen}"
+              Background="#E01A1B20" Padding="16,64,16,16">
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding ViewerInfoRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InspectorRow">
+                <StackPanel Margin="0,0,0,10">
+                  <TextBlock Text="{Binding Name}" Foreground="#8A8F99" FontSize="12" />
+                  <SelectableTextBlock Text="{Binding Value}" Foreground="#E4E6EB" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
       <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="20,4,20,16">
         <TextBlock Text="{Binding SelectedInfo}" Foreground="#D0D3DA" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <Button Grid.Column="1" Classes="round" Content="Mostrar en carpeta" Command="{Binding RevealSelectedCommand}" />
       </Grid>
+    </Grid>
+
+    <!-- Comparar dos imágenes: zoom y desplazamiento sincronizados -->
+    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsCompareOpen}" Background="#F00B0C0E"
+          RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*" PointerWheelChanged="OnCompareWheel">
+      <TextBlock Grid.ColumnSpan="2" Text="Comparar · rueda para ampliar ambas, arrastra para moverlas"
+                 Foreground="#A0A4AE" Margin="20,16" />
+      <Button Grid.Column="1" Classes="round" Content="✕" HorizontalAlignment="Right" Margin="12" Command="{Binding CloseCompareCommand}" />
+      <Border Grid.Row="1" Grid.Column="0" ClipToBounds="True" Margin="16,0,8,0" Background="Transparent"
+              PointerPressed="OnViewerPointerPressed" PointerMoved="OnViewerPointerMoved" PointerReleased="OnViewerPointerReleased">
+        <Image Source="{Binding CompareLeftImage}" Stretch="Uniform" x:Name="CompareLeftImage" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Border>
+      <Border Grid.Row="1" Grid.Column="1" ClipToBounds="True" Margin="8,0,16,0" Background="Transparent"
+              PointerPressed="OnViewerPointerPressed" PointerMoved="OnViewerPointerMoved" PointerReleased="OnViewerPointerReleased">
+        <Image Source="{Binding CompareRightImage}" Stretch="Uniform" x:Name="CompareRightImage" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Border>
+      <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding CompareLeftInfo}" Foreground="#D0D3DA" Margin="20,10,8,16" TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CompareRightInfo}" Foreground="#D0D3DA" Margin="8,10,20,16" TextTrimming="CharacterEllipsis" />
     </Grid>
 
     <!-- Ventana de análisis -->

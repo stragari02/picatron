@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -80,6 +81,13 @@ public partial class MainWindow : Window
             Avalonia.Threading.Dispatcher.UIThread.Post(() => AlbumNameBox.Focus());
         if (e.PropertyName == nameof(MainWindowViewModel.Dialog) && Vm is { IsNewAlbumDialog: true })
             Avalonia.Threading.Dispatcher.UIThread.Post(() => SelectionAlbumBox.Focus());
+        // Al pasar de imagen en el visor (o en la presentación) se quita el zoom, y al cerrarlo la galería
+        // muestra la última imagen vista.
+        if (e.PropertyName == nameof(MainWindowViewModel.Selected) && Vm is { } vm)
+        {
+            ResetZoom();
+            if (vm.Selected is null && vm.Current is { } current) Gallery.ScrollIntoView(current);
+        }
     }
 
     private MainWindowViewModel? Vm => DataContext as MainWindowViewModel;
@@ -239,17 +247,87 @@ public partial class MainWindow : Window
         if (e.Source == sender) Vm?.CloseViewer();
     }
 
+    // Zoom y desplazamiento compartidos por el visor y la comparación.
+    private Vector _pan;
+    private Point? _dragStart;
+    private Vector _panStart;
+
     private void OnViewerWheel(object? sender, PointerWheelEventArgs e)
     {
         _zoom = Math.Clamp(_zoom * (e.Delta.Y > 0 ? 1.15 : 1 / 1.15), 1, 8);
-        ViewerFrame.RenderTransform = new ScaleTransform(_zoom, _zoom);
+        if (_zoom <= 1.001) _pan = default;
+        ApplyViewerTransform();
         e.Handled = true;
+    }
+
+    private void OnCompareWheel(object? sender, PointerWheelEventArgs e) => OnViewerWheel(sender, e);
+
+    private void OnViewerPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_zoom <= 1.001 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        _dragStart = e.GetPosition(this);
+        _panStart = _pan;
+        e.Pointer.Capture(sender as IInputElement);
+        Cursor = new Cursor(StandardCursorType.SizeAll);
+    }
+
+    private void OnViewerPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_dragStart is not { } start) return;
+        _pan = _panStart + (e.GetPosition(this) - start);
+        ApplyViewerTransform();
+    }
+
+    private void OnViewerPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_dragStart is null) return;
+        _dragStart = null;
+        e.Pointer.Capture(null);
+        Cursor = Cursor.Default;
+    }
+
+    private void OnViewerDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        _zoom = _zoom > 1.001 ? 1 : 2;
+        _pan = default;
+        ApplyViewerTransform();
+        e.Handled = true;
+    }
+
+    private void ApplyViewerTransform()
+    {
+        Transform Make()
+        {
+            var g = new TransformGroup();
+            g.Children.Add(new ScaleTransform(_zoom, _zoom));
+            g.Children.Add(new TranslateTransform(_pan.X, _pan.Y));
+            return g;
+        }
+        bool identity = _zoom <= 1.001 && _pan == default;
+        ViewerFrame.RenderTransform = identity ? null : Make();
+        CompareLeftImage.RenderTransform = identity ? null : Make();
+        CompareRightImage.RenderTransform = identity ? null : Make();
     }
 
     private void ResetZoom()
     {
         _zoom = 1;
-        ViewerFrame.RenderTransform = null;
+        _pan = default;
+        ApplyViewerTransform();
+    }
+
+    private WindowState _stateBeforeFullscreen = WindowState.Normal;
+
+    private void OnFullscreenClick(object? sender, RoutedEventArgs e) => ToggleFullscreen();
+
+    private void ToggleFullscreen()
+    {
+        if (WindowState == WindowState.FullScreen) WindowState = _stateBeforeFullscreen;
+        else
+        {
+            _stateBeforeFullscreen = WindowState;
+            WindowState = WindowState.FullScreen;
+        }
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e)
@@ -268,13 +346,28 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (vm.IsCompareOpen)
+        {
+            if (e.Key == Key.Escape) { vm.CloseCompareCommand.Execute(null); ResetZoom(); e.Handled = true; }
+            if (e.Key == Key.D0) { ResetZoom(); e.Handled = true; }
+            return;
+        }
+
+        if (e.Key == Key.F11) { ToggleFullscreen(); e.Handled = true; return; }
+
         if (vm.IsViewerOpen)
         {
             switch (e.Key)
             {
-                case Key.Escape: vm.CloseViewer(); ResetZoom(); break;
+                case Key.Escape:
+                    vm.CloseViewer();
+                    ResetZoom();
+                    if (WindowState == WindowState.FullScreen) WindowState = _stateBeforeFullscreen;
+                    break;
                 case Key.Right: ResetZoom(); await vm.Next(); break;
                 case Key.Left: ResetZoom(); await vm.Previous(); break;
+                case Key.Space: vm.ToggleSlideshowCommand.Execute(null); break;
+                case Key.I: vm.ToggleViewerInfoCommand.Execute(null); break;
                 case Key.D0: ResetZoom(); break;
                 default: return;
             }
