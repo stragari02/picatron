@@ -217,27 +217,27 @@ public partial class MainWindow : Window
         var menu = new ContextMenu();
         if (n == 1)
         {
-            menu.Items.Add(Item("Abrir", async () => { ResetZoom(); await vm.Open(item); }));
-            menu.Items.Add(Item("Mostrar en carpeta", () => Services.SystemExplorer.Reveal(item.Path)));
+            menu.Items.Add(WithIcon(Item("Abrir", async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
+            menu.Items.Add(WithIcon(Item("Mostrar en carpeta", () => Services.SystemExplorer.Reveal(item.Path)), "I.FolderOpen"));
             menu.Items.Add(new Separator());
         }
-        menu.Items.Add(Item("Girar a la izquierda", () => vm.AskRotateCommand.Execute("left")));
-        menu.Items.Add(Item("Girar a la derecha", () => vm.AskRotateCommand.Execute("right")));
-        menu.Items.Add(Item("Crear copias redimensionadas…", () => vm.OpenResizeCommand.Execute(null)));
-        menu.Items.Add(Item(n == 1 ? "Renombrar…" : "Renombrar en lote…", () => vm.OpenRenameCommand.Execute(null)));
-        menu.Items.Add(Item("Mover a carpeta…", () => vm.MoveToFolderCommand.Execute(null)));
-        var album = new MenuItem { Header = "Álbum" };
+        menu.Items.Add(WithIcon(Item("Girar a la izquierda", () => vm.AskRotateCommand.Execute("left")), "I.RotateLeft"));
+        menu.Items.Add(WithIcon(Item("Girar a la derecha", () => vm.AskRotateCommand.Execute("right")), "I.RotateRight"));
+        menu.Items.Add(WithIcon(Item("Crear copias redimensionadas…", () => vm.OpenResizeCommand.Execute(null)), "I.Resize"));
+        if (n == 1) menu.Items.Add(WithIcon(Item("Editar…", () => vm.OpenEditorCommand.Execute(null)), "I.Edit"));
+        menu.Items.Add(WithIcon(Item(n == 1 ? "Renombrar…" : "Renombrar en lote…", () => vm.OpenRenameCommand.Execute(null)), "I.Rename"));
+        menu.Items.Add(WithIcon(Item("Mover a carpeta…", () => vm.MoveToFolderCommand.Execute(null)), "I.Move"));
+        var album = WithIcon(new MenuItem { Header = "Álbum" }, "I.Album");
         foreach (var entry in AlbumMenuItems(vm)) album.Items.Add(entry);
         menu.Items.Add(album);
-        menu.Items.Add(Item(vm.DevMode ? "Analizar (modo dev)" : "Analizar", () => vm.AnalyzeCommand.Execute(null)));
+        menu.Items.Add(WithIcon(Item(vm.DevMode ? "Analizar (modo dev)" : "Analizar", () => vm.AnalyzeCommand.Execute(null)), "I.Analyze"));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Copiar", async () => await vm.CopyToClipboardCommand.ExecuteAsync(null)));
-        menu.Items.Add(Item("Exportar…", () => vm.OpenExportCommand.Execute(null)));
-        menu.Items.Add(Item("Imprimir…", () => vm.PrintCommand.Execute(null)));
-        menu.Items.Add(Item("Limpiar metadatos…", () => vm.AskStripCommand.Execute(null)));
-        if (n == 1) menu.Items.Add(Item("Editar…", () => vm.OpenEditorCommand.Execute(null)));
+        menu.Items.Add(WithIcon(Item("Copiar", async () => await vm.CopyToClipboardCommand.ExecuteAsync(null)), "I.Copy"));
+        menu.Items.Add(WithIcon(Item("Exportar…", () => vm.OpenExportCommand.Execute(null)), "I.Export"));
+        menu.Items.Add(WithIcon(Item("Imprimir…", () => vm.PrintCommand.Execute(null)), "I.Print"));
+        menu.Items.Add(WithIcon(Item("Limpiar metadatos…", () => vm.AskStripCommand.Execute(null)), "I.Shield"));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item(n == 1 ? "Eliminar" : $"Eliminar {n} imágenes", () => vm.AskDeleteCommand.Execute(null)));
+        menu.Items.Add(WithIcon(Item(n == 1 ? "Eliminar" : $"Eliminar {n} imágenes", () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
         menu.Open(card);
         e.Handled = true;
     }
@@ -265,6 +265,14 @@ public partial class MainWindow : Window
         yield return Item("Nuevo álbum con la selección…", () => vm.OpenNewAlbumForSelectionCommand.Execute(null));
         if (vm.SelectedCatalog?.Album is { } current && selected.Any(i => current.Contains(i.Path)))
             yield return Item($"Quitar de «{current.Name}»", () => vm.RemoveSelectionFromAlbum(current));
+    }
+
+    /// <summary>Pone a una entrada de menú el mismo icono que su botón (recurso «I.…» de la ventana).</summary>
+    private MenuItem WithIcon(MenuItem item, string iconKey)
+    {
+        if (Resources.TryGetResource(iconKey, null, out var g) && g is Geometry geometry)
+            item.Icon = new PathIcon { Data = geometry, Width = 16, Height = 16 };
+        return item;
     }
 
     private static MenuItem Item(string header, Action action)

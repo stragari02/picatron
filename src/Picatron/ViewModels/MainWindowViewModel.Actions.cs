@@ -561,6 +561,9 @@ public partial class MainWindowViewModel
             .Where(s => s is not null && visible.Contains(s)).Cast<ImageItemViewModel>();
         if (reselect) keep = keep.Concat(replaced.Values.Where(v => v is not null && visible.Contains(v)).Cast<ImageItemViewModel>());
         var newSelection = keep.Distinct().ToList();
+        // Si el visor muestra una imagen que acaba de cambiar en disco, pasa a mostrar su versión nueva.
+        if (Selected is not null && replaced.TryGetValue(Selected, out var viewerFresh) && viewerFresh is not null)
+            Selected = viewerFresh;
         var newCurrent = Current is not null && replaced.TryGetValue(Current, out var c) ? c : Current;
         SetSelection(newSelection, newCurrent is not null && visible.Contains(newCurrent) ? newCurrent : newSelection.LastOrDefault());
         _matchCount = _all.Count(Matches);

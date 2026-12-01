@@ -340,9 +340,34 @@ public partial class MainWindowViewModel : ObservableObject
     private Task Step(int delta)
     {
         if (Selected is null || Images.Count == 0) return Task.CompletedTask;
-        int i = Images.IndexOf(Selected);
-        int j = (i + delta + Images.Count) % Images.Count;
+        int i = PositionInGallery(Selected, out bool exact);
+        // Si la imagen ya no está en la lista (se borró), «siguiente» es la que ocupa ahora su sitio.
+        int j = exact || delta < 0 ? i + delta : i;
+        j = (j % Images.Count + Images.Count) % Images.Count;
         return Open(Images[j]);
+    }
+
+    /// <summary>
+    /// Posición de una imagen en la galería. Si el objeto fue sustituido (el archivo cambió en disco) se
+    /// busca por ruta; si ya no está, se devuelve dónde le tocaría estar según el orden actual, para que el
+    /// visor siga desde ahí y no salte al principio.
+    /// </summary>
+    private int PositionInGallery(ImageItemViewModel item, out bool exact)
+    {
+        exact = true;
+        int i = Images.IndexOf(item);
+        if (i >= 0) return i;
+        for (int k = 0; k < Images.Count; k++)
+            if (Images[k].Path.Equals(item.Path, StringComparison.OrdinalIgnoreCase)) return k;
+        exact = false;
+        int lo = 0, hi = Images.Count;
+        while (lo < hi)
+        {
+            int mid = (lo + hi) / 2;
+            if (Compare(Images[mid], item) < 0) lo = mid + 1;
+            else hi = mid;
+        }
+        return Math.Min(lo, Images.Count - 1);
     }
 
     public string SelectedInfo => Selected is null

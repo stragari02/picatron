@@ -9,6 +9,43 @@
         Background="#16171B">
 
   <Window.Resources>
+    <!-- Iconos (formas de Material Design, licencia Apache 2.0), 24×24 -->
+    <StreamGeometry x:Key="I.Undo">M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z</StreamGeometry>
+    <StreamGeometry x:Key="I.Grid">M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z</StreamGeometry>
+    <StreamGeometry x:Key="I.FolderOpen">M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z</StreamGeometry>
+    <StreamGeometry x:Key="I.Refresh">M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z</StreamGeometry>
+    <StreamGeometry x:Key="I.Settings">M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z</StreamGeometry>
+    <StreamGeometry x:Key="I.Code">M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z</StreamGeometry>
+    <StreamGeometry x:Key="I.Sort">M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z</StreamGeometry>
+    <StreamGeometry x:Key="I.Group">M20 13H3c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h17c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zm0-10H3c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1z</StreamGeometry>
+    <StreamGeometry x:Key="I.Close">M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z</StreamGeometry>
+    <StreamGeometry x:Key="I.RotateLeft">M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z</StreamGeometry>
+    <StreamGeometry x:Key="I.RotateRight">M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z</StreamGeometry>
+    <StreamGeometry x:Key="I.Resize">M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z</StreamGeometry>
+    <StreamGeometry x:Key="I.Rename">M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z</StreamGeometry>
+    <StreamGeometry x:Key="I.Move">M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 12v-3h-4v-4h4V8l5 5-5 5z</StreamGeometry>
+    <StreamGeometry x:Key="I.Album">M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z</StreamGeometry>
+    <StreamGeometry x:Key="I.Compare">M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z</StreamGeometry>
+    <StreamGeometry x:Key="I.Analyze">M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
+    <StreamGeometry x:Key="I.More">M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z</StreamGeometry>
+    <StreamGeometry x:Key="I.Delete">M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z</StreamGeometry>
+    <StreamGeometry x:Key="I.SelectAll">M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z</StreamGeometry>
+    <StreamGeometry x:Key="I.Play">M8 5v14l11-7z</StreamGeometry>
+    <StreamGeometry x:Key="I.Info">M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z</StreamGeometry>
+    <StreamGeometry x:Key="I.Fullscreen">M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z</StreamGeometry>
+    <StreamGeometry x:Key="I.ChevronLeft">M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z</StreamGeometry>
+    <StreamGeometry x:Key="I.ChevronRight">M10 6L8.59 7.41 13.17 12l-4.58 4.58L10 18l6-6z</StreamGeometry>
+    <StreamGeometry x:Key="I.Export">M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z</StreamGeometry>
+    <StreamGeometry x:Key="I.Print">M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z</StreamGeometry>
+    <StreamGeometry x:Key="I.Copy">M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z</StreamGeometry>
+    <StreamGeometry x:Key="I.Map">M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z</StreamGeometry>
+    <StreamGeometry x:Key="I.Edit">M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z</StreamGeometry>
+    <StreamGeometry x:Key="I.Shield">M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z</StreamGeometry>
+    <StreamGeometry x:Key="I.Duplicates">M3 5H1v16c0 1.1.9 2 2 2h16v-2H3V5zm18-4H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 16H7V3h14v14z</StreamGeometry>
+    <StreamGeometry x:Key="I.Add">M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z</StreamGeometry>
+    <StreamGeometry x:Key="I.OpenImage">M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z</StreamGeometry>
+    <StreamGeometry x:Key="I.Exit">M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z</StreamGeometry>
+
     <c:StarBrushConverter x:Key="StarBrush" />
     <c:FavoriteBrushConverter x:Key="FavoriteBrush" />
     <!-- Tarjeta de la galería (la crea y reutiliza VirtualGallery) -->
@@ -151,6 +188,28 @@
       <Setter Property="Background" Value="#1F2026" />
       <Setter Property="CornerRadius" Value="8" />
     </Style>
+    <!-- Botones de icono: cuadrados, con el icono a 18 px; el nombre va en la descripción emergente -->
+    <Style Selector=":is(Button).icon">
+      <Setter Property="Padding" Value="7" />
+      <Setter Property="MinWidth" Value="34" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector=":is(Button).icon PathIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector=":is(Button).icon.danger PathIcon">
+      <Setter Property="Foreground" Value="#FF8A8A" />
+    </Style>
+    <Style Selector="Border.divider">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Background" Value="#3A3D46" />
+      <Setter Property="Margin" Value="4,0,10,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="TabItem">
       <Setter Property="FontSize" Value="15" />
       <Setter Property="MinHeight" Value="38" />
@@ -175,20 +234,34 @@
                    VerticalAlignment="Center" Margin="0,0,20,0" />
         <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="#A0A4AE"
                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
-        <ToggleSwitch Grid.Column="5" IsChecked="{Binding DevMode}" OnContent="Modo dev" OffContent="Modo dev"
-                      Margin="12,0,0,0" VerticalAlignment="Center"
-                      ToolTip.Tip="Añade al análisis: mensajes ocultos (LSB), metadatos raros y programas incrustados" />
+        <ToggleButton Grid.Column="5" Classes="icon" IsChecked="{Binding DevMode}" Margin="8,0,0,0"
+                      ToolTip.Tip="Modo dev: el análisis busca también mensajes ocultos, metadatos raros y programas incrustados"
+                      AutomationProperties.Name="Modo dev">
+          <PathIcon Data="{StaticResource I.Code}" />
+        </ToggleButton>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0">
-          <Button Content="↶ Deshacer" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoTip}" Margin="0,0,12,0" />
-          <TextBlock Text="Tamaño" Foreground="#A0A4AE" VerticalAlignment="Center" />
+          <Button Classes="icon" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoTip}" Margin="0,0,12,0"
+                  AutomationProperties.Name="Deshacer">
+            <PathIcon Data="{StaticResource I.Undo}" />
+          </Button>
+          <PathIcon Data="{StaticResource I.Grid}" Width="16" Height="16" Foreground="#A0A4AE" ToolTip.Tip="Tamaño de las miniaturas" />
           <Slider Width="140" Minimum="0" Maximum="{Binding MaxSizeLevel}" Value="{Binding SizeLevel}"
-                  TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" />
+                  TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
+                  ToolTip.Tip="Tamaño de las miniaturas" AutomationProperties.Name="Tamaño de las miniaturas" />
           <TextBlock Text="{Binding SizeName}" Width="64" VerticalAlignment="Center" />
         </StackPanel>
-        <Button Grid.Column="3" Content="Abrir en explorador" Command="{Binding OpenRootInExplorerCommand}" Margin="0,0,8,0" />
+        <Button Grid.Column="3" Classes="icon" Command="{Binding OpenRootInExplorerCommand}" Margin="0,0,8,0"
+                ToolTip.Tip="Abrir la carpeta actual en el Explorador" AutomationProperties.Name="Abrir en el Explorador">
+          <PathIcon Data="{StaticResource I.FolderOpen}" />
+        </Button>
         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8">
-          <Button Content="Actualizar" Command="{Binding RefreshCommand}" ToolTip.Tip="Volver a comprobar las carpetas" />
-          <Button Content="⚙ Ajustes" Command="{Binding OpenSettingsCommand}" />
+          <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Actualizar: volver a comprobar las carpetas"
+                  AutomationProperties.Name="Actualizar">
+            <PathIcon Data="{StaticResource I.Refresh}" />
+          </Button>
+          <Button Classes="icon" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Ajustes" AutomationProperties.Name="Ajustes">
+            <PathIcon Data="{StaticResource I.Settings}" />
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
@@ -233,9 +306,15 @@
             <DockPanel>
               <!-- Acciones de álbum -->
               <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
-                <Button Content="+ Crear álbum" Command="{Binding BeginCreateAlbumCommand}" />
-                <Button Content="Eliminar álbum" Command="{Binding BeginDeleteAlbumCommand}"
-                        ToolTip.Tip="Selecciona un álbum de la lista para eliminarlo" />
+                <Button Classes="icon" Command="{Binding BeginCreateAlbumCommand}" ToolTip.Tip="Crear álbum"
+                        AutomationProperties.Name="Crear álbum">
+                  <PathIcon Data="{StaticResource I.Add}" />
+                </Button>
+                <Button Classes="icon danger" Command="{Binding BeginDeleteAlbumCommand}"
+                        ToolTip.Tip="Eliminar álbum (selecciona uno de la lista; las imágenes no se borran)"
+                        AutomationProperties.Name="Eliminar álbum">
+                  <PathIcon Data="{StaticResource I.Delete}" />
+                </Button>
               </StackPanel>
 
               <!-- Crear: nombre del álbum -->
@@ -373,8 +452,14 @@
                   <TextBlock Classes="label" Text="Carpeta" />
                   <TextBlock Classes="value" Text="{Binding Current.Folder}" FontSize="12" />
                   <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
-                    <Button Content="Abrir" Command="{Binding OpenCurrentCommand}" />
-                    <Button Content="Mostrar en carpeta" Command="{Binding RevealCurrentCommand}" />
+                    <Button Classes="icon" Command="{Binding OpenCurrentCommand}" ToolTip.Tip="Abrir en el visor (Intro)"
+                            AutomationProperties.Name="Abrir en el visor">
+                      <PathIcon Data="{StaticResource I.OpenImage}" />
+                    </Button>
+                    <Button Classes="icon" Command="{Binding RevealCurrentCommand}" ToolTip.Tip="Mostrar en la carpeta"
+                            AutomationProperties.Name="Mostrar en la carpeta">
+                      <PathIcon Data="{StaticResource I.FolderOpen}" />
+                    </Button>
                   </StackPanel>
                 </StackPanel>
               </Panel>
@@ -402,13 +487,20 @@
             <CalendarDatePicker SelectedDate="{Binding DateTo}" Watermark="Hasta" Width="130" />
             <ComboBox ItemsSource="{Binding SizeFilterOptions}" SelectedIndex="{Binding SizeFilter}" Width="150" />
             <ComboBox ItemsSource="{Binding ShapeFilterOptions}" SelectedIndex="{Binding ShapeFilter}" Width="170" />
-            <Button Content="✕ Quitar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}" />
+            <Button Classes="icon" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}"
+                    ToolTip.Tip="Quitar filtros" AutomationProperties.Name="Quitar filtros">
+              <PathIcon Data="{StaticResource I.Close}" />
+            </Button>
           </WrapPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Ordenar" Foreground="#A0A4AE" VerticalAlignment="Center" />
-            <ComboBox ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" MinWidth="210" />
-            <ToggleButton Content="Agrupar" IsChecked="{Binding GroupByMonth}" IsEnabled="{Binding CanGroup}"
-                          ToolTip.Tip="Encabezados por mes (al ordenar por fecha) o por carpeta" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+            <PathIcon Data="{StaticResource I.Sort}" Width="18" Height="18" Foreground="#A0A4AE" ToolTip.Tip="Ordenar" />
+            <ComboBox ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" MinWidth="210"
+                      ToolTip.Tip="Ordenar" AutomationProperties.Name="Ordenar" />
+            <ToggleButton Classes="icon" IsChecked="{Binding GroupByMonth}" IsEnabled="{Binding CanGroup}"
+                          ToolTip.Tip="Agrupar: encabezados por mes (al ordenar por fecha) o por carpeta"
+                          AutomationProperties.Name="Agrupar">
+              <PathIcon Data="{StaticResource I.Group}" />
+            </ToggleButton>
           </StackPanel>
         </Grid>
       </Border>
@@ -418,9 +510,15 @@
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Text="{Binding DuplicatesSummary}" VerticalAlignment="Center" Foreground="#F2C94C" TextWrapping="Wrap" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-            <Button Content="Seleccionar copias sobrantes" Command="{Binding SelectDuplicateCopiesCommand}"
-                    ToolTip.Tip="Todas menos la de mayor resolución de cada grupo" />
-            <Button Content="Salir de duplicados" Command="{Binding ExitDuplicatesCommand}" />
+            <Button Classes="icon" Command="{Binding SelectDuplicateCopiesCommand}"
+                    ToolTip.Tip="Seleccionar las copias sobrantes (todas menos la de mayor resolución de cada grupo)"
+                    AutomationProperties.Name="Seleccionar copias sobrantes">
+              <PathIcon Data="{StaticResource I.SelectAll}" />
+            </Button>
+            <Button Classes="icon" Command="{Binding ExitDuplicatesCommand}" ToolTip.Tip="Salir de duplicados"
+                    AutomationProperties.Name="Salir de duplicados">
+              <PathIcon Data="{StaticResource I.Exit}" />
+            </Button>
           </StackPanel>
         </Grid>
       </Border>
@@ -429,41 +527,94 @@
       <Border Grid.Row="2" IsVisible="{Binding HasSelection}" Background="#20232A" Padding="12,8"
               BorderBrush="#2C2F37" BorderThickness="0,0,0,1">
         <Grid ColumnDefinitions="Auto,*,Auto">
-          <TextBlock Text="{Binding SelectionSummary}" VerticalAlignment="Top" FontWeight="SemiBold" Margin="4,8,16,0" />
-          <WrapPanel Grid.Column="1" Orientation="Horizontal">
+          <TextBlock Text="{Binding SelectionSummary}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="4,0,16,0" />
+          <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
             <WrapPanel.Styles>
               <Style Selector="WrapPanel > Button">
-                <Setter Property="Margin" Value="0,2,6,2" />
+                <Setter Property="Margin" Value="0,2,4,2" />
               </Style>
             </WrapPanel.Styles>
-              <Button Content="↺ Girar" ToolTip.Tip="Girar 90° a la izquierda" Command="{Binding AskRotateCommand}" CommandParameter="left" />
-              <Button Content="↻ Girar" ToolTip.Tip="Girar 90° a la derecha" Command="{Binding AskRotateCommand}" CommandParameter="right" />
-              <Button Content="Redimensionar…" ToolTip.Tip="Crear copias más pequeñas con otro nombre" Command="{Binding OpenResizeCommand}" />
-              <Button Content="Renombrar…" ToolTip.Tip="Renombrar en lote (F2)" Command="{Binding OpenRenameCommand}" />
-              <Button Content="Mover a carpeta…" Command="{Binding MoveToFolderCommand}" />
-              <Button Content="Álbum ▾" Click="OnAlbumMenuClick" />
-              <Button Content="Comparar" ToolTip.Tip="Ver dos imágenes lado a lado (selecciona exactamente 2)" Command="{Binding CompareCommand}" />
-              <Button Content="Analizar" ToolTip.Tip="Cabecera y metadatos; con modo dev, también datos ocultos" Command="{Binding AnalyzeCommand}" />
-              <Button Content="Más ▾">
-                <Button.Flyout>
-                  <MenuFlyout>
-                    <MenuItem Header="Copiar (Ctrl+C)" Command="{Binding CopyToClipboardCommand}" />
-                    <MenuItem Header="Exportar a carpeta o ZIP…" Command="{Binding OpenExportCommand}" />
-                    <MenuItem Header="Imprimir…" Command="{Binding PrintCommand}" />
-                    <MenuItem Header="Limpiar metadatos (privacidad)…" Command="{Binding AskStripCommand}" />
-                    <MenuItem Header="Buscar duplicados en la selección" Command="{Binding FindDuplicatesCommand}" />
-                    <MenuItem Header="Editar (recortar y ajustar)…" Command="{Binding OpenEditorCommand}" />
-                    <MenuItem Header="Ver en el mapa" Command="{Binding ShowOnMapCommand}" />
-                    <MenuItem Header="▶ Presentación" Command="{Binding StartSlideshowCommand}" />
-                  </MenuFlyout>
-                </Button.Flyout>
-              </Button>
-              <Button Content="Eliminar" Foreground="#FF8A8A" ToolTip.Tip="Enviar a la papelera (Supr)" Command="{Binding AskDeleteCommand}" />
+            <!-- Transformar -->
+            <Button Classes="icon" ToolTip.Tip="Girar 90° a la izquierda" AutomationProperties.Name="Girar a la izquierda"
+                    Command="{Binding AskRotateCommand}" CommandParameter="left">
+              <PathIcon Data="{StaticResource I.RotateLeft}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Girar 90° a la derecha" AutomationProperties.Name="Girar a la derecha"
+                    Command="{Binding AskRotateCommand}" CommandParameter="right">
+              <PathIcon Data="{StaticResource I.RotateRight}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Crear copias redimensionadas" AutomationProperties.Name="Redimensionar"
+                    Command="{Binding OpenResizeCommand}">
+              <PathIcon Data="{StaticResource I.Resize}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Editar: recortar y ajustar (una imagen)" AutomationProperties.Name="Editar"
+                    Command="{Binding OpenEditorCommand}">
+              <PathIcon Data="{StaticResource I.Edit}" />
+            </Button>
+            <Border Classes="divider" />
+            <!-- Organizar -->
+            <Button Classes="icon" ToolTip.Tip="Renombrar (F2)" AutomationProperties.Name="Renombrar" Command="{Binding OpenRenameCommand}">
+              <PathIcon Data="{StaticResource I.Rename}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Mover a una carpeta" AutomationProperties.Name="Mover a carpeta" Command="{Binding MoveToFolderCommand}">
+              <PathIcon Data="{StaticResource I.Move}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Álbum: añadir, crear o quitar" AutomationProperties.Name="Álbum" Click="OnAlbumMenuClick">
+              <PathIcon Data="{StaticResource I.Album}" />
+            </Button>
+            <Border Classes="divider" />
+            <!-- Ver y analizar -->
+            <Button Classes="icon" ToolTip.Tip="Comparar dos imágenes lado a lado (selecciona exactamente 2)" AutomationProperties.Name="Comparar"
+                    Command="{Binding CompareCommand}">
+              <PathIcon Data="{StaticResource I.Compare}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Presentación" AutomationProperties.Name="Presentación" Command="{Binding StartSlideshowCommand}">
+              <PathIcon Data="{StaticResource I.Play}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Analizar: cabecera y metadatos; con modo dev, también datos ocultos" AutomationProperties.Name="Analizar"
+                    Command="{Binding AnalyzeCommand}">
+              <PathIcon Data="{StaticResource I.Analyze}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Más opciones" AutomationProperties.Name="Más opciones">
+              <PathIcon Data="{StaticResource I.More}" />
+              <Button.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="Copiar (Ctrl+C)" Command="{Binding CopyToClipboardCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Copy}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Exportar a carpeta o ZIP…" Command="{Binding OpenExportCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Export}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Imprimir…" Command="{Binding PrintCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Print}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Limpiar metadatos (privacidad)…" Command="{Binding AskStripCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Shield}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Buscar duplicados" Command="{Binding FindDuplicatesCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Duplicates}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Ver en el mapa" Command="{Binding ShowOnMapCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Map}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <Border Classes="divider" />
+            <Button Classes="icon danger" ToolTip.Tip="Eliminar: enviar a la papelera (Supr)" AutomationProperties.Name="Eliminar"
+                    Command="{Binding AskDeleteCommand}">
+              <PathIcon Data="{StaticResource I.Delete}" />
+            </Button>
           </WrapPanel>
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
-            <Button Content="Seleccionar todo" ToolTip.Tip="Ctrl+A" Command="{Binding SelectAllCommand}" />
-            <Button Content="✕" ToolTip.Tip="Quitar la selección (Esc)" Command="{Binding ClearSelectionCommand}"
-                    AutomationProperties.Name="Quitar la selección" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="12,0,0,0" VerticalAlignment="Center">
+            <Button Classes="icon" ToolTip.Tip="Seleccionar todo (Ctrl+A)" AutomationProperties.Name="Seleccionar todo"
+                    Command="{Binding SelectAllCommand}">
+              <PathIcon Data="{StaticResource I.SelectAll}" />
+            </Button>
+            <Button Classes="icon" ToolTip.Tip="Quitar la selección (Esc)" AutomationProperties.Name="Quitar la selección"
+                    Command="{Binding ClearSelectionCommand}">
+              <PathIcon Data="{StaticResource I.Close}" />
+            </Button>
           </StackPanel>
         </Grid>
       </Border>
@@ -490,19 +641,35 @@
                  RenderOptions.BitmapInterpolationMode="HighQuality" />
         </Border>
       </Border>
-      <Button Grid.Row="0" Classes="round" Content="‹" FontSize="28" HorizontalAlignment="Left" VerticalAlignment="Center"
-              Margin="10,0" Command="{Binding PreviousCommand}" AutomationProperties.Name="Imagen anterior" ToolTip.Tip="Anterior (←)" />
-      <Button Grid.Row="0" Classes="round" Content="›" FontSize="28" HorizontalAlignment="Right" VerticalAlignment="Center"
-              Margin="10,0" Command="{Binding NextCommand}" AutomationProperties.Name="Imagen siguiente" ToolTip.Tip="Siguiente (→)" />
+      <Button Grid.Row="0" Classes="round icon" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="10"
+              Margin="10,0" Command="{Binding PreviousCommand}" AutomationProperties.Name="Imagen anterior" ToolTip.Tip="Anterior (←)">
+        <PathIcon Data="{StaticResource I.ChevronLeft}" Width="26" Height="26" />
+      </Button>
+      <Button Grid.Row="0" Classes="round icon" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="10"
+              Margin="10,0" Command="{Binding NextCommand}" AutomationProperties.Name="Imagen siguiente" ToolTip.Tip="Siguiente (→)">
+        <PathIcon Data="{StaticResource I.ChevronRight}" Width="26" Height="26" />
+      </Button>
       <!-- Herramientas del visor -->
       <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
                   VerticalAlignment="Top" Margin="12">
-        <ToggleButton Classes="round" Content="▶ Presentación" IsChecked="{Binding IsSlideshow}"
-                      ToolTip.Tip="Pasar las imágenes automáticamente (Espacio)" Foreground="White" />
-        <ToggleButton Classes="round" Content="ℹ Info" IsChecked="{Binding IsViewerInfoOpen}" ToolTip.Tip="Datos de la foto (I)"
-                      Foreground="White" />
-        <Button Classes="round" Content="⛶" ToolTip.Tip="Pantalla completa (F11)" Click="OnFullscreenClick" AutomationProperties.Name="Pantalla completa" />
-        <Button Classes="round" Content="✕" ToolTip.Tip="Cerrar (Esc)" Command="{Binding CloseViewerCommand}" AutomationProperties.Name="Cerrar visor" />
+        <ToggleButton Classes="round icon" IsChecked="{Binding IsSlideshow}" Foreground="White"
+                      ToolTip.Tip="Presentación: pasar las imágenes automáticamente (Espacio)" AutomationProperties.Name="Presentación">
+          <PathIcon Data="{StaticResource I.Play}" />
+        </ToggleButton>
+        <ToggleButton Classes="round icon" IsChecked="{Binding IsViewerInfoOpen}" Foreground="White"
+                      ToolTip.Tip="Datos de la foto (I)" AutomationProperties.Name="Datos de la foto">
+          <PathIcon Data="{StaticResource I.Info}" />
+        </ToggleButton>
+        <Button Classes="round icon" Command="{Binding RevealSelectedCommand}" ToolTip.Tip="Mostrar en la carpeta"
+                AutomationProperties.Name="Mostrar en la carpeta">
+          <PathIcon Data="{StaticResource I.FolderOpen}" />
+        </Button>
+        <Button Classes="round icon" ToolTip.Tip="Pantalla completa (F11)" Click="OnFullscreenClick" AutomationProperties.Name="Pantalla completa">
+          <PathIcon Data="{StaticResource I.Fullscreen}" />
+        </Button>
+        <Button Classes="round icon" ToolTip.Tip="Cerrar (Esc)" Command="{Binding CloseViewerCommand}" AutomationProperties.Name="Cerrar visor">
+          <PathIcon Data="{StaticResource I.Close}" />
+        </Button>
       </StackPanel>
       <!-- Panel EXIF -->
       <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Width="320" IsVisible="{Binding IsViewerInfoOpen}"
@@ -520,13 +687,13 @@
           </ItemsControl>
         </ScrollViewer>
       </Border>
-      <Button Grid.Row="0" Classes="round" Content="▶ Reproducir con el reproductor del sistema" FontSize="16"
-              HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24"
-              IsVisible="{Binding Selected.IsVideo, FallbackValue=False}" Command="{Binding PlaySelectedCommand}" />
-      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="20,4,20,16">
-        <TextBlock Text="{Binding SelectedInfo}" Foreground="#D0D3DA" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-        <Button Grid.Column="1" Classes="round" Content="Mostrar en carpeta" Command="{Binding RevealSelectedCommand}" />
-      </Grid>
+      <Button Grid.Row="0" Classes="round icon" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="18"
+              IsVisible="{Binding Selected.IsVideo, FallbackValue=False}" Command="{Binding PlaySelectedCommand}"
+              ToolTip.Tip="Reproducir con el reproductor del sistema" AutomationProperties.Name="Reproducir vídeo">
+        <PathIcon Data="{StaticResource I.Play}" Width="44" Height="44" />
+      </Button>
+      <TextBlock Grid.Row="1" Text="{Binding SelectedInfo}" Foreground="#D0D3DA" VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis" Margin="20,4,20,16" />
     </Grid>
 
     <!-- Editor: recorte y ajustes de color; guarda una copia nueva -->
@@ -571,8 +738,10 @@
           RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*" PointerWheelChanged="OnCompareWheel">
       <TextBlock Grid.ColumnSpan="2" Text="Comparar · rueda para ampliar ambas, arrastra para moverlas"
                  Foreground="#A0A4AE" Margin="20,16" />
-      <Button Grid.Column="1" Classes="round" Content="✕" HorizontalAlignment="Right" Margin="12" Command="{Binding CloseCompareCommand}"
-              AutomationProperties.Name="Cerrar comparación" ToolTip.Tip="Cerrar (Esc)" />
+      <Button Grid.Column="1" Classes="round icon" HorizontalAlignment="Right" Margin="12" Command="{Binding CloseCompareCommand}"
+              AutomationProperties.Name="Cerrar comparación" ToolTip.Tip="Cerrar (Esc)">
+        <PathIcon Data="{StaticResource I.Close}" />
+      </Button>
       <Border Grid.Row="1" Grid.Column="0" ClipToBounds="True" Margin="16,0,8,0" Background="Transparent"
               PointerPressed="OnViewerPointerPressed" PointerMoved="OnViewerPointerMoved" PointerReleased="OnViewerPointerReleased">
         <Image Source="{Binding CompareLeftImage}" Stretch="Uniform" x:Name="CompareLeftImage" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -598,9 +767,13 @@
             <TextBlock Text="Modo dev" Foreground="#F2C94C" FontSize="12" />
           </Border>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-            <Button Content="Exportar informe…" Command="{Binding Inspector.ExportReportCommand}"
-                    ToolTip.Tip="Guarda el análisis como HTML y JSON (incluye la huella SHA-256 de cada archivo)" />
-            <Button Content="✕ Cerrar" Command="{Binding Inspector.CloseCommand}" />
+            <Button Classes="icon" Command="{Binding Inspector.ExportReportCommand}" AutomationProperties.Name="Exportar informe"
+                    ToolTip.Tip="Exportar informe en HTML y JSON (incluye la huella SHA-256 de cada archivo)">
+              <PathIcon Data="{StaticResource I.Export}" />
+            </Button>
+            <Button Classes="icon" Command="{Binding Inspector.CloseCommand}" ToolTip.Tip="Cerrar (Esc)" AutomationProperties.Name="Cerrar análisis">
+              <PathIcon Data="{StaticResource I.Close}" />
+            </Button>
           </StackPanel>
         </Grid>
       </Border>

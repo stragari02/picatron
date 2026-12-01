@@ -67,6 +67,12 @@ public class VirtualGallery : Panel
     public VirtualGallery()
     {
         Focusable = true;
+        // Al recibir el foco, Avalonia pide al ScrollViewer "mostrar el control"; como la galería es un
+        // único control enorme, eso la llevaría a su principio. La galería ya decide qué mostrar.
+        AddHandler(RequestBringIntoViewEvent, (_, e) =>
+        {
+            if (ReferenceEquals(e.TargetObject, this)) e.Handled = true;
+        });
         EffectiveViewportChanged += (_, e) =>
         {
             var old = _viewport;
