@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Picatron.ViewModels"
         xmlns:c="using:Picatron.Controls"
@@ -69,14 +69,20 @@
                 <TextBlock Text="{Binding RatingText}" Foreground="#F2C94C" FontSize="12" />
               </Border>
             </StackPanel>
-            <Border Background="#B0000000" CornerRadius="9" Padding="7,2" Margin="10,8" IsVisible="{Binding IsVideo}"
-                    HorizontalAlignment="Right" VerticalAlignment="Top">
-              <StackPanel Orientation="Horizontal" Spacing="5">
-                <PathIcon Data="{StaticResource I.Video}" Width="12" Height="12" Foreground="White" />
-                <TextBlock Text="vídeo" Foreground="White" FontSize="11" VerticalAlignment="Center" />
-              </StackPanel>
-            </Border>
-            <!-- Marco de la imagen seleccionada -->
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,8" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <Border Background="#B0000000" CornerRadius="9" Padding="7,2" IsVisible="{Binding IsVideo}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <PathIcon Data="{StaticResource I.Video}" Width="12" Height="12" Foreground="White" />
+                  <TextBlock Text="vídeo" Foreground="White" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <!-- Marca de selección -->
+              <Border Classes="check" IsVisible="{Binding IsSelected}">
+                <PathIcon Data="{StaticResource I.Check}" Width="11" Height="11" Foreground="{DynamicResource T.OnAccent}" />
+              </Border>
+            </StackPanel>
+            <!-- Aro de luz al pasar el ratón y marco de la imagen seleccionada -->
+            <Border Classes="ring" CornerRadius="14" BorderThickness="1.5" BorderBrush="{DynamicResource T.Accent}" IsHitTestVisible="False" />
             <Border CornerRadius="14" BorderThickness="3" BorderBrush="{DynamicResource T.Accent}" IsVisible="{Binding IsSelected}" />
           </Panel>
         </c:AspectBox>
@@ -113,6 +119,77 @@
     </Style>
     <Style Selector="Border.card:pointerover Border.caption">
       <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Border.card Border.ring">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover Border.ring">
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <Style Selector="Border.check">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+      <Setter Property="BorderBrush" Value="#E6FFFFFF" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BoxShadow" Value="0 2 8 0 #70000000" />
+    </Style>
+
+    <!-- ── Vista principal: paneles flotantes ── -->
+    <Style Selector="Border.pill">
+      <Setter Property="Background" Value="{DynamicResource T.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BoxShadow" Value="0 6 20 0 #38000000" />
+    </Style>
+    <Style Selector="ComboBox.chip">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <!-- Dock de la selección: cristal flotante con la cuenta en la pastilla del color del tema -->
+    <Style Selector="Border.dockbar">
+      <Setter Property="Background" Value="{DynamicResource T.Dialog}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="BoxShadow" Value="0 14 40 0 #70000000" />
+    </Style>
+    <Style Selector="Border.count-chip">
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="Margin" Value="2,0,4,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.count-chip TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource T.OnAccent}" />
+    </Style>
+    <Style Selector="Border.count-chip PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.OnAccent}" />
+    </Style>
+    <Style Selector="Viewbox.dock[IsVisible=true]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.28" Easing="CubicEaseOut" FillMode="Forward">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="TranslateTransform.Y" Value="24" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="TranslateTransform.Y" Value="0" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
     </Style>
 
     <!-- Esqueleto de las imágenes no cargadas: fondo con degradado suave, sombra interior y un brillo que lo recorre. -->
@@ -824,40 +901,60 @@
 
       <GridSplitter Grid.Column="1" Width="3" Background="Transparent" ResizeDirection="Columns" />
 
-      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*">
-      <!-- Barra de la galería: búsqueda, filtros, orden y agrupación -->
-      <Border Grid.Row="0" Background="{DynamicResource T.Panel}" Padding="12,8" BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,0,1">
-        <Grid ColumnDefinitions="*,Auto" x:Name="GalleryToolbar">
-          <WrapPanel Grid.Column="0" Orientation="Horizontal" x:Name="FilterBar">
+      <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" x:Name="GalleryPane">
+      <!-- Superficie de la galería: el fondo del tema un 15 % más oscuro (negro al 15 % encima) con una
+           rejilla de puntos muy tenue, como el visor. La barra de filtros flota sobre ella. -->
+      <Border Grid.RowSpan="3" Background="#26000000" x:Name="GalleryShade" IsHitTestVisible="False" />
+      <Border Grid.RowSpan="3" IsHitTestVisible="False" Opacity="0.05">
+        <Border.Background>
+          <DrawingBrush TileMode="Tile" DestinationRect="0,0,26,26" Stretch="None">
+            <DrawingBrush.Drawing>
+              <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H26 V26 H0 Z" />
+                <GeometryDrawing Brush="White" Geometry="M12,13 A1,1 0 1 0 14,13 A1,1 0 1 0 12,13 Z" />
+              </DrawingGroup>
+            </DrawingBrush.Drawing>
+          </DrawingBrush>
+        </Border.Background>
+      </Border>
+
+      <!-- Barra de la galería: filtros a la izquierda, orden y agrupación a la derecha, en paneles flotantes -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" x:Name="GalleryToolbar" Margin="16,12,16,2">
+        <Border Classes="pill" HorizontalAlignment="Left" Padding="6">
+          <WrapPanel Orientation="Horizontal" x:Name="FilterBar">
             <WrapPanel.Styles>
               <Style Selector="WrapPanel#FilterBar > :is(Control)">
-                <Setter Property="Margin" Value="0,2,8,2" />
+                <Setter Property="Margin" Value="0,0,6,0" />
                 <Setter Property="VerticalAlignment" Value="Center" />
               </Style>
             </WrapPanel.Styles>
             <c:DateRangePicker x:Name="DateRange" From="{Binding DateFrom}" To="{Binding DateTo}" />
-            <ComboBox ItemsSource="{Binding SizeFilterOptions}" SelectedIndex="{Binding SizeFilter}" Width="168" />
-            <ComboBox ItemsSource="{Binding ShapeFilterOptions}" SelectedIndex="{Binding ShapeFilter}" Width="170" />
-            <Button Classes="icon" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}"
+            <ComboBox Classes="chip" ItemsSource="{Binding SizeFilterOptions}" SelectedIndex="{Binding SizeFilter}" Width="168" />
+            <ComboBox Classes="chip" ItemsSource="{Binding ShapeFilterOptions}" SelectedIndex="{Binding ShapeFilter}" Width="170" />
+            <Button Classes="icon flat" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}"
                     ToolTip.Tip="Quitar filtros" AutomationProperties.Name="Quitar filtros">
               <PathIcon Data="{StaticResource I.Close}" />
             </Button>
           </WrapPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
-            <PathIcon Data="{StaticResource I.Sort}" Width="18" Height="18" Foreground="{DynamicResource T.TextSec}" ToolTip.Tip="Ordenar" />
-            <ComboBox ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" MinWidth="210"
+        </Border>
+        <Border Grid.Column="1" Classes="pill" Padding="6" VerticalAlignment="Top" Margin="12,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource I.Sort}" Width="14" Height="14" Foreground="{DynamicResource T.TextSec}"
+                      Margin="8,0,2,0" ToolTip.Tip="Ordenar" />
+            <ComboBox Classes="chip" ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" MinWidth="210"
                       ToolTip.Tip="Ordenar" AutomationProperties.Name="Ordenar" />
-            <ToggleButton Classes="icon" IsChecked="{Binding GroupByMonth}" IsEnabled="{Binding CanGroup}"
+            <ToggleButton Classes="icon flat" IsChecked="{Binding GroupByMonth}" IsEnabled="{Binding CanGroup}"
                           ToolTip.Tip="Agrupar: encabezados por mes (al ordenar por fecha) o por carpeta"
                           AutomationProperties.Name="Agrupar">
               <PathIcon Data="{StaticResource I.Group}" />
             </ToggleButton>
           </StackPanel>
-        </Grid>
-      </Border>
+        </Border>
+      </Grid>
 
       <!-- Modo duplicados -->
-      <Border Grid.Row="1" IsVisible="{Binding IsDuplicatesMode}" Background="#2E2A1A" Padding="12,8">
+      <Border Grid.Row="1" IsVisible="{Binding IsDuplicatesMode}" Background="#2E2A1A" Padding="14,8" CornerRadius="14"
+              BorderBrush="#40F2C94C" BorderThickness="1" Margin="16,8,16,0">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Text="{Binding DuplicatesSummary}" VerticalAlignment="Center" Foreground="#F2C94C" TextWrapping="Wrap" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
@@ -874,17 +971,40 @@
         </Grid>
       </Border>
 
-      <!-- Barra de acciones sobre la selección -->
-      <Border Grid.Row="2" IsVisible="{Binding HasSelection}" Background="{DynamicResource T.Bar}" Padding="12,8"
-              BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,0,1" Classes="selbar" x:Name="SelectionBar">
-        <Grid ColumnDefinitions="Auto,*,Auto">
-          <TextBlock Text="{Binding SelectionSummary}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="4,0,16,0" />
-          <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-            <WrapPanel.Styles>
-              <Style Selector="WrapPanel > Button">
-                <Setter Property="Margin" Value="0,2,4,2" />
-              </Style>
-            </WrapPanel.Styles>
+      <!-- Galería tipo mosaico (virtualizada: solo existen las tarjetas cercanas a la vista).
+           Abajo deja sitio para el dock de la selección. -->
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" x:Name="GalleryScroll">
+        <c:VirtualGallery x:Name="Gallery" Items="{Binding Images}" ColumnWidth="{Binding ColumnWidth}" Spacing="14" Margin="16,10,16,96" />
+      </ScrollViewer>
+      <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" IsVisible="{Binding IsGalleryEmpty}">
+        <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource T.AccentSoft}" HorizontalAlignment="Center">
+          <PathIcon Data="{StaticResource I.Search}" Width="24" Height="24" Foreground="{DynamicResource T.Accent}" />
+        </Border>
+        <TextBlock Text="Nada por aquí" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        <TextBlock Text="No hay imágenes que coincidan con este filtro." Foreground="{DynamicResource T.TextTer}"
+                   HorizontalAlignment="Center" />
+        <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding ClearFiltersCommand}"
+                IsVisible="{Binding HasActiveFilters}" Content="Quitar filtros" />
+      </StackPanel>
+
+      <!-- Dock de la selección: flota abajo, centrado, y aparece deslizándose -->
+      <Viewbox Grid.Row="2" Classes="dock" StretchDirection="DownOnly" Stretch="Uniform" IsVisible="{Binding HasSelection}"
+               HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,18">
+      <Viewbox.RenderTransform><TranslateTransform /></Viewbox.RenderTransform>
+      <Border Classes="selbar dockbar" x:Name="SelectionBar">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <StackPanel.Styles>
+            <Style Selector="StackPanel > Border.divider">
+              <Setter Property="Margin" Value="6,0" />
+            </Style>
+          </StackPanel.Styles>
+          <Border Classes="count-chip">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource I.Check}" Width="11" Height="11" />
+              <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <Border Classes="divider" />
             <!-- Transformar -->
             <Button Classes="icon" ToolTip.Tip="Girar 90° a la izquierda" AutomationProperties.Name="Girar a la izquierda"
                     Command="{Binding AskRotateCommand}" CommandParameter="left">
@@ -956,28 +1076,18 @@
                     Command="{Binding AskDeleteCommand}">
               <PathIcon Data="{StaticResource I.Delete}" />
             </Button>
-          </WrapPanel>
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="12,0,0,0" VerticalAlignment="Center">
-            <Button Classes="icon" ToolTip.Tip="Seleccionar todo (Ctrl+A)" AutomationProperties.Name="Seleccionar todo"
-                    Command="{Binding SelectAllCommand}">
-              <PathIcon Data="{StaticResource I.SelectAll}" />
-            </Button>
-            <Button Classes="icon" ToolTip.Tip="Quitar la selección (Esc)" AutomationProperties.Name="Quitar la selección"
-                    Command="{Binding ClearSelectionCommand}">
-              <PathIcon Data="{StaticResource I.Close}" />
-            </Button>
-          </StackPanel>
-        </Grid>
+          <Border Classes="divider" />
+          <Button Classes="icon flat" ToolTip.Tip="Seleccionar todo (Ctrl+A)" AutomationProperties.Name="Seleccionar todo"
+                  Command="{Binding SelectAllCommand}">
+            <PathIcon Data="{StaticResource I.SelectAll}" />
+          </Button>
+          <Button Classes="icon flat" ToolTip.Tip="Quitar la selección (Esc)" AutomationProperties.Name="Quitar la selección"
+                  Command="{Binding ClearSelectionCommand}">
+            <PathIcon Data="{StaticResource I.Close}" />
+          </Button>
+        </StackPanel>
       </Border>
-
-      <!-- Fondo de la galería: el del tema un 15 % más oscuro (negro al 15 % encima) para que destaquen las fotos -->
-      <Border Grid.Row="3" Background="#26000000" x:Name="GalleryShade" IsHitTestVisible="False" />
-      <!-- Galería tipo mosaico (virtualizada: solo existen las tarjetas cercanas a la vista) -->
-      <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" x:Name="GalleryScroll">
-        <c:VirtualGallery x:Name="Gallery" Items="{Binding Images}" ColumnWidth="{Binding ColumnWidth}" Spacing="14" Margin="16" />
-      </ScrollViewer>
-      <TextBlock Grid.Row="3" Text="No hay imágenes que mostrar con este filtro." Foreground="{DynamicResource T.TextTer}"
-                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsGalleryEmpty}" />
+      </Viewbox>
       </Grid>
     </Grid>
 

@@ -52,7 +52,7 @@ public class VirtualGallery : Panel
     private readonly Dictionary<object, Control> _realized = new();
     private readonly Dictionary<int, Control> _realizedHeaders = new();
     private readonly Stack<Control> _cardPool = new();
-    private readonly Stack<TextBlock> _headerPool = new();
+    private readonly Stack<GalleryHeader> _headerPool = new();
     private bool _layoutDirty = true;
     private double _layoutWidth = -1;
     private double _totalHeight;
@@ -113,7 +113,7 @@ public class VirtualGallery : Panel
     {
         _layoutDirty = true;
         foreach (var header in _realizedHeaders.Values) Hide(header);
-        foreach (var kv in _realizedHeaders) _headerPool.Push((TextBlock)kv.Value);
+        foreach (var kv in _realizedHeaders) _headerPool.Push((GalleryHeader)kv.Value);
         _realizedHeaders.Clear();
         InvalidateMeasure();
     }
@@ -210,7 +210,7 @@ public class VirtualGallery : Panel
         {
             var h = _realizedHeaders[i];
             Hide(h);
-            _headerPool.Push((TextBlock)h);
+            _headerPool.Push((GalleryHeader)h);
             _realizedHeaders.Remove(i);
         }
 
@@ -229,7 +229,7 @@ public class VirtualGallery : Panel
             if (_realizedHeaders.ContainsKey(i)) continue;
             var header = _headerPool.Count > 0 ? _headerPool.Pop() : CreateHeader();
             var e = _entries[i];
-            header.Text = $"{e.Header}  ·  {e.Count:N0}";
+            header.Set(e.Header ?? string.Empty, e.Count);
             header.IsVisible = true;
             _realizedHeaders[i] = header;
         }
@@ -243,16 +243,9 @@ public class VirtualGallery : Panel
         return control;
     }
 
-    private TextBlock CreateHeader()
+    private GalleryHeader CreateHeader()
     {
-        var header = new TextBlock
-        {
-            FontSize = 20,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Brushes.WhiteSmoke,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Padding = new Thickness(2, 0, 0, 10),
-        };
+        var header = new GalleryHeader();
         Children.Add(header);
         return header;
     }
@@ -318,5 +311,58 @@ public class VirtualGallery : Panel
             if (score < bestScore) { bestScore = score; best = e.Item; }
         }
         return best;
+    }
+}
+
+/// <summary>
+/// Encabezado de grupo de la galería: título grande, contador en una pastilla y una línea de luz del color
+/// del tema que se desvanece hacia la derecha.
+/// </summary>
+internal sealed class GalleryHeader : Grid
+{
+    private readonly TextBlock _title;
+    private readonly TextBlock _count;
+
+    public GalleryHeader()
+    {
+        ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*");
+        VerticalAlignment = VerticalAlignment.Bottom;
+        Margin = new Thickness(2, 0, 0, 12);
+
+        _title = new TextBlock { FontSize = 21, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center };
+        _title.Bind(TextBlock.ForegroundProperty, _title.GetResourceObservable("T.Text"));
+
+        _count = new TextBlock { FontSize = 11.5, FontWeight = FontWeight.SemiBold };
+        _count.Bind(TextBlock.ForegroundProperty, _count.GetResourceObservable("T.AccentText"));
+        var pill = new Border
+        {
+            Child = _count, CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 2),
+            Margin = new Thickness(12, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+        };
+        pill.Bind(Border.BackgroundProperty, pill.GetResourceObservable("T.AccentSoft"));
+        SetColumn(pill, 1);
+
+        var line = new Border
+        {
+            Height = 1.5, Margin = new Thickness(16, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+            OpacityMask = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Color.FromArgb(160, 0, 0, 0), 0), new GradientStop(Colors.Transparent, 0.7) },
+            },
+        };
+        line.Bind(Border.BackgroundProperty, line.GetResourceObservable("T.Accent"));
+        SetColumn(line, 2);
+
+        Children.Add(_title);
+        Children.Add(pill);
+        Children.Add(line);
+    }
+
+    public void Set(string title, int count)
+    {
+        _title.Text = title;
+        _count.Text = count.ToString("N0");
     }
 }

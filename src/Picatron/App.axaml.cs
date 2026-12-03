@@ -55,6 +55,9 @@ public partial class App : Application
                 main.Show();
                 main.Activate();
                 splash.Close();
+                // El motor de vídeo se prepara en segundo plano para que el primer vídeo abra al instante.
+                await Task.Delay(1500);
+                VideoEngine.Prewarm();
             });
         }
         base.OnFrameworkInitializationCompleted();

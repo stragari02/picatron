@@ -49,22 +49,29 @@ public partial class MainWindow
         PlayVideo(selected!);
     }
 
-    private void PlayVideo(ImageItemViewModel item)
+    private async void PlayVideo(ImageItemViewModel item)
     {
         InitVideo();
+        _playing = item;
         try
         {
             if (_libVlc is null)
             {
-                Core.Initialize();
-                _libVlc = new LibVLC("--no-video-title-show");
+                // Normalmente ya está listo (se prepara al arrancar); si no, se espera sin congelar la ventana.
+                if (!Services.VideoEngine.IsReady) VideoTime.Text = "Cargando…";
+                _libVlc = await Services.VideoEngine.Get();
+                if (_libVlc is null)
+                {
+                    if (Vm is { } v) v.Status = "No se pudo cargar el reproductor de vídeo (LibVLC).";
+                    return;
+                }
+                if (!ReferenceEquals(_playing, item)) return;   // mientras tanto se pasó a otra imagen
                 _player = new MediaPlayer(_libVlc);
                 _player.EndReached += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Play"));
                 _player.Playing += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Pause"));
                 _player.Paused += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Play"));
                 VideoView.MediaPlayer = _player;
             }
-            _playing = item;
             if (Vm is { IsSlideshow: true } vm) vm.IsSlideshow = false; // un vídeo no se corta a los pocos segundos
             using var media = new Media(_libVlc, new Uri(item.Path));
             _player!.Volume = (int)VideoVolume.Value;

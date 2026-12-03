@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Picatron.ViewModels;
 
@@ -465,11 +466,42 @@ public partial class MainWindow : Window
                 var hsv = c.ToHsv();
                 return new HsvColor(1, hsv.H, Math.Min(1, hsv.S * 1.35 + 0.12), Math.Clamp(hsv.V * 1.1, 0.45, 0.8)).ToRgb();
             }
-            SetGlow(AmbientA, Tint(left));
-            SetGlow(AmbientB, Tint(right));
+            AnimateGlow(Tint(left), Tint(right));
         }
         catch { /* formato raro: se queda el resplandor anterior */ }
     }
+
+    // Transición del resplandor: mezcla los colores actuales con los nuevos en 0,7 s (suavizado al final).
+    private DispatcherTimer? _glowTimer;
+    private Color _glowFromA, _glowFromB, _glowToA, _glowToB;
+    private DateTime _glowStart;
+    private static readonly TimeSpan GlowDuration = TimeSpan.FromMilliseconds(700);
+
+    private void AnimateGlow(Color a, Color b)
+    {
+        _glowFromA = GlowColor(AmbientA);
+        _glowFromB = GlowColor(AmbientB);
+        _glowToA = a;
+        _glowToB = b;
+        _glowStart = DateTime.Now;
+        _glowTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => StepGlow());
+        _glowTimer.Start();
+    }
+
+    private void StepGlow()
+    {
+        double t = Math.Clamp((DateTime.Now - _glowStart) / GlowDuration, 0, 1);
+        double e = 1 - Math.Pow(1 - t, 3);   // ease-out cúbico
+        SetGlow(AmbientA, Mix(_glowFromA, _glowToA, e));
+        SetGlow(AmbientB, Mix(_glowFromB, _glowToB, e));
+        if (t >= 1) _glowTimer?.Stop();
+    }
+
+    private static Color Mix(Color x, Color y, double t) => Color.FromRgb(
+        (byte)Math.Round(x.R + (y.R - x.R) * t), (byte)Math.Round(x.G + (y.G - x.G) * t), (byte)Math.Round(x.B + (y.B - x.B) * t));
+
+    private static Color GlowColor(Border b) =>
+        b.Background is RadialGradientBrush { GradientStops.Count: > 0 } g ? g.GradientStops[0].Color : Colors.Black;
 
     private static void SetGlow(Border b, Color c)
     {
