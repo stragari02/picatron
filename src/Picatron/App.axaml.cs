@@ -13,6 +13,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        Icons.Load(this);
         // El tema se aplica antes de crear ninguna ventana: todas usan sus recursos «T.*».
         Theme.Apply(Theme.Find(AppSettings.Load().ThemeId));
     }

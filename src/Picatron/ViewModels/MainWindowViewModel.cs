@@ -76,8 +76,9 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedFolderChanged(FolderNodeViewModel? value)
     {
         if (_suppressFilter) return;
-        // Los álbumes reúnen imágenes de cualquier carpeta: elegir una carpeta sale del álbum.
-        if (value is not null && SelectedCatalog is { IsAlbum: true })
+        // Los catálogos (años, formatos, álbumes…) abarcan toda la biblioteca y sus contadores también:
+        // elegir una carpeta vuelve a «Todas las imágenes» para no mezclar los dos filtros.
+        if (value is not null && SelectedCatalog is { IsAll: false })
             WithoutFilter(() => SelectedCatalog = Catalogs.FirstOrDefault(c => c.IsAll));
         ApplyFilter();
     }
@@ -86,8 +87,8 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (value is not { IsAlbum: true }) IsConfirmingDelete = false;
         if (_suppressFilter || value is { IsHeader: true }) return;
-        // Un álbum se muestra completo, sin el filtro de carpeta.
-        if (value is { IsAlbum: true } && SelectedFolder is not null)
+        // Un catálogo muestra todas sus imágenes, estén en la carpeta que estén (como dice su contador).
+        if (value is { IsAll: false } && SelectedFolder is not null)
             WithoutFilter(() => SelectedFolder = null);
         ApplyFilter();
     }
@@ -103,7 +104,7 @@ public partial class MainWindowViewModel : ObservableObject
     private bool Matches(ImageItemViewModel item)
     {
         if (!MatchesFilters(item)) return false;
-        if (SelectedCatalog is { IsAlbum: true, Filter: { } inAlbum }) return inAlbum(item);
+        if (SelectedCatalog is { IsAll: false, Filter: { } only }) return only(item);
         if (SelectedFolder is { } folder && !IsInFolder(item, folder.Path)) return false;
         if (SelectedCatalog is { Filter: { } filter } && !filter(item)) return false;
         return true;

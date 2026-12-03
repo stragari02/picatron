@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Picatron.ViewModels"
         xmlns:c="using:Picatron.Controls"
@@ -16,45 +16,7 @@
         ExtendClientAreaTitleBarHeightHint="52">
 
   <Window.Resources>
-    <!-- Iconos (formas de Material Design, licencia Apache 2.0), 24×24 -->
-    <StreamGeometry x:Key="I.Undo">M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z</StreamGeometry>
-    <StreamGeometry x:Key="I.Grid">M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z</StreamGeometry>
-    <StreamGeometry x:Key="I.FolderOpen">M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z</StreamGeometry>
-    <StreamGeometry x:Key="I.Refresh">M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z</StreamGeometry>
-    <StreamGeometry x:Key="I.Settings">M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z</StreamGeometry>
-    <StreamGeometry x:Key="I.Code">M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z</StreamGeometry>
-    <StreamGeometry x:Key="I.Sort">M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z</StreamGeometry>
-    <StreamGeometry x:Key="I.Group">M20 13H3c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h17c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zm0-10H3c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h17c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1z</StreamGeometry>
-    <StreamGeometry x:Key="I.Close">M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z</StreamGeometry>
-    <StreamGeometry x:Key="I.RotateLeft">M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z</StreamGeometry>
-    <StreamGeometry x:Key="I.RotateRight">M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z</StreamGeometry>
-    <StreamGeometry x:Key="I.Resize">M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z</StreamGeometry>
-    <StreamGeometry x:Key="I.Rename">M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z</StreamGeometry>
-    <StreamGeometry x:Key="I.Move">M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 12v-3h-4v-4h4V8l5 5-5 5z</StreamGeometry>
-    <StreamGeometry x:Key="I.Album">M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z</StreamGeometry>
-    <StreamGeometry x:Key="I.Compare">M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z</StreamGeometry>
-    <StreamGeometry x:Key="I.Analyze">M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
-    <StreamGeometry x:Key="I.More">M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z</StreamGeometry>
-    <StreamGeometry x:Key="I.Delete">M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z</StreamGeometry>
-    <StreamGeometry x:Key="I.SelectAll">M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z</StreamGeometry>
-    <StreamGeometry x:Key="I.Play">M8 5v14l11-7z</StreamGeometry>
-    <StreamGeometry x:Key="I.Pause">M6 19h4V5H6v14zm8-14v14h4V5h-4z</StreamGeometry>
-    <StreamGeometry x:Key="I.Volume">M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z</StreamGeometry>
-    <StreamGeometry x:Key="I.Mute">M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z</StreamGeometry>
-    <StreamGeometry x:Key="I.Info">M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z</StreamGeometry>
-    <StreamGeometry x:Key="I.Fullscreen">M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z</StreamGeometry>
-    <StreamGeometry x:Key="I.ChevronLeft">M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z</StreamGeometry>
-    <StreamGeometry x:Key="I.ChevronRight">M10 6L8.59 7.41 13.17 12l-4.58 4.58L10 18l6-6z</StreamGeometry>
-    <StreamGeometry x:Key="I.Export">M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z</StreamGeometry>
-    <StreamGeometry x:Key="I.Print">M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z</StreamGeometry>
-    <StreamGeometry x:Key="I.Copy">M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z</StreamGeometry>
-    <StreamGeometry x:Key="I.Map">M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z</StreamGeometry>
-    <StreamGeometry x:Key="I.Edit">M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z</StreamGeometry>
-    <StreamGeometry x:Key="I.Shield">M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z</StreamGeometry>
-    <StreamGeometry x:Key="I.Duplicates">M3 5H1v16c0 1.1.9 2 2 2h16v-2H3V5zm18-4H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 16H7V3h14v14z</StreamGeometry>
-    <StreamGeometry x:Key="I.Add">M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z</StreamGeometry>
-    <StreamGeometry x:Key="I.OpenImage">M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z</StreamGeometry>
-    <StreamGeometry x:Key="I.Exit">M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z</StreamGeometry>
+    <!-- Los iconos «I.*» son glifos de Font Awesome que registra Services/Icons.cs al arrancar -->
 
     <c:StarBrushConverter x:Key="StarBrush" />
     <c:FavoriteBrushConverter x:Key="FavoriteBrush" />
@@ -70,7 +32,7 @@
             <!-- Esqueleto mientras carga (o mientras la miniatura está liberada) -->
             <Border Classes="skeleton" IsVisible="{Binding IsLoading}" ClipToBounds="True">
               <Panel>
-                <PathIcon Data="{StaticResource ImageIcon}" Width="30" Height="30" Foreground="{DynamicResource T.TextOff}"
+                <PathIcon Data="{StaticResource I.Image}" Width="30" Height="30" Foreground="{DynamicResource T.TextOff}"
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <Border Classes="shimmer" Width="150" HorizontalAlignment="Left">
                   <Border.Background>
@@ -99,8 +61,8 @@
             </Border>
             <!-- Favorita y valoración -->
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,8" HorizontalAlignment="Left" VerticalAlignment="Top">
-              <Border Background="#A0000000" CornerRadius="9" Padding="6,1" IsVisible="{Binding IsFavorite}">
-                <TextBlock Text="♥" Foreground="#FF5C7A" FontSize="13" />
+              <Border Background="#A0000000" CornerRadius="9" Padding="6,4" IsVisible="{Binding IsFavorite}">
+                <PathIcon Data="{StaticResource I.Heart}" Width="12" Height="12" Foreground="#FF5C7A" />
               </Border>
               <Border Background="#A0000000" CornerRadius="9" Padding="6,1" IsVisible="{Binding HasRating}">
                 <TextBlock Text="{Binding RatingText}" Foreground="#F2C94C" FontSize="12" />
@@ -108,7 +70,10 @@
             </StackPanel>
             <Border Background="#B0000000" CornerRadius="9" Padding="7,2" Margin="10,8" IsVisible="{Binding IsVideo}"
                     HorizontalAlignment="Right" VerticalAlignment="Top">
-              <TextBlock Text="▶ vídeo" Foreground="White" FontSize="11" />
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <PathIcon Data="{StaticResource I.Video}" Width="12" Height="12" Foreground="White" />
+                <TextBlock Text="vídeo" Foreground="White" FontSize="11" VerticalAlignment="Center" />
+              </StackPanel>
             </Border>
             <!-- Marco de la imagen seleccionada -->
             <Border CornerRadius="14" BorderThickness="3" BorderBrush="{DynamicResource T.Accent}" IsVisible="{Binding IsSelected}" />
@@ -117,9 +82,6 @@
       </Border>
     </DataTemplate>
 
-    <StreamGeometry x:Key="FolderIcon">M2,5 C2,3.9 2.9,3 4,3 L9,3 L11,5 L20,5 C21.1,5 22,5.9 22,7 L22,18 C22,19.1 21.1,20 20,20 L4,20 C2.9,20 2,19.1 2,18 Z</StreamGeometry>
-    <StreamGeometry x:Key="DriveIcon">M3,13 L5.5,5.5 C5.8,4.6 6.6,4 7.5,4 L16.5,4 C17.4,4 18.2,4.6 18.5,5.5 L21,13 L21,18 C21,19.1 20.1,20 19,20 L5,20 C3.9,20 3,19.1 3,18 Z M5,14 L5,18 L19,18 L19,14 Z M16,15 A1,1 0 1 0 16,17 A1,1 0 1 0 16,15 Z</StreamGeometry>
-    <StreamGeometry x:Key="ImageIcon">M4,4 L20,4 C21.1,4 22,4.9 22,6 L22,18 C22,19.1 21.1,20 20,20 L4,20 C2.9,20 2,19.1 2,18 L2,6 C2,4.9 2.9,4 4,4 Z M5,17 L19,17 L14.5,11 L11,15.5 L8.5,12.5 Z M8,10 A1.8,1.8 0 1 0 8,6.4 A1.8,1.8 0 1 0 8,10 Z</StreamGeometry>
   </Window.Resources>
 
   <Window.Styles>
@@ -190,16 +152,153 @@
       <Setter Property="Padding" Value="14,8" />
     </Style>
 
-    <!-- Panel lateral -->
-    <Style Selector="Expander.section">
+    <!-- ── Panel lateral ── -->
+    <!-- Selector segmentado: la pestaña activa es una «pastilla» elevada con el icono en el color del tema -->
+    <Style Selector="RadioButton.seg">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource T.TextTer}" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="VerticalAlignment" Value="Stretch" />
-      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_Pill" Background="{TemplateBinding Background}" CornerRadius="9" Padding="0,7,0,6">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+              </Transitions>
+            </Border.Transitions>
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"
+                              Foreground="{TemplateBinding Foreground}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.seg PathIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="RadioButton.seg TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="RadioButton.seg:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource T.Text}" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked">
+      <Setter Property="Background" Value="{DynamicResource T.Card}" />
+      <Setter Property="Foreground" Value="{DynamicResource T.Text}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked /template/ Border#PART_Pill">
+      <Setter Property="BoxShadow" Value="0 2 8 0 #40000000" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.Accent}" />
+    </Style>
+
+    <!-- Títulos pequeños de sección -->
+    <Style Selector="TextBlock.caps">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="0.6" />
+      <Setter Property="Foreground" Value="{DynamicResource T.TextTer}" />
+    </Style>
+    <!-- Contador en forma de pastilla -->
+    <Style Selector="Border.count">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="7,1" />
+      <Setter Property="Margin" Value="8,0,2,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.count TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource T.TextSec}" />
+    </Style>
+    <Style Selector="Border.sidecard">
       <Setter Property="Background" Value="{DynamicResource T.Section}" />
       <Setter Property="BorderBrush" Value="{DynamicResource T.Divider}" />
+      <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12,10" />
     </Style>
-    <!-- Botones de icono: cuadrados, con el icono a 18 px; el nombre va en la descripción emergente -->
+    <Style Selector="PathIcon.folder">
+      <Setter Property="Foreground" Value="#E8B95A" />
+    </Style>
+    <Style Selector=":is(Button).icon.small">
+      <Setter Property="MinWidth" Value="28" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector=":is(Button).icon.small PathIcon">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="13" />
+    </Style>
+    <Style Selector="Button.star">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="5" />
+    </Style>
+    <Style Selector="Button.star PathIcon">
+      <Setter Property="Width" Value="17" />
+      <Setter Property="Height" Value="17" />
+    </Style>
+    <Style Selector="Button.side-action">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+    </Style>
+    <Style Selector="Button.side-action PathIcon">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource T.AccentText}" />
+    </Style>
+
+    <!-- Filas de las listas del panel: esquinas redondas, selección suave con el icono en el color del tema -->
+    <Style Selector="ListBox.side ListBoxItem">
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.TextSec}" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem:selected PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem:selected TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ListBox.side ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TreeView.side TreeViewItem /template/ Border#PART_LayoutRoot">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="TreeView.side TreeViewItem /template/ Border#PART_LayoutRoot:pointerover">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+    </Style>
+    <Style Selector="TreeView.side TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>
+    <Style Selector="TreeView.side TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>    <!-- Botones de icono: cuadrados, con el icono a 18 px; el nombre va en la descripción emergente -->
     <Style Selector=":is(Button).icon">
       <Setter Property="Padding" Value="7" />
       <Setter Property="MinWidth" Value="34" />
@@ -324,210 +423,275 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
           <TextBlock Text="{Binding SelectionSummary}" Foreground="{DynamicResource T.TextTer}" FontSize="12"
                      IsVisible="{Binding HasSelection}" />
+          <Border Classes="divider" Height="14" Margin="0" IsVisible="{Binding HasSelection}" />
+          <StackPanel Orientation="Horizontal" Spacing="6" x:Name="MadeFor">
+            <PathIcon Data="{StaticResource I.Heart}" Width="10" Height="10" Foreground="{DynamicResource T.Accent}" />
+            <TextBlock Text="Made for Stragari" Foreground="{DynamicResource T.TextTer}" FontSize="12" VerticalAlignment="Center" />
+          </StackPanel>
         </StackPanel>
       </Grid>
     </Border>
 
     <Grid Grid.Row="1" ColumnDefinitions="280,Auto,*" x:Name="BodyGrid">
-      <!-- Panel lateral: acordeón con carpetas, catálogos e información -->
-      <Border Grid.Column="0" Background="{DynamicResource T.Panel}" Padding="10,12"
-              BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,1,0">
-        <Grid x:Name="Accordion" RowDefinitions="*,Auto,Auto">
+      <!-- Panel lateral: selector segmentado (Carpetas · Catálogos · Info) y debajo el contenido de la pestaña -->
+      <Border Grid.Column="0" Background="{DynamicResource T.Panel}" BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,1,0"
+              x:Name="Sidebar">
+        <Grid RowDefinitions="Auto,*">
+          <Border Margin="12,12,12,4" Padding="3" CornerRadius="12" Background="{DynamicResource T.Inset}">
+            <UniformGrid Columns="3">
+              <RadioButton Classes="seg" GroupName="Sidebar" x:Name="TabFolders" IsChecked="True"
+                           ToolTip.Tip="Unidades y carpetas" AutomationProperties.Name="Carpetas">
+                <StackPanel Spacing="3">
+                  <PathIcon Data="{StaticResource I.Folder}" />
+                  <TextBlock Text="Carpetas" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="seg" GroupName="Sidebar" x:Name="TabCatalogs"
+                           ToolTip.Tip="Catálogos y álbumes" AutomationProperties.Name="Catálogos">
+                <StackPanel Spacing="3">
+                  <PathIcon Data="{StaticResource I.Album}" />
+                  <TextBlock Text="Catálogos" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="seg" GroupName="Sidebar" x:Name="TabInfo"
+                           ToolTip.Tip="Información de la imagen" AutomationProperties.Name="Información">
+                <StackPanel Spacing="3">
+                  <PathIcon Data="{StaticResource I.Info}" />
+                  <TextBlock Text="Info" />
+                </StackPanel>
+              </RadioButton>
+            </UniformGrid>
+          </Border>
 
-          <Expander Grid.Row="0" Classes="section" x:Name="FoldersSection" IsExpanded="True">
-            <Expander.Header>
-              <TextBlock Text="Carpetas" FontWeight="SemiBold" />
-            </Expander.Header>
+          <!-- ── Carpetas ── -->
+          <DockPanel Grid.Row="1" IsVisible="{Binding #TabFolders.IsChecked}" Margin="6,6,6,8">
+            <TextBlock DockPanel.Dock="Top" Classes="caps" Text="Unidades y carpetas" Margin="12,6,12,6" />
             <TreeView ItemsSource="{Binding FolderRoots}" SelectedItem="{Binding SelectedFolder}" x:Name="FolderTreeView"
-                      DragDrop.AllowDrop="True">
+                      DragDrop.AllowDrop="True" Classes="side">
               <TreeView.Styles>
                 <Style Selector="TreeViewItem" x:DataType="vm:FolderNodeViewModel">
                   <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                  <Setter Property="MinHeight" Value="30" />
+                  <Setter Property="MinHeight" Value="32" />
                 </Style>
               </TreeView.Styles>
               <TreeView.ItemTemplate>
                 <TreeDataTemplate x:DataType="vm:FolderNodeViewModel" ItemsSource="{Binding Children}">
                   <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Path}">
-                    <PathIcon Data="{StaticResource FolderIcon}" Width="15" Height="15" Foreground="#E2B85C" Margin="0,0,8,0"
+                    <PathIcon Classes="folder" Data="{StaticResource I.Folder}" Width="14" Height="14" Margin="0,0,10,0"
                               IsVisible="{Binding IsFolder}" />
-                    <PathIcon Data="{StaticResource DriveIcon}" Width="16" Height="16" Foreground="{DynamicResource T.AccentText}" Margin="0,0,8,0"
+                    <PathIcon Data="{StaticResource I.Drive}" Width="15" Height="15" Foreground="{DynamicResource T.AccentText}" Margin="0,0,10,0"
                               IsVisible="{Binding IsDrive}" />
                     <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding CountText}" Foreground="{DynamicResource T.TextTer}" FontSize="12"
-                               Margin="8,0,4,0" VerticalAlignment="Center" />
+                    <Border Grid.Column="2" Classes="count">
+                      <TextBlock Text="{Binding CountText}" />
+                    </Border>
                   </Grid>
                 </TreeDataTemplate>
               </TreeView.ItemTemplate>
             </TreeView>
-          </Expander>
+          </DockPanel>
 
-          <Expander Grid.Row="1" Classes="section" x:Name="CatalogsSection">
-            <Expander.Header>
-              <TextBlock Text="Catálogos" FontWeight="SemiBold" />
-            </Expander.Header>
-            <DockPanel>
-              <!-- Acciones de álbum -->
-              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
-                <Button Classes="icon" Command="{Binding BeginCreateAlbumCommand}" ToolTip.Tip="Crear álbum"
-                        AutomationProperties.Name="Crear álbum">
-                  <PathIcon Data="{StaticResource I.Add}" />
-                </Button>
-                <Button Classes="icon danger" Command="{Binding BeginDeleteAlbumCommand}"
-                        ToolTip.Tip="Eliminar álbum (selecciona uno de la lista; las imágenes no se borran)"
-                        AutomationProperties.Name="Eliminar álbum">
-                  <PathIcon Data="{StaticResource I.Delete}" />
-                </Button>
+          <!-- ── Catálogos ── -->
+          <DockPanel Grid.Row="1" IsVisible="{Binding #TabCatalogs.IsChecked}" Margin="6,6,6,8">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="12,0,4,4">
+              <TextBlock Classes="caps" Text="Biblioteca" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="icon flat small" Command="{Binding BeginCreateAlbumCommand}" ToolTip.Tip="Crear álbum"
+                      AutomationProperties.Name="Crear álbum">
+                <PathIcon Data="{StaticResource I.Add}" />
+              </Button>
+              <Button Grid.Column="2" Classes="icon flat small danger" Command="{Binding BeginDeleteAlbumCommand}"
+                      ToolTip.Tip="Eliminar álbum (selecciona uno de la lista; las imágenes no se borran)"
+                      AutomationProperties.Name="Eliminar álbum">
+                <PathIcon Data="{StaticResource I.Delete}" />
+              </Button>
+            </Grid>
+
+            <!-- Crear: nombre del álbum -->
+            <Border DockPanel.Dock="Top" IsVisible="{Binding IsCreatingAlbum}" Classes="sidecard" Margin="6,0,6,8">
+              <StackPanel Spacing="8">
+                <TextBox x:Name="AlbumNameBox" Text="{Binding NewAlbumName}" Watermark="Nombre del álbum">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding CreateAlbumCommand}" />
+                    <KeyBinding Gesture="Escape" Command="{Binding CancelAlbumEditCommand}" />
+                  </TextBox.KeyBindings>
+                </TextBox>
+                <TextBlock Text="{Binding AlbumError}" Foreground="#E08A8A" FontSize="12" TextWrapping="Wrap"
+                           IsVisible="{Binding AlbumError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="Crear" Classes="accent" Command="{Binding CreateAlbumCommand}" />
+                  <Button Content="Cancelar" Command="{Binding CancelAlbumEditCommand}" />
+                </StackPanel>
               </StackPanel>
+            </Border>
 
-              <!-- Crear: nombre del álbum -->
-              <Border DockPanel.Dock="Top" IsVisible="{Binding IsCreatingAlbum}" Background="{DynamicResource T.Chip}"
-                      CornerRadius="8" Padding="10" Margin="0,0,0,8">
-                <StackPanel Spacing="8">
-                  <TextBox x:Name="AlbumNameBox" Text="{Binding NewAlbumName}" Watermark="Nombre del álbum">
-                    <TextBox.KeyBindings>
-                      <KeyBinding Gesture="Enter" Command="{Binding CreateAlbumCommand}" />
-                      <KeyBinding Gesture="Escape" Command="{Binding CancelAlbumEditCommand}" />
-                    </TextBox.KeyBindings>
-                  </TextBox>
-                  <TextBlock Text="{Binding AlbumError}" Foreground="#E08A8A" FontSize="12"
-                             IsVisible="{Binding AlbumError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Content="Crear" Classes="accent" Command="{Binding CreateAlbumCommand}" />
-                    <Button Content="Cancelar" Command="{Binding CancelAlbumEditCommand}" />
-                  </StackPanel>
+            <!-- Eliminar: confirmación -->
+            <Border DockPanel.Dock="Top" IsVisible="{Binding IsConfirmingDelete}" Classes="sidecard" Background="#33262A" Margin="6,0,6,8">
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding DeleteAlbumPrompt}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="Eliminar" Background="#9B3B3B" Foreground="White" Command="{Binding DeleteAlbumCommand}" />
+                  <Button Content="Cancelar" Command="{Binding CancelAlbumEditCommand}" />
                 </StackPanel>
-              </Border>
+              </StackPanel>
+            </Border>
 
-              <!-- Eliminar: confirmación -->
-              <Border DockPanel.Dock="Top" IsVisible="{Binding IsConfirmingDelete}" Background="#33262A"
-                      CornerRadius="8" Padding="10" Margin="0,0,0,8">
-                <StackPanel Spacing="8">
-                  <TextBlock Text="{Binding DeleteAlbumPrompt}" TextWrapping="Wrap" />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Content="Eliminar" Background="#9B3B3B" Foreground="White" Command="{Binding DeleteAlbumCommand}" />
-                    <Button Content="Cancelar" Command="{Binding CancelAlbumEditCommand}" />
-                  </StackPanel>
-                </StackPanel>
-              </Border>
-
-            <ListBox ItemsSource="{Binding Catalogs}" SelectedItem="{Binding SelectedCatalog}" Background="Transparent">
+            <ListBox ItemsSource="{Binding Catalogs}" SelectedItem="{Binding SelectedCatalog}" Background="Transparent" Classes="side"
+                     x:Name="CatalogList">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem" x:DataType="vm:CatalogViewModel">
                   <Setter Property="IsEnabled" Value="{Binding IsSelectable}" />
-                  <Setter Property="Padding" Value="10,6" />
-                  <Setter Property="CornerRadius" Value="6" />
                 </Style>
               </ListBox.Styles>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:CatalogViewModel">
                   <Panel>
-                    <TextBlock Text="{Binding Name}" IsVisible="{Binding IsHeader}" Foreground="{DynamicResource T.TextTer}"
-                               FontSize="11" FontWeight="SemiBold" Margin="0,6,0,0" />
-                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSelectable}">
-                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="{DynamicResource T.TextTer}" FontSize="12"
-                                 VerticalAlignment="Center" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding Name}" IsVisible="{Binding IsHeader}" Classes="caps" Margin="2,10,0,0" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding IsSelectable}">
+                      <PathIcon Data="{Binding Icon}" Width="14" Height="14" Margin="0,0,10,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <Border Grid.Column="2" Classes="count">
+                        <TextBlock Text="{Binding CountText}" />
+                      </Border>
                     </Grid>
                   </Panel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            </DockPanel>
-          </Expander>
+          </DockPanel>
 
-          <Expander Grid.Row="2" Classes="section" x:Name="InfoSection">
-            <Expander.Header>
-              <TextBlock Text="Información" FontWeight="SemiBold" />
-            </Expander.Header>
-            <ScrollViewer>
-              <Panel>
+          <!-- ── Información ── -->
+          <ScrollViewer Grid.Row="1" IsVisible="{Binding #TabInfo.IsChecked}" Padding="14,8,14,14">
+            <Panel>
+              <StackPanel IsVisible="{Binding !HasCurrent}" Spacing="10" Margin="0,40,0,0" HorizontalAlignment="Center">
+                <PathIcon Data="{StaticResource I.Image}" Width="34" Height="34" Foreground="{DynamicResource T.TextOff}" />
                 <TextBlock Text="Haz clic en una imagen para ver su información." Foreground="{DynamicResource T.TextTer}"
-                           TextWrapping="Wrap" IsVisible="{Binding !HasCurrent}" />
-                <StackPanel IsVisible="{Binding HasCurrent}">
-                  <Border IsVisible="{Binding HasMultipleSelection}" Background="{DynamicResource T.Chip}" CornerRadius="6" Padding="8,6" Margin="0,0,0,8">
-                    <TextBlock Text="{Binding SelectionSummary}" TextWrapping="Wrap" FontSize="12" />
-                  </Border>
-                  <Border CornerRadius="8" ClipToBounds="True" Background="{DynamicResource T.Chip}" MaxHeight="170" Margin="0,0,0,4">
-                    <Image Source="{Binding Current.Thumbnail}" Stretch="Uniform" />
-                  </Border>
-                  <!-- Valoración y favorita (se aplican a toda la selección) -->
-                  <StackPanel Orientation="Horizontal" Spacing="0" Margin="0,4,0,0">
-                    <StackPanel.Styles>
-                      <Style Selector="Button.star">
-                        <Setter Property="Background" Value="Transparent" />
-                        <Setter Property="Padding" Value="3,0" />
-                        <Setter Property="FontSize" Value="22" />
-                      </Style>
-                    </StackPanel.Styles>
-                    <Button Classes="star" Content="★" ToolTip.Tip="1 estrella (tecla 1)" Command="{Binding SetRatingCommand}" CommandParameter="1"
-                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=1}" />
-                    <Button Classes="star" Content="★" ToolTip.Tip="2 estrellas (tecla 2)" Command="{Binding SetRatingCommand}" CommandParameter="2"
-                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=2}" />
-                    <Button Classes="star" Content="★" ToolTip.Tip="3 estrellas (tecla 3)" Command="{Binding SetRatingCommand}" CommandParameter="3"
-                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=3}" />
-                    <Button Classes="star" Content="★" ToolTip.Tip="4 estrellas (tecla 4)" Command="{Binding SetRatingCommand}" CommandParameter="4"
-                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=4}" />
-                    <Button Classes="star" Content="★" ToolTip.Tip="5 estrellas (tecla 5)" Command="{Binding SetRatingCommand}" CommandParameter="5"
-                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=5}" />
-                    <Button Classes="star" Content="♥" ToolTip.Tip="Favorita (tecla F)" Margin="10,0,0,0" Command="{Binding ToggleFavoriteCommand}"
-                            Foreground="{Binding Current.IsFavorite, Converter={StaticResource FavoriteBrush}}" />
+                           TextWrapping="Wrap" TextAlignment="Center" MaxWidth="200" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding HasCurrent}" Spacing="12">
+                <Border IsVisible="{Binding HasMultipleSelection}" Classes="sidecard" Background="{DynamicResource T.AccentSoft}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource I.SelectAll}" Width="13" Height="13" Foreground="{DynamicResource T.Accent}" />
+                    <TextBlock Text="{Binding SelectionSummary}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center" />
                   </StackPanel>
-                  <TextBlock Classes="label" Text="Etiquetas" />
+                </Border>
+
+                <!-- Vista previa con el nombre encima -->
+                <Border CornerRadius="12" ClipToBounds="True" Background="{DynamicResource T.Inset}" MaxHeight="200"
+                        BoxShadow="0 6 18 0 #40000000">
+                  <Image Source="{Binding Current.Thumbnail}" Stretch="Uniform" />
+                </Border>
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Current.Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Current.Folder}" FontSize="11.5" Foreground="{DynamicResource T.TextTer}"
+                             TextTrimming="PathSegmentEllipsis" ToolTip.Tip="{Binding Current.Folder}" />
+                </StackPanel>
+
+                <!-- Valoración y favorita (se aplican a toda la selección) -->
+                <Border Classes="sidecard" Padding="8,4">
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="star" ToolTip.Tip="1 estrella (tecla 1)" Command="{Binding SetRatingCommand}" CommandParameter="1"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=1}">
+                      <PathIcon Data="{StaticResource I.Star}" />
+                    </Button>
+                    <Button Classes="star" ToolTip.Tip="2 estrellas (tecla 2)" Command="{Binding SetRatingCommand}" CommandParameter="2"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=2}">
+                      <PathIcon Data="{StaticResource I.Star}" />
+                    </Button>
+                    <Button Classes="star" ToolTip.Tip="3 estrellas (tecla 3)" Command="{Binding SetRatingCommand}" CommandParameter="3"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=3}">
+                      <PathIcon Data="{StaticResource I.Star}" />
+                    </Button>
+                    <Button Classes="star" ToolTip.Tip="4 estrellas (tecla 4)" Command="{Binding SetRatingCommand}" CommandParameter="4"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=4}">
+                      <PathIcon Data="{StaticResource I.Star}" />
+                    </Button>
+                    <Button Classes="star" ToolTip.Tip="5 estrellas (tecla 5)" Command="{Binding SetRatingCommand}" CommandParameter="5"
+                            Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=5}">
+                      <PathIcon Data="{StaticResource I.Star}" />
+                    </Button>
+                    <Border Classes="divider" Height="18" Margin="8,0" />
+                    <Button Classes="star" ToolTip.Tip="Favorita (tecla F)" Command="{Binding ToggleFavoriteCommand}"
+                            Foreground="{Binding Current.IsFavorite, Converter={StaticResource FavoriteBrush}}">
+                      <PathIcon Data="{StaticResource I.Heart}" />
+                    </Button>
+                  </StackPanel>
+                </Border>
+
+                <!-- Detalles -->
+                <Border Classes="sidecard">
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" x:Name="InfoDetails">
+                    <Grid.Styles>
+                      <Style Selector="Grid#InfoDetails > TextBlock">
+                        <Setter Property="Margin" Value="0,3" />
+                        <Setter Property="FontSize" Value="12.5" />
+                      </Style>
+                      <Style Selector="Grid#InfoDetails > TextBlock.key">
+                        <Setter Property="Foreground" Value="{DynamicResource T.TextTer}" />
+                        <Setter Property="Margin" Value="0,3,14,3" />
+                      </Style>
+                      <Style Selector="Grid#InfoDetails > TextBlock.val">
+                        <Setter Property="TextAlignment" Value="Right" />
+                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                      </Style>
+                    </Grid.Styles>
+                    <TextBlock Classes="key" Text="Formato" />
+                    <TextBlock Classes="val" Grid.Column="1" Text="{Binding Current.Format}" />
+                    <TextBlock Classes="key" Grid.Row="1" Text="Tamaño" />
+                    <TextBlock Classes="val" Grid.Row="1" Grid.Column="1" Text="{Binding Current.SizeText}" />
+                    <TextBlock Classes="key" Grid.Row="2" Text="Dimensiones" />
+                    <TextBlock Classes="val" Grid.Row="2" Grid.Column="1" Text="{Binding Current.Dimensions, FallbackValue='…', TargetNullValue='…'}" />
+                    <TextBlock Classes="key" Grid.Row="3" Text="Modificada" />
+                    <TextBlock Classes="val" Grid.Row="3" Grid.Column="1" Text="{Binding Current.Modified, StringFormat='{}{0:d MMM yyyy, HH:mm}'}" />
+                  </Grid>
+                </Border>
+
+                <!-- Etiquetas -->
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="caps" Text="Etiquetas" />
                   <ItemsControl ItemsSource="{Binding Current.Tags}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="x:String">
-                        <Border Background="{DynamicResource T.Chip}" CornerRadius="10" Padding="8,2,2,2" Margin="0,2,6,2">
-                          <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Border Background="{DynamicResource T.AccentSoft}" CornerRadius="10" Padding="8,2,2,2" Margin="0,2,6,2">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource I.Tag}" Width="10" Height="10" Foreground="{DynamicResource T.Accent}" />
                             <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" />
-                            <Button Content="✕" Padding="5,0" FontSize="10" Background="Transparent" ToolTip.Tip="Quitar etiqueta"
+                            <Button Padding="5,3" Background="Transparent" ToolTip.Tip="Quitar etiqueta"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveTagCommand}"
-                                    CommandParameter="{Binding}" />
+                                    CommandParameter="{Binding}">
+                              <PathIcon Data="{StaticResource I.Close}" Width="8" Height="8" />
+                            </Button>
                           </StackPanel>
                         </Border>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBox Text="{Binding NewTag}" Watermark="Añadir etiqueta y pulsar Intro" FontSize="12" Margin="0,4,0,0">
+                  <TextBox Text="{Binding NewTag}" Watermark="Añadir etiqueta y pulsar Intro" FontSize="12">
                     <TextBox.KeyBindings>
                       <KeyBinding Gesture="Enter" Command="{Binding AddTagCommand}" />
                     </TextBox.KeyBindings>
                   </TextBox>
-                  <TextBlock Classes="label" Text="Nombre" />
-                  <TextBlock Classes="value" Text="{Binding Current.Name}" />
-                  <Grid ColumnDefinitions="*,*">
-                    <StackPanel>
-                      <TextBlock Classes="label" Text="Formato" />
-                      <TextBlock Classes="value" Text="{Binding Current.Format}" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1">
-                      <TextBlock Classes="label" Text="Tamaño" />
-                      <TextBlock Classes="value" Text="{Binding Current.SizeText}" />
-                    </StackPanel>
-                  </Grid>
-                  <TextBlock Classes="label" Text="Dimensiones" />
-                  <TextBlock Classes="value" Text="{Binding Current.Dimensions, FallbackValue='…', TargetNullValue='…'}" />
-                  <TextBlock Classes="label" Text="Modificada" />
-                  <TextBlock Classes="value" Text="{Binding Current.Modified, StringFormat='{}{0:dddd d MMM yyyy, HH:mm}'}" />
-                  <TextBlock Classes="label" Text="Carpeta" />
-                  <TextBlock Classes="value" Text="{Binding Current.Folder}" FontSize="12" />
-                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
-                    <Button Classes="icon" Command="{Binding OpenCurrentCommand}" ToolTip.Tip="Abrir en el visor (Intro)"
-                            AutomationProperties.Name="Abrir en el visor">
-                      <PathIcon Data="{StaticResource I.OpenImage}" />
-                    </Button>
-                    <Button Classes="icon" Command="{Binding RevealCurrentCommand}" ToolTip.Tip="Mostrar en la carpeta"
-                            AutomationProperties.Name="Mostrar en la carpeta">
-                      <PathIcon Data="{StaticResource I.FolderOpen}" />
-                    </Button>
-                  </StackPanel>
                 </StackPanel>
-              </Panel>
-            </ScrollViewer>
-          </Expander>
+
+                <UniformGrid Columns="2" Margin="0,2,0,0">
+                  <Button Classes="side-action" Command="{Binding OpenCurrentCommand}" ToolTip.Tip="Abrir en el visor (Intro)" Margin="0,0,4,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource I.OpenImage}" />
+                      <TextBlock Text="Abrir" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="side-action" Command="{Binding RevealCurrentCommand}" ToolTip.Tip="Mostrar en la carpeta" Margin="4,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource I.FolderOpen}" />
+                      <TextBlock Text="Carpeta" />
+                    </StackPanel>
+                  </Button>
+                </UniformGrid>
+              </StackPanel>
+            </Panel>
+          </ScrollViewer>
         </Grid>
       </Border>
 

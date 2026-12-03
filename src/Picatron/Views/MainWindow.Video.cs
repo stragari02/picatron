@@ -123,7 +123,7 @@ public partial class MainWindow
     private void UpdateVolumeIcon() =>
         VideoVolumeIcon.Data = Icon(_player is { Mute: true } || VideoVolume.Value < 1 ? "I.Mute" : "I.Volume");
 
-    private Geometry? Icon(string key) => Resources.TryGetResource(key, null, out var g) ? g as Geometry : null;
+    private static Geometry? Icon(string key) => Services.Icons.Get(key);
 
     /// <summary>Teclas del visor cuando muestra un vídeo. Devuelve true si la tecla se usó.</summary>
     private bool HandleVideoKey(Avalonia.Input.Key key)

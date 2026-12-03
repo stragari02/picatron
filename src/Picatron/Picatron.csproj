@@ -15,6 +15,11 @@
     <InternalsVisibleTo Include="Picatron.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Font Awesome Free 7 (iconos: SIL OFL 1.1; ver Assets/FontAwesome/LICENSE.txt) -->
+    <AvaloniaResource Include="Assets\FontAwesome\*.otf" />
+    <None Include="Assets\FontAwesome\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.3.13" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.13" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.13" />

@@ -14,21 +14,12 @@ namespace Picatron.Views;
 public partial class MainWindow : Window
 {
     private double _zoom = 1;
-    private readonly Expander[] _sections;
 
     public MainWindow()
     {
         InitializeComponent();
         // Túnel: el visor recibe las flechas antes que el control con foco (p. ej. el deslizador).
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-
-        _sections = new[] { FoldersSection, CatalogsSection, InfoSection };
-        foreach (var section in _sections)
-            section.PropertyChanged += (s, e) =>
-            {
-                if (e.Property == Expander.IsExpandedProperty) OnSectionToggled((Expander)s!);
-            };
-        UpdateAccordionRows();
 
         EditorImage.SizeChanged += (_, _) => SyncCropRect();
         FolderTreeView.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
@@ -102,21 +93,6 @@ public partial class MainWindow : Window
 
     private MainWindowViewModel? Vm => DataContext as MainWindowViewModel;
 
-    // ── Acordeón: solo una sección abierta, y esa ocupa el alto disponible ──
-
-    private void OnSectionToggled(Expander changed)
-    {
-        if (changed.IsExpanded)
-            foreach (var other in _sections)
-                if (other != changed) other.IsExpanded = false;
-        UpdateAccordionRows();
-    }
-
-    private void UpdateAccordionRows()
-    {
-        for (int i = 0; i < _sections.Length; i++)
-            Accordion.RowDefinitions[i].Height = _sections[i].IsExpanded ? GridLength.Star : GridLength.Auto;
-    }
 
     // ── Galería ──
 
@@ -270,10 +246,10 @@ public partial class MainWindow : Window
             yield return Item($"Quitar de «{current.Name}»", () => vm.RemoveSelectionFromAlbum(current));
     }
 
-    /// <summary>Pone a una entrada de menú el mismo icono que su botón (recurso «I.…» de la ventana).</summary>
-    private MenuItem WithIcon(MenuItem item, string iconKey)
+    /// <summary>Pone a una entrada de menú el mismo icono que su botón (recurso «I.…» de Font Awesome).</summary>
+    private static MenuItem WithIcon(MenuItem item, string iconKey)
     {
-        if (Resources.TryGetResource(iconKey, null, out var g) && g is Geometry geometry)
+        if (Services.Icons.Get(iconKey) is { } geometry)
             item.Icon = new PathIcon { Data = geometry, Width = 16, Height = 16 };
         return item;
     }
@@ -504,9 +480,17 @@ public partial class MainWindow : Window
 
     // ── Barra de título propia ──
 
-    /// <summary>¿El clic cae en una zona vacía de la barra (no en un botón, la búsqueda o el deslizador)?</summary>
-    private static bool IsEmptyTitleArea(object? source) =>
-        source is Visual v && v.FindAncestorOfType<TemplatedControl>(includeSelf: true) is null;
+    /// <summary>
+    /// ¿El clic cae en una zona libre de la barra (fondo, logo o título) y no en un botón, la búsqueda o el
+    /// deslizador? Se recorre desde el elemento pulsado hasta la barra: la ventana también es un control con
+    /// plantilla, así que no se puede buscar «cualquier antecesor con plantilla».
+    /// </summary>
+    private bool IsEmptyTitleArea(object? source)
+    {
+        for (var v = source as Visual; v is not null && v != TitleBar; v = v.GetVisualParent())
+            if (v is TemplatedControl and not UserControl) return false;
+        return true;
+    }
 
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
     {
