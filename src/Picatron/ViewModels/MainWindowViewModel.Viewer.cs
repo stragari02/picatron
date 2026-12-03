@@ -7,6 +7,9 @@ using Picatron.Services.Analysis;
 
 namespace Picatron.ViewModels;
 
+/// <summary>Miniatura de la tira del visor.</summary>
+public sealed record FilmItem(ImageItemViewModel Item, bool IsCurrent);
+
 // Visor: presentación, panel EXIF y comparación de dos imágenes.
 public partial class MainWindowViewModel
 {
@@ -85,7 +88,7 @@ public partial class MainWindowViewModel
         };
         if (ThumbnailLoader.ReadSize(item.Path) is { } size) rows.Add(new("Dimensiones", $"{size.Width} × {size.Height} px"));
         rows.Add(new("Formato", r.Format));
-        rows.Add(new("Modificada", item.Modified.ToString("g")));
+        rows.Add(new("Modificada", item.Modified.ToString("d MMM yyyy, HH:mm", Es)));
         foreach (var tag in InfoTags)
             if (r.Metadata.FirstOrDefault(m => m.Name == tag) is { } m && !string.IsNullOrWhiteSpace(m.Value))
                 rows.Add(new(tag == "Coordenadas (decimal)" ? "Ubicación GPS" : tag, Pretty(tag, m.Value)));
@@ -104,7 +107,7 @@ public partial class MainWindowViewModel
             "Número f" when n > 0 => $"f/{n:0.##}",
             "Distancia focal" when n > 0 => $"{n:0.##} mm",
             "Flash" when n >= 0 => ((int)n & 1) == 1 ? "Disparó" : "No disparó",
-            "Fecha original" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", null, System.Globalization.DateTimeStyles.None, out var d) => d.ToString("f"),
+            "Fecha original" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", null, System.Globalization.DateTimeStyles.None, out var d) => d.ToString("d MMM yyyy, HH:mm:ss", Es),
             _ => value.Length > 200 ? value[..200] + "…" : value,
         };
     }
@@ -113,7 +116,73 @@ public partial class MainWindowViewModel
     {
         if (IsViewerInfoOpen) _ = LoadViewerInfoAsync(newValue);
         if (newValue is null) IsSlideshow = false;
+        UpdateFilmstrip();
+        OnPropertyChanged(nameof(ViewerPosition));
+        OnPropertyChanged(nameof(ViewerMeta));
+        if (newValue is { Dimensions: null } item)
+            _ = item.EnsureDimensionsAsync().ContinueWith(_ => Dispatcher.UIThread.Post(() =>
+            {
+                if (Selected == item) OnPropertyChanged(nameof(ViewerMeta));
+            }));
     }
+
+    // ── Cabecera y tira de miniaturas del visor ──
+
+    private static readonly System.Globalization.CultureInfo Es = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+
+    /// <summary>«12 / 467»: posición de la imagen en la galería.</summary>
+    public string ViewerPosition => Selected is { } s && Images.Count > 0
+        ? $"{PositionInGallery(s, out _) + 1:N0} / {Images.Count:N0}"
+        : string.Empty;
+
+    /// <summary>Dimensiones · peso · fecha de la imagen del visor.</summary>
+    public string ViewerMeta
+    {
+        get
+        {
+            if (Selected is not { } s) return string.Empty;
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(s.Dimensions) && s.Dimensions != "Desconocidas") parts.Add(s.Dimensions);
+            parts.Add(s.SizeText);
+            parts.Add(s.Modified.ToString("d MMM yyyy · HH:mm", Es));
+            return string.Join("   ·   ", parts);
+        }
+    }
+
+    /// <summary>Miniaturas vecinas de la imagen del visor (5 a cada lado).</summary>
+    [ObservableProperty] private List<FilmItem> _filmstrip = new();
+
+    // Miniaturas que cargó la tira (no la galería): se liberan cuando salen de ella.
+    private readonly HashSet<ImageItemViewModel> _filmLoaded = new();
+    private const int FilmRadius = 5;
+
+    private void UpdateFilmstrip()
+    {
+        if (Selected is not { } sel || Images.Count == 0)
+        {
+            _filmLoaded.Clear();   // al cerrar no se liberan: la galería vuelve a mostrar esa zona
+            Filmstrip = new();
+            return;
+        }
+        int i = PositionInGallery(sel, out _);
+        var strip = new List<FilmItem>();
+        for (int k = Math.Max(0, i - FilmRadius); k <= Math.Min(Images.Count - 1, i + FilmRadius); k++)
+        {
+            var it = Images[k];
+            if (it.Thumbnail is null && !it.Failed && _filmLoaded.Add(it)) it.EnsureThumbnail(240);
+            strip.Add(new FilmItem(it, it == sel || it.Path == sel.Path));
+        }
+        var inStrip = strip.Select(f => f.Item).ToHashSet();
+        foreach (var gone in _filmLoaded.Where(x => !inStrip.Contains(x)).ToList())
+        {
+            _filmLoaded.Remove(gone);
+            if (gone != Current && gone != Selected) gone.ReleaseThumbnail();
+        }
+        Filmstrip = strip;
+    }
+
+    [RelayCommand]
+    private Task OpenFilm(ImageItemViewModel? item) => item is null ? Task.CompletedTask : Open(item);
 
     // ── Comparar dos imágenes ──
 

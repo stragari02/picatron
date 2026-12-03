@@ -14,6 +14,7 @@ namespace Picatron.Views;
 public partial class MainWindow : Window
 {
     private double _zoom = 1;
+    private ImageItemViewModel? _ambientFor;
 
     public MainWindow()
     {
@@ -81,6 +82,13 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainWindowViewModel.Dialog) && Vm is { IsNewAlbumDialog: true })
             Avalonia.Threading.Dispatcher.UIThread.Post(() => SelectionAlbumBox.Focus());
         if (e.PropertyName is nameof(MainWindowViewModel.EditCrop) or nameof(MainWindowViewModel.EditorPreview)) SyncCropRect();
+        // El resplandor del visor se calcula con la primera imagen que llega (la miniatura, al instante).
+        if (e.PropertyName == nameof(MainWindowViewModel.FullImage) && Vm is { FullImage: { } shown, Selected: not null }
+            && _ambientFor != Vm.Selected)
+        {
+            _ambientFor = Vm.Selected;
+            UpdateAmbient(shown);
+        }
         // Al pasar de imagen en el visor (o en la presentación) se quita el zoom, y al cerrarlo la galería
         // muestra la última imagen vista.
         if (e.PropertyName == nameof(MainWindowViewModel.Selected) && Vm is { } vm)
@@ -397,9 +405,79 @@ public partial class MainWindow : Window
             return g;
         }
         bool identity = _zoom <= 1.001 && _pan == default;
+        ZoomText.Text = _zoom <= 1.001 ? "Ajustar" : $"{_zoom * 100:0} %";
+        ViewerBrackets.IsVisible = identity;
         ViewerFrame.RenderTransform = identity ? null : Make();
         CompareLeftImage.RenderTransform = identity ? null : Make();
         CompareRightImage.RenderTransform = identity ? null : Make();
+    }
+
+    private void ZoomBy(double factor)
+    {
+        _zoom = Math.Clamp(_zoom * factor, 1, 8);
+        if (_zoom <= 1.001) _pan = default;
+        ApplyViewerTransform();
+    }
+
+    private void OnZoomIn(object? sender, RoutedEventArgs e) => ZoomBy(1.25);
+    private void OnZoomOut(object? sender, RoutedEventArgs e) => ZoomBy(1 / 1.25);
+    private void OnZoomFit(object? sender, RoutedEventArgs e) => ResetZoom();
+
+    /// <summary>
+    /// Tiñe el resplandor del fondo del visor con los colores de la foto: el promedio de su mitad izquierda
+    /// arriba a la izquierda y el de la derecha abajo a la derecha, más saturados y con brillo contenido.
+    /// Lee solo unas filas sueltas, así que cuesta lo mismo con una miniatura que con la imagen grande.
+    /// </summary>
+    private void UpdateAmbient(Avalonia.Media.Imaging.Bitmap? bmp)
+    {
+        if (bmp is null) return;
+        try
+        {
+            var size = bmp.PixelSize;
+            if (size.Width < 2 || size.Height < 2) return;
+            bool rgba = bmp.Format is { } f && f == Avalonia.Platform.PixelFormats.Rgba8888;
+            var row = new byte[size.Width * 4];
+            double[] left = new double[4], right = new double[4];
+            var handle = System.Runtime.InteropServices.GCHandle.Alloc(row, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try
+            {
+                const int rows = 14;
+                int step = Math.Max(1, size.Width / 48);
+                for (int r = 0; r < rows; r++)
+                {
+                    int y = (int)((r + 0.5) * size.Height / rows);
+                    bmp.CopyPixels(new PixelRect(0, y, size.Width, 1), handle.AddrOfPinnedObject(), row.Length, row.Length);
+                    for (int x = 0; x < size.Width; x += step)
+                    {
+                        var acc = x < size.Width / 2 ? left : right;
+                        int o = x * 4;
+                        acc[0] += row[o]; acc[1] += row[o + 1]; acc[2] += row[o + 2]; acc[3]++;
+                    }
+                }
+            }
+            finally { handle.Free(); }
+
+            Color Tint(double[] a)
+            {
+                double n = Math.Max(1, a[3]);
+                byte c0 = (byte)(a[0] / n), c1 = (byte)(a[1] / n), c2 = (byte)(a[2] / n);
+                var c = rgba ? Color.FromRgb(c0, c1, c2) : Color.FromRgb(c2, c1, c0);
+                var hsv = c.ToHsv();
+                return new HsvColor(1, hsv.H, Math.Min(1, hsv.S * 1.35 + 0.12), Math.Clamp(hsv.V * 1.1, 0.45, 0.8)).ToRgb();
+            }
+            SetGlow(AmbientA, Tint(left));
+            SetGlow(AmbientB, Tint(right));
+        }
+        catch { /* formato raro: se queda el resplandor anterior */ }
+    }
+
+    private static void SetGlow(Border b, Color c)
+    {
+        if (b.Background is RadialGradientBrush { GradientStops.Count: 2 } g)
+        {
+            g.GradientStops[0].Color = c;
+            g.GradientStops[1].Color = Color.FromArgb(0, c.R, c.G, c.B);
+        }
     }
 
     private void ResetZoom()

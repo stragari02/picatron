@@ -95,7 +95,8 @@ public partial class DateRangePicker : UserControl
     private void OnPresetClick(object? sender, RoutedEventArgs e)
     {
         var t = DateTime.Today;
-        (DateTime, DateTime)? range = (sender as Button)?.Tag as string switch
+        var tag = (sender as Button)?.Tag as string;
+        (DateTime, DateTime)? range = tag switch
         {
             "today" => (t, t),
             "7" => (t.AddDays(-6), t),

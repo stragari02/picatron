@@ -372,6 +372,122 @@
       <Setter Property="Foreground" Value="{DynamicResource T.Text}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <!-- ── Visor «HUD» ── -->
+    <!-- Paneles flotantes: cristal oscuro con un filo de luz -->
+    <Style Selector="Grid.hud Border.glass">
+      <Setter Property="Background" Value="#B80E0C18" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="BoxShadow" Value="0 10 34 0 #70000000" />
+    </Style>
+    <!-- Posición «12 / 467» -->
+    <Style Selector="Grid.hud Border.pos">
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.hud Border.pos TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource T.OnAccent}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontFeatures" Value="tnum" />
+    </Style>
+    <!-- Botones del visor: solo icono, se iluminan al pasar -->
+    <Style Selector="Grid.hud :is(Button).hud">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#E6FFFFFF" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="9" />
+      <Setter Property="MinWidth" Value="36" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Grid.hud :is(Button).hud PathIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Grid.hud :is(Button).hud:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Grid.hud ToggleButton.hud:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>
+    <Style Selector="Grid.hud ToggleButton.hud:checked PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Grid.hud Button.hud.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#C8E5484D" />
+    </Style>
+    <!-- Flechas laterales: círculos de cristal -->
+    <Style Selector="Grid.hud Button.hud.nav">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="Background" Value="#990E0C18" />
+      <Setter Property="BorderBrush" Value="#2EFFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Grid.hud Button.hud.nav PathIcon">
+      <Setter Property="Width" Value="15" />
+      <Setter Property="Height" Value="15" />
+    </Style>
+    <Style Selector="Grid.hud Button.hud.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Grid.hud Button.hud.nav:pointerover PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.OnAccent}" />
+    </Style>
+    <!-- Esquinas de encuadre -->
+    <Style Selector="Grid.hud Path.bracket">
+      <Setter Property="Stroke" Value="{DynamicResource T.Accent}" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <!-- Tira de miniaturas: la actual crece y se enmarca con el color del tema -->
+    <Style Selector="Grid.hud Button.film">
+      <Setter Property="Width" Value="58" />
+      <Setter Property="Height" Value="42" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Opacity" Value="0.55" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="RenderTransform" Value="scale(1)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Grid.hud Button.film:pointerover">
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+    <Style Selector="Grid.hud Button.film:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Grid.hud Button.film.current">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="scale(1.12)" />
+      <Setter Property="Margin" Value="5,0" />
+    </Style>
+    <Style Selector="Grid.hud Button.film.current /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Grid.hud Button.film.current:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+
   </Window.Styles>
 
   <Grid RowDefinitions="Auto,*,Auto">
@@ -865,96 +981,203 @@
       </Grid>
     </Grid>
 
-    <!-- Visor ampliado -->
-    <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsViewerOpen}" Background="{DynamicResource T.Overlay}"
-          RowDefinitions="*,Auto" ColumnDefinitions="*,Auto" x:Name="Viewer" PointerWheelChanged="OnViewerWheel">
+    <!-- Visor ampliado: «HUD». Fondo casi negro con el resplandor de los colores de la foto, rejilla de puntos,
+         paneles flotantes translúcidos, esquinas de encuadre alrededor de la imagen y tira de miniaturas. -->
+    <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsViewerOpen}" x:Name="Viewer" PointerWheelChanged="OnViewerWheel"
+          RowDefinitions="Auto,*,Auto,Auto" ColumnDefinitions="*,Auto" Classes="hud">
+      <!-- Fondo -->
+      <Border Grid.RowSpan="4" Grid.ColumnSpan="2" Background="#FF07060E" IsHitTestVisible="False" />
+      <Border Grid.RowSpan="4" Grid.ColumnSpan="2" x:Name="AmbientA" IsHitTestVisible="False" Opacity="0.6">
+        <Border.Background>
+          <RadialGradientBrush Center="18%,22%" GradientOrigin="18%,22%" RadiusX="70%" RadiusY="80%">
+            <GradientStop Color="#6A3FD0" Offset="0" />
+            <GradientStop Color="#006A3FD0" Offset="1" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+      <Border Grid.RowSpan="4" Grid.ColumnSpan="2" x:Name="AmbientB" IsHitTestVisible="False" Opacity="0.5">
+        <Border.Background>
+          <RadialGradientBrush Center="85%,85%" GradientOrigin="85%,85%" RadiusX="70%" RadiusY="80%">
+            <GradientStop Color="#1FA2C8" Offset="0" />
+            <GradientStop Color="#001FA2C8" Offset="1" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+      <Border Grid.RowSpan="4" Grid.ColumnSpan="2" IsHitTestVisible="False" Opacity="0.07">
+        <Border.Background>
+          <DrawingBrush TileMode="Tile" DestinationRect="0,0,26,26" Stretch="None">
+            <DrawingBrush.Drawing>
+              <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H26 V26 H0 Z" />
+                <GeometryDrawing Brush="White" Geometry="M12,13 A1,1 0 1 0 14,13 A1,1 0 1 0 12,13 Z" />
+              </DrawingGroup>
+            </DrawingBrush.Drawing>
+          </DrawingBrush>
+        </Border.Background>
+      </Border>
+
       <!-- Zona de la imagen: rueda = zoom, arrastrar = mover, doble clic = 1×/2× -->
-      <Border Grid.Row="0" ClipToBounds="True" Margin="60,56,60,8" Tapped="OnViewerBackgroundTapped" Background="Transparent"
+      <Border Grid.Row="1" ClipToBounds="True" Margin="72,4,72,8" Tapped="OnViewerBackgroundTapped" Background="Transparent"
               x:Name="ViewerArea" PointerPressed="OnViewerPointerPressed" PointerMoved="OnViewerPointerMoved"
               PointerReleased="OnViewerPointerReleased" DoubleTapped="OnViewerDoubleTapped">
-        <Border CornerRadius="10" ClipToBounds="True" HorizontalAlignment="Center" VerticalAlignment="Center"
-                BoxShadow="0 10 40 0 #A0000000" x:Name="ViewerFrame">
-          <Image Source="{Binding FullImage}" Stretch="Uniform" x:Name="ViewerImage"
-                 RenderOptions.BitmapInterpolationMode="HighQuality" />
-        </Border>
+        <Panel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16">
+          <Border CornerRadius="6" ClipToBounds="True" BoxShadow="0 18 60 0 #C0000000" x:Name="ViewerFrame">
+            <Image Source="{Binding FullImage}" Stretch="Uniform" x:Name="ViewerImage"
+                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+          </Border>
+          <!-- Esquinas de encuadre (se ocultan al ampliar) -->
+          <Panel x:Name="ViewerBrackets" Margin="-12" IsHitTestVisible="False">
+            <Path Classes="bracket" Data="M0,16 V0 H16" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <Path Classes="bracket" Data="M0,0 H16 V16" HorizontalAlignment="Right" VerticalAlignment="Top" />
+            <Path Classes="bracket" Data="M0,0 V16 H16" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+            <Path Classes="bracket" Data="M16,0 V16 H0" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+          </Panel>
+        </Panel>
       </Border>
-      <Button Grid.Row="0" Classes="round icon" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="10"
-              Margin="10,0" Command="{Binding PreviousCommand}" AutomationProperties.Name="Imagen anterior" ToolTip.Tip="Anterior (←)">
-        <PathIcon Data="{StaticResource I.ChevronLeft}" Width="26" Height="26" />
+      <!-- Reproductor de vídeo (LibVLC). Es una ventana nativa: nada se puede dibujar encima, por eso los
+           controles van en una franja propia y no sobre el vídeo. -->
+      <vlc:VideoView Grid.Row="1" x:Name="VideoView" Margin="88,20,88,24" IsVisible="False" />
+
+      <Button Grid.Row="1" Classes="hud nav" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0"
+              Command="{Binding PreviousCommand}" AutomationProperties.Name="Imagen anterior" ToolTip.Tip="Anterior (←)">
+        <PathIcon Data="{StaticResource I.ChevronLeft}" />
       </Button>
-      <Button Grid.Row="0" Classes="round icon" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="10"
-              Margin="10,0" Command="{Binding NextCommand}" AutomationProperties.Name="Imagen siguiente" ToolTip.Tip="Siguiente (→)">
-        <PathIcon Data="{StaticResource I.ChevronRight}" Width="26" Height="26" />
+      <Button Grid.Row="1" Classes="hud nav" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="14,0"
+              Command="{Binding NextCommand}" AutomationProperties.Name="Imagen siguiente" ToolTip.Tip="Siguiente (→)">
+        <PathIcon Data="{StaticResource I.ChevronRight}" />
       </Button>
-      <!-- Herramientas del visor -->
-      <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
-                  VerticalAlignment="Top" Margin="12">
-        <ToggleButton Classes="round icon" IsChecked="{Binding IsSlideshow}" Foreground="White"
-                      ToolTip.Tip="Presentación: pasar las imágenes automáticamente (Espacio)" AutomationProperties.Name="Presentación">
-          <PathIcon Data="{StaticResource I.Play}" />
-        </ToggleButton>
-        <ToggleButton Classes="round icon" IsChecked="{Binding IsViewerInfoOpen}" Foreground="White"
-                      ToolTip.Tip="Datos de la foto (I)" AutomationProperties.Name="Datos de la foto">
-          <PathIcon Data="{StaticResource I.Info}" />
-        </ToggleButton>
-        <Button Classes="round icon" Command="{Binding RevealSelectedCommand}" ToolTip.Tip="Mostrar en la carpeta"
-                AutomationProperties.Name="Mostrar en la carpeta">
-          <PathIcon Data="{StaticResource I.FolderOpen}" />
-        </Button>
-        <Button Classes="round icon" ToolTip.Tip="Pantalla completa (F11)" Click="OnFullscreenClick" AutomationProperties.Name="Pantalla completa">
-          <PathIcon Data="{StaticResource I.Fullscreen}" />
-        </Button>
-        <Button Classes="round icon" ToolTip.Tip="Cerrar (Esc)" Command="{Binding CloseViewerCommand}" AutomationProperties.Name="Cerrar visor">
-          <PathIcon Data="{StaticResource I.Close}" />
-        </Button>
-      </StackPanel>
-      <!-- Panel EXIF -->
-      <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Width="320" IsVisible="{Binding IsViewerInfoOpen}"
-              Background="{DynamicResource T.Panel}" Padding="16,64,16,16">
-        <ScrollViewer>
-          <ItemsControl ItemsSource="{Binding ViewerInfoRows}">
+
+      <!-- Cabecera: posición, nombre y datos | herramientas -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,14,16,8">
+        <Border Classes="glass" HorizontalAlignment="Left" Padding="6,6,16,6">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Border Classes="pos">
+              <TextBlock Text="{Binding ViewerPosition}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Text="{Binding Selected.Name, FallbackValue=''}" FontWeight="SemiBold" FontSize="13.5" Foreground="White"
+                         TextTrimming="CharacterEllipsis" MaxWidth="560" />
+              <TextBlock Text="{Binding ViewerMeta}" FontSize="11.5" Foreground="#A8FFFFFF" FontFeatures="tnum" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="glass" Padding="5">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <ToggleButton Classes="hud" IsChecked="{Binding IsSlideshow}"
+                          ToolTip.Tip="Presentación: pasar las imágenes automáticamente (Espacio)" AutomationProperties.Name="Presentación">
+              <PathIcon Data="{StaticResource I.Play}" />
+            </ToggleButton>
+            <ToggleButton Classes="hud" IsChecked="{Binding IsViewerInfoOpen}"
+                          ToolTip.Tip="Datos de la foto (I)" AutomationProperties.Name="Datos de la foto">
+              <PathIcon Data="{StaticResource I.Info}" />
+            </ToggleButton>
+            <Button Classes="hud" Command="{Binding RevealSelectedCommand}" ToolTip.Tip="Mostrar en la carpeta"
+                    AutomationProperties.Name="Mostrar en la carpeta">
+              <PathIcon Data="{StaticResource I.FolderOpen}" />
+            </Button>
+            <Button Classes="hud" ToolTip.Tip="Pantalla completa (F11)" Click="OnFullscreenClick" AutomationProperties.Name="Pantalla completa">
+              <PathIcon Data="{StaticResource I.Fullscreen}" />
+            </Button>
+            <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" />
+            <Button Classes="hud close" ToolTip.Tip="Cerrar (Esc)" Command="{Binding CloseViewerCommand}" AutomationProperties.Name="Cerrar visor">
+              <PathIcon Data="{StaticResource I.Close}" />
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Controles del vídeo -->
+      <Border Grid.Row="2" x:Name="VideoControls" IsVisible="False" Classes="glass" Margin="88,0,88,8" Padding="10,6">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
+          <Button Classes="hud" x:Name="VideoPlayPause" Click="OnVideoPlayPause"
+                  ToolTip.Tip="Reproducir / pausa (Espacio)" AutomationProperties.Name="Reproducir o pausar">
+            <PathIcon x:Name="VideoPlayIcon" Data="{StaticResource I.Pause}" />
+          </Button>
+          <TextBlock Grid.Column="1" x:Name="VideoTime" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
+                     Foreground="#C8FFFFFF" FontFeatures="tnum" />
+          <Slider Grid.Column="2" x:Name="VideoSeek" Minimum="0" Maximum="1000" VerticalAlignment="Center"
+                  AutomationProperties.Name="Posición del vídeo" />
+          <TextBlock Grid.Column="3" x:Name="VideoLength" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
+                     Foreground="#C8FFFFFF" FontFeatures="tnum" />
+          <Button Grid.Column="4" Classes="hud" Click="OnVideoMute" ToolTip.Tip="Silenciar (M)" AutomationProperties.Name="Silenciar">
+            <PathIcon x:Name="VideoVolumeIcon" Data="{StaticResource I.Volume}" />
+          </Button>
+          <Slider Grid.Column="5" x:Name="VideoVolume" Width="100" Minimum="0" Maximum="100" VerticalAlignment="Center"
+                  AutomationProperties.Name="Volumen" />
+          <Button Grid.Column="6" Classes="hud" Command="{Binding PlaySelectedCommand}" Margin="6,0,0,0"
+                  ToolTip.Tip="Abrir con el reproductor del sistema" AutomationProperties.Name="Abrir con el reproductor del sistema">
+            <PathIcon Data="{StaticResource I.OpenImage}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Pie: tira de miniaturas centrada en el espacio libre (se encoge si no cabe) y zoom a la derecha -->
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="16,0,16,14">
+        <Viewbox Grid.Column="0" StretchDirection="DownOnly" Stretch="Uniform" HorizontalAlignment="Center" Margin="196,0,12,0">
+        <Border Classes="glass" Padding="6" Margin="0,4,0,0">
+          <ItemsControl ItemsSource="{Binding Filmstrip}" x:Name="FilmstripList">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:InspectorRow">
-                <StackPanel Margin="0,0,0,10">
-                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
-                  <SelectableTextBlock Text="{Binding Value}" Foreground="{DynamicResource T.Text}" TextWrapping="Wrap" />
-                </StackPanel>
+              <DataTemplate x:DataType="vm:FilmItem">
+                <Button Classes="film" Classes.current="{Binding IsCurrent}" ToolTip.Tip="{Binding Item.Name}"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenFilmCommand}"
+                        CommandParameter="{Binding Item}">
+                  <Border CornerRadius="7" ClipToBounds="True" Background="#14FFFFFF">
+                    <Panel>
+                      <PathIcon Data="{StaticResource I.Image}" Width="14" Height="14" Foreground="#40FFFFFF"
+                                IsVisible="{Binding Item.IsLoading}" />
+                      <Image Source="{Binding Item.Thumbnail}" Stretch="UniformToFill" />
+                    </Panel>
+                  </Border>
+                </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-        </ScrollViewer>
-      </Border>
-      <!-- Reproductor de vídeo (LibVLC). Es una ventana nativa: nada se puede dibujar encima, por eso los
-           controles van en la franja inferior y no sobre el vídeo. -->
-      <vlc:VideoView Grid.Row="0" x:Name="VideoView" Margin="60,56,60,8" IsVisible="False" />
-      <Grid Grid.Row="1" Margin="20,4,20,14" RowDefinitions="Auto,Auto">
-        <TextBlock Text="{Binding SelectedInfo}" Foreground="{DynamicResource T.Text}" VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" />
-        <Border Grid.Row="1" x:Name="VideoControls" IsVisible="False" Margin="0,10,0,0" Padding="10,6" CornerRadius="12"
-                Background="{DynamicResource T.Bar}" BorderBrush="{DynamicResource T.Divider}" BorderThickness="1">
-          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
-            <Button Classes="icon flat" x:Name="VideoPlayPause" Click="OnVideoPlayPause"
-                    ToolTip.Tip="Reproducir / pausa (Espacio)" AutomationProperties.Name="Reproducir o pausar">
-              <PathIcon x:Name="VideoPlayIcon" Data="{StaticResource I.Pause}" />
+        </Border>
+        </Viewbox>
+        <Border Grid.Column="1" Classes="glass" Padding="5" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="hud" Click="OnZoomOut" ToolTip.Tip="Alejar (rueda)" AutomationProperties.Name="Alejar">
+              <PathIcon Data="{StaticResource I.ZoomOut}" />
             </Button>
-            <TextBlock Grid.Column="1" x:Name="VideoTime" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
-                       Foreground="{DynamicResource T.TextSec}" FontFeatures="tnum" />
-            <Slider Grid.Column="2" x:Name="VideoSeek" Minimum="0" Maximum="1000" VerticalAlignment="Center"
-                    AutomationProperties.Name="Posición del vídeo" />
-            <TextBlock Grid.Column="3" x:Name="VideoLength" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
-                       Foreground="{DynamicResource T.TextSec}" FontFeatures="tnum" />
-            <Button Grid.Column="4" Classes="icon flat" Click="OnVideoMute" ToolTip.Tip="Silenciar (M)" AutomationProperties.Name="Silenciar">
-              <PathIcon x:Name="VideoVolumeIcon" Data="{StaticResource I.Volume}" />
+            <TextBlock x:Name="ZoomText" Text="Ajustar" MinWidth="56" TextAlignment="Center" VerticalAlignment="Center"
+                       FontSize="12" FontFeatures="tnum" Foreground="#D8FFFFFF" />
+            <Button Classes="hud" Click="OnZoomIn" ToolTip.Tip="Acercar (rueda)" AutomationProperties.Name="Acercar">
+              <PathIcon Data="{StaticResource I.ZoomIn}" />
             </Button>
-            <Slider Grid.Column="5" x:Name="VideoVolume" Width="100" Minimum="0" Maximum="100" VerticalAlignment="Center"
-                    AutomationProperties.Name="Volumen" />
-            <Button Grid.Column="6" Classes="icon flat" Command="{Binding PlaySelectedCommand}" Margin="6,0,0,0"
-                    ToolTip.Tip="Abrir con el reproductor del sistema" AutomationProperties.Name="Abrir con el reproductor del sistema">
-              <PathIcon Data="{StaticResource I.OpenImage}" />
+            <Button Classes="hud" Click="OnZoomFit" ToolTip.Tip="Ajustar a la ventana (0)" AutomationProperties.Name="Ajustar">
+              <PathIcon Data="{StaticResource I.Fit}" />
             </Button>
-          </Grid>
+          </StackPanel>
         </Border>
       </Grid>
+
+      <!-- Panel de datos de la foto (columna propia: el vídeo nativo no lo tapa) -->
+      <Border Grid.Row="0" Grid.RowSpan="4" Grid.Column="1" Width="300" IsVisible="{Binding IsViewerInfoOpen}"
+              Classes="glass" Margin="0,72,16,16" Padding="18,16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+            <PathIcon Data="{StaticResource I.Info}" Width="13" Height="13" Foreground="{DynamicResource T.Accent}" />
+            <TextBlock Text="DATOS DE LA FOTO" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.2" Foreground="#B0FFFFFF" />
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding ViewerInfoRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InspectorRow">
+                  <Border BorderBrush="#18FFFFFF" BorderThickness="0,0,0,1" Padding="0,7">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Name}" Foreground="#80FFFFFF" FontSize="11" />
+                      <SelectableTextBlock Text="{Binding Value}" Foreground="White" FontSize="12.5" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
     </Grid>
 
     <!-- Editor: recorte y ajustes de color; guarda una copia nueva -->

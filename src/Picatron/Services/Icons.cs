@@ -47,6 +47,10 @@ public static class Icons
         ("ChevronLeft", [0xf053]),     // chevron-left
         ("ChevronRight", [0xf054]),    // chevron-right
         ("ChevronDown", [0xf078]),     // chevron-down
+        ("ZoomIn", [0xf00e]),          // magnifying-glass-plus
+        ("ZoomOut", [0xf010]),         // magnifying-glass-minus
+        ("Fit", [0xf066]),             // compress
+        ("Crosshair", [0xf05b]),       // crosshairs
         ("AnglesLeft", [0xf100]),      // angles-left
         ("AnglesRight", [0xf101]),     // angles-right
         ("Export", [0xf56e]),          // file-export

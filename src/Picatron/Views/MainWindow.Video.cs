@@ -59,9 +59,9 @@ public partial class MainWindow
                 Core.Initialize();
                 _libVlc = new LibVLC("--no-video-title-show");
                 _player = new MediaPlayer(_libVlc);
-                _player.EndReached += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = Icon("I.Play"));
-                _player.Playing += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = Icon("I.Pause"));
-                _player.Paused += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = Icon("I.Play"));
+                _player.EndReached += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Play"));
+                _player.Playing += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Pause"));
+                _player.Paused += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Play"));
                 VideoView.MediaPlayer = _player;
             }
             _playing = item;
@@ -121,9 +121,9 @@ public partial class MainWindow
     }
 
     private void UpdateVolumeIcon() =>
-        VideoVolumeIcon.Data = Icon(_player is { Mute: true } || VideoVolume.Value < 1 ? "I.Mute" : "I.Volume");
+        VideoVolumeIcon.Data = IconOf(_player is { Mute: true } || VideoVolume.Value < 1 ? "I.Mute" : "I.Volume");
 
-    private static Geometry? Icon(string key) => Services.Icons.Get(key);
+    private static Geometry? IconOf(string key) => Services.Icons.Get(key);
 
     /// <summary>Teclas del visor cuando muestra un vídeo. Devuelve true si la tecla se usó.</summary>
     private bool HandleVideoKey(Avalonia.Input.Key key)
