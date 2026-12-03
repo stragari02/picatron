@@ -30,6 +30,7 @@ public partial class App : Application
             var splash = new SplashWindow();
             desktop.MainWindow = splash;
             splash.Show();
+            var splashShown = System.Diagnostics.Stopwatch.StartNew();
 
             Dispatcher.UIThread.Post(async () =>
             {
@@ -41,20 +42,28 @@ public partial class App : Application
                 }
                 vm.PropertyChanged += OnStatus;
                 splash.SetStatus("Leyendo el índice de imágenes…");
-                var started = DateTime.Now;
                 _ = vm.LoadAsync();
 
                 // Como mucho 10 s: si la primera unidad tarda (un disco que despierta), la galería se abre igual
                 // y sigue indexando a la vista.
                 await Task.WhenAny(vm.FirstImagesReady, Task.Delay(10_000));
-                var shown = DateTime.Now - started;
-                if (shown < TimeSpan.FromMilliseconds(900)) await Task.Delay(TimeSpan.FromMilliseconds(900) - shown);
+                // Sin espera artificial: en cuanto hay imágenes se abre la galería. Solo se evita un parpadeo si
+                // la ventana de carga apenas llegó a verse (se cuenta desde que apareció, no desde aquí).
+                var minSplash = TimeSpan.FromMilliseconds(400);
+                if (splashShown.Elapsed < minSplash) await Task.Delay(minSplash - splashShown.Elapsed);
 
                 vm.PropertyChanged -= OnStatus;
                 desktop.MainWindow = main;
                 main.Show();
                 main.Activate();
                 splash.Close();
+                // Diagnóstico opcional: PICATRON_STARTUP_LOG=<archivo> anota cuánto tardó en verse la galería.
+                if (Environment.GetEnvironmentVariable("PICATRON_STARTUP_LOG") is { Length: > 0 } log)
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        var ms = (DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMilliseconds;
+                        try { File.AppendAllText(log, $"{ms:F0}{Environment.NewLine}"); } catch { }
+                    }, DispatcherPriority.Background);
                 // El motor de vídeo se prepara en segundo plano para que el primer vídeo abra al instante.
                 await Task.Delay(1500);
                 VideoEngine.Prewarm();

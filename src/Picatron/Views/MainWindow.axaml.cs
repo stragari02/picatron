@@ -81,7 +81,7 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainWindowViewModel.IsCreatingAlbum) && Vm is { IsCreatingAlbum: true })
             Avalonia.Threading.Dispatcher.UIThread.Post(() => AlbumNameBox.Focus());
         if (e.PropertyName == nameof(MainWindowViewModel.Dialog) && Vm is { IsNewAlbumDialog: true })
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => SelectionAlbumBox.Focus());
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => DialogsHost.Ensure<DialogsView>().SelectionAlbumBox.Focus());
         if (e.PropertyName is nameof(MainWindowViewModel.EditCrop) or nameof(MainWindowViewModel.EditorPreview)) SyncCropRect();
         // El resplandor del visor se calcula con la primera imagen que llega (la miniatura, al instante).
         if (e.PropertyName == nameof(MainWindowViewModel.FullImage) && Vm is { FullImage: { } shown, Selected: not null }

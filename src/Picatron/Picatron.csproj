@@ -11,6 +11,17 @@
     <RootNamespace>Picatron</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Assets\picatron.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+    <Product>Picatron</Product>
+    <Description>Visor y organizador de fotos y vídeos</Description>
+  </PropertyGroup>
+  <!-- Publicación (build/publish-portable.ps1): x64, requiere .NET 8 instalado, código precompilado (ReadyToRun)
+       para que arranque sin compilar al vuelo. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Picatron.Tests" />
