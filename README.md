@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo/picatron-256.png" width="128" alt="Logo de Picatron" /></p>
+
 # Picatron
 
 Visor y organizador de imágenes de escritorio inspirado en Picasa, hecho en **.NET 8** con **Avalonia UI**.

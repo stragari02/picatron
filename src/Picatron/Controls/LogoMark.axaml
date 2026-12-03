@@ -1,25 +1,122 @@
-<!-- Logo de Picatron: insignia redondeada con el degradado del tema y una foto (sol y montañas). -->
+<!--
+  Logo de Picatron: «Instantánea al atardecer».
+  Una foto instantánea ladeada, como recién sacada de la cámara (nostalgia), con un sol retro de rayas sobre
+  una cuadrícula al horizonte (el «-tron» de los 80). Un destello asoma por la esquina: lo nuevo, la curiosidad.
+  Colores fijos de marca (no cambian con el tema) para que se reconozca igual en todas partes.
+  Lienzo de 100×100; se escala con el Viewbox.
+-->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Picatron.Controls.LogoMark">
   <Viewbox Stretch="Uniform">
     <Canvas Width="100" Height="100">
-      <Rectangle Width="100" Height="100" RadiusX="26" RadiusY="26">
+      <!-- Insignia: cielo de madrugada, de índigo a violeta -->
+      <Rectangle Width="100" Height="100" RadiusX="28" RadiusY="28">
         <Rectangle.Fill>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Color="{DynamicResource T.Logo1}" Offset="0" />
-            <GradientStop Color="{DynamicResource T.Logo2}" Offset="0.55" />
-            <GradientStop Color="{DynamicResource T.Logo3}" Offset="1" />
+            <GradientStop Color="#2A1763" Offset="0" />
+            <GradientStop Color="#5A2391" Offset="0.55" />
+            <GradientStop Color="#16306E" Offset="1" />
           </LinearGradientBrush>
         </Rectangle.Fill>
       </Rectangle>
-      <!-- Brillo superior -->
-      <Path Data="M26,0 H74 A26,26 0 0 1 100,26 V40 C70,30 30,30 0,44 V26 A26,26 0 0 1 26,0 Z" Fill="#22FFFFFF" />
-      <!-- Marco de foto con sol y montañas -->
-      <Path Data="M24,26 H76 A6,6 0 0 1 82,32 V68 A6,6 0 0 1 76,74 H24 A6,6 0 0 1 18,68 V32 A6,6 0 0 1 24,26 Z"
-            Stroke="{DynamicResource T.Text}" StrokeThickness="5" StrokeJoin="Round" Fill="#18FFFFFF" />
-      <Ellipse Canvas.Left="60" Canvas.Top="34" Width="12" Height="12" Fill="{DynamicResource T.Text}" />
-      <Path Data="M22,70 L42,46 L54,60 L62,52 L80,70 Z" Fill="{DynamicResource T.Text}" />
+      <!-- Brillo suave arriba y borde de luz -->
+      <Path Data="M28,0 H72 A28,28 0 0 1 100,28 V38 C68,28 32,30 0,42 V28 A28,28 0 0 1 28,0 Z">
+        <Path.Fill>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#1CFFFFFF" Offset="0" />
+            <GradientStop Color="#00FFFFFF" Offset="1" />
+          </LinearGradientBrush>
+        </Path.Fill>
+      </Path>
+      <Rectangle Canvas.Left="0.75" Canvas.Top="0.75" Width="98.5" Height="98.5" RadiusX="27.3" RadiusY="27.3"
+                 Stroke="#30FFFFFF" StrokeThickness="1.5" />
+
+      <!-- Foto instantánea, ladeada -->
+      <Canvas Width="100" Height="100" RenderTransformOrigin="50%,52%">
+        <Canvas.RenderTransform>
+          <RotateTransform Angle="-9" />
+        </Canvas.RenderTransform>
+        <!-- sombra -->
+        <Rectangle Canvas.Left="25" Canvas.Top="23" Width="54" Height="64" RadiusX="5" RadiusY="5" Fill="#55100828" />
+        <!-- marco -->
+        <Rectangle Canvas.Left="23" Canvas.Top="19" Width="54" Height="64" RadiusX="5" RadiusY="5">
+          <Rectangle.Fill>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+              <GradientStop Color="#FFFBF4" Offset="0" />
+              <GradientStop Color="#F6E9DA" Offset="1" />
+            </LinearGradientBrush>
+          </Rectangle.Fill>
+        </Rectangle>
+        <!-- imagen: atardecer retro -->
+        <Border Canvas.Left="28" Canvas.Top="24" Width="44" Height="42" CornerRadius="3" ClipToBounds="True">
+          <Canvas Width="44" Height="42">
+            <Rectangle Width="44" Height="42">
+              <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Color="#3B1F7A" Offset="0" />
+                  <GradientStop Color="#C2407F" Offset="0.5" />
+                  <GradientStop Color="#FF9A62" Offset="0.72" />
+                </LinearGradientBrush>
+              </Rectangle.Fill>
+            </Rectangle>
+            <!-- sol en franjas (cada franja recorta el mismo círculo) -->
+            <Canvas Canvas.Top="14" Width="44" Height="8.6" ClipToBounds="True">
+              <Ellipse Canvas.Left="9" Canvas.Top="0" Width="26" Height="26">
+                <Ellipse.Fill>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FFF0A0" Offset="0" />
+                    <GradientStop Color="#FF6F61" Offset="0.75" />
+                  </LinearGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+            </Canvas>
+            <Canvas Canvas.Top="24" Width="44" Height="2.6" ClipToBounds="True">
+              <Ellipse Canvas.Left="9" Canvas.Top="-10" Width="26" Height="26">
+                <Ellipse.Fill>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FFF0A0" Offset="0" />
+                    <GradientStop Color="#FF6F61" Offset="0.75" />
+                  </LinearGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+            </Canvas>
+            <Canvas Canvas.Top="28" Width="44" Height="2" ClipToBounds="True">
+              <Ellipse Canvas.Left="9" Canvas.Top="-14" Width="26" Height="26">
+                <Ellipse.Fill>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FFF0A0" Offset="0" />
+                    <GradientStop Color="#FF6F61" Offset="0.75" />
+                  </LinearGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+            </Canvas>
+            <!-- suelo con cuadrícula en perspectiva -->
+            <Rectangle Canvas.Top="30" Width="44" Height="12">
+              <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Color="#3A1466" Offset="0" />
+                  <GradientStop Color="#1C0E3E" Offset="1" />
+                </LinearGradientBrush>
+              </Rectangle.Fill>
+            </Rectangle>
+            <Path Stroke="#FF6FC4" StrokeThickness="0.8" StrokeLineCap="Round" Opacity="0.85"
+                  Data="M0,30 H44 M0,33.2 H44 M0,37.4 H44 M22,30 L-16,42 M22,30 L2,42 M22,30 L22,42 M22,30 L42,42 M22,30 L60,42" />
+          </Canvas>
+        </Border>
+      </Canvas>
+
+      <!-- Destellos: lo nuevo que asoma -->
+      <Path Data="M78,8 Q78,22 92,22 Q78,22 78,36 Q78,22 64,22 Q78,22 78,8 Z">
+        <Path.Fill>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#FFFFFF" Offset="0.2" />
+            <GradientStop Color="#8FF3FF" Offset="1" />
+          </LinearGradientBrush>
+        </Path.Fill>
+      </Path>
+      <Path Data="M90,38 Q90,44 96,44 Q90,44 90,50 Q90,44 84,44 Q90,44 90,38 Z" Fill="#FFE27A" />
+      <Ellipse Canvas.Left="63" Canvas.Top="8" Width="3.4" Height="3.4" Fill="#CCFFFFFF" />
     </Canvas>
   </Viewbox>
 </UserControl>

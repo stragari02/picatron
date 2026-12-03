@@ -7,6 +7,7 @@
         xmlns:c="using:Picatron.Controls"
         x:Class="Picatron.Views.SplashWindow"
         Title="Picatron"
+        Icon="/Assets/picatron.ico"
         Width="460" Height="330" CanResize="False"
         WindowStartupLocation="CenterScreen"
         SystemDecorations="None"

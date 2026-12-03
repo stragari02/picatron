@@ -10,6 +10,7 @@
     <AssemblyName>Picatron</AssemblyName>
     <RootNamespace>Picatron</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets\picatron.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Picatron.Tests" />
@@ -17,6 +18,7 @@
   <ItemGroup>
     <!-- Font Awesome Free 7 (iconos: SIL OFL 1.1; ver Assets/FontAwesome/LICENSE.txt) -->
     <AvaloniaResource Include="Assets\FontAwesome\*.otf" />
+    <AvaloniaResource Include="Assets\picatron.ico" />
     <None Include="Assets\FontAwesome\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
