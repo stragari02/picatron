@@ -98,9 +98,11 @@ public static class ImageScanner
     /// </summary>
     public static IEnumerable<FileInfo> Scan(string root, CancellationToken ct = default) => Scan(root, DefaultSkippedFolders, ct);
 
-    public static IEnumerable<FileInfo> Scan(string root, HashSet<string> excluded, CancellationToken ct = default)
+    /// <param name="skip">Carpeta (ruta completa) que no se recorre, por ejemplo porque ya se indexó antes.</param>
+    public static IEnumerable<FileInfo> Scan(string root, HashSet<string> excluded, CancellationToken ct = default, string? skip = null)
     {
         if (!Directory.Exists(root)) yield break;
+        skip = skip?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var options = new EnumerationOptions
         {
             IgnoreInaccessible = true,
@@ -120,7 +122,9 @@ public static class ImageScanner
             {
                 if (entry is DirectoryInfo sub)
                 {
-                    if (!sub.Name.StartsWith('.') && !excluded.Contains(sub.Name)) pending.Push(sub);
+                    if (!sub.Name.StartsWith('.') && !excluded.Contains(sub.Name)
+                        && (skip is null || !string.Equals(sub.FullName, skip, StringComparison.OrdinalIgnoreCase)))
+                        pending.Push(sub);
                 }
                 else if (entry is FileInfo file && Extensions.Contains(file.Extension) && !file.Name.StartsWith('.'))
                 {

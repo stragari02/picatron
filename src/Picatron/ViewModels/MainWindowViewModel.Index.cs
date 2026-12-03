@@ -37,6 +37,9 @@ public partial class MainWindowViewModel
         path.Equals(root, StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith(root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
+    private static bool SamePath(string a, string b) =>
+        string.Equals(a.TrimEnd('\\', '/'), b.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+
     public async Task LoadAsync()
     {
         _cts?.Cancel();
@@ -107,13 +110,29 @@ public partial class MainWindowViewModel
 
         // 2) Recorrido del disco: completo la primera vez, o solo para aplicar diferencias.
         foreach (var root in roots) root.Node.IsScanning = true;
+
+        // Primera vez (sin índice): la carpeta Imágenes va antes que nada, así la galería se abre con las fotos
+        // del usuario en uno o dos segundos; luego su unidad se recorre sin volver a entrar en ella.
+        string? picturesFirst = null;
+        if (!fromCache && Directory.Exists(PicturesFolder)
+            && roots.Any(r => IsUnder(PicturesFolder, r.Path) && !SamePath(r.Path, PicturesFolder)))
+        {
+            picturesFirst = PicturesFolder;
+            _scanningDrive = Path.GetFileName(PicturesFolder.TrimEnd('\\', '/'));
+            UpdateStatus();
+            await IndexAsync(picturesFirst, ct);
+            if (ct.IsCancellationRequested) return;
+            RebuildCatalogs();
+            _firstImages.TrySetResult();
+        }
+
         foreach (var root in roots)
         {
             if (ct.IsCancellationRequested) return;
             _scanningDrive = root.Node.Name;
             UpdateStatus();
             if (fromCache) await ReconcileAsync(root.Path, ct);
-            else await IndexAsync(root.Path, ct);
+            else await IndexAsync(root.Path, ct, picturesFirst is not null && IsUnder(picturesFirst, root.Path) ? picturesFirst : null);
             if (ct.IsCancellationRequested) return;
             root.Node.IsScanning = false;
             _scanningDrive = null;
@@ -150,13 +169,13 @@ public partial class MainWindowViewModel
     }
 
     /// <summary>Primer indexado: muestra las imágenes según se encuentran.</summary>
-    private async Task IndexAsync(string root, CancellationToken ct)
+    private async Task IndexAsync(string root, CancellationToken ct, string? skip = null)
     {
         var batch = new List<ImageItemViewModel>();
         var excluded = _excluded;
         await Task.Run(async () =>
         {
-            foreach (var file in ImageScanner.Scan(root, excluded, ct))
+            foreach (var file in ImageScanner.Scan(root, excluded, ct, skip))
             {
                 batch.Add(new ImageItemViewModel(file));
                 if (batch.Count >= 200) await Flush();
