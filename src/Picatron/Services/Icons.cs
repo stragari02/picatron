@@ -46,6 +46,9 @@ public static class Icons
         ("Fullscreen", [0xf065]),      // expand
         ("ChevronLeft", [0xf053]),     // chevron-left
         ("ChevronRight", [0xf054]),    // chevron-right
+        ("ChevronDown", [0xf078]),     // chevron-down
+        ("AnglesLeft", [0xf100]),      // angles-left
+        ("AnglesRight", [0xf101]),     // angles-right
         ("Export", [0xf56e]),          // file-export
         ("Print", [0xf02f]),           // print
         ("Copy", [0xf0c5]),            // copy

@@ -1,0 +1,176 @@
+<!--
+  Selector de rango de fechas: un botón con el rango elegido que abre un panel con atajos, un mes con los días
+  en círculos (el rango se marca con una franja del color del tema) y un clic para el inicio y otro para el fin.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Picatron.Controls.DateRangePicker">
+  <UserControl.Styles>
+    <!-- Botón de la barra -->
+    <Style Selector="Button#Trigger">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Divider}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Padding" Value="12,6,10,6" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="Button#Trigger.active">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Button#Trigger.active PathIcon#TriggerIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.Accent}" />
+    </Style>
+
+    <!-- Panel -->
+    <Style Selector="FlyoutPresenter.dates">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="MaxWidth" Value="400" />
+    </Style>
+
+    <!-- Atajos -->
+    <Style Selector="Button.preset">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.nav PathIcon">
+      <Setter Property="Width" Value="11" />
+      <Setter Property="Height" Value="11" />
+    </Style>
+
+    <!-- Días: sin el aspecto de botón, solo un círculo -->
+    <Style Selector="Button.day">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource T.Text}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <!-- franja del rango (de borde a borde para que se vea continua) -->
+            <Border x:Name="PART_Band" Margin="0,3" />
+            <Border x:Name="PART_Dot" Width="30" Height="30" CornerRadius="15" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}" />
+            </Border>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Button.day:pointerover">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+    </Style>
+    <Style Selector="Button.day.out">
+      <Setter Property="Foreground" Value="{DynamicResource T.TextOff}" />
+    </Style>
+    <Style Selector="Button.day.future">
+      <Setter Property="Foreground" Value="{DynamicResource T.TextOff}" />
+    </Style>
+    <Style Selector="Button.day.today">
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Button.day.inrange /template/ Border#PART_Band">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>
+    <Style Selector="Button.day.start /template/ Border#PART_Band">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+      <Setter Property="Margin" Value="19,3,0,3" />
+    </Style>
+    <Style Selector="Button.day.end /template/ Border#PART_Band">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+      <Setter Property="Margin" Value="0,3,19,3" />
+    </Style>
+    <Style Selector="Button.day.start.end /template/ Border#PART_Band">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.day.start, Button.day.end">
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource T.OnAccent}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.day.start /template/ Border#PART_Dot, Button.day.end /template/ Border#PART_Dot">
+      <Setter Property="BoxShadow" Value="0 0 14 0 #66FFFFFF" />
+    </Style>
+  </UserControl.Styles>
+
+  <Button x:Name="Trigger" ToolTip.Tip="Filtrar por fecha de modificación" AutomationProperties.Name="Fechas">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <PathIcon x:Name="TriggerIcon" Data="{StaticResource I.Calendar}" Width="13" Height="13"
+                Foreground="{DynamicResource T.TextSec}" />
+      <TextBlock x:Name="TriggerText" Text="Cualquier fecha" FontSize="13" VerticalAlignment="Center" />
+      <PathIcon Data="{StaticResource I.ChevronDown}" Width="9" Height="9" Foreground="{DynamicResource T.TextTer}" Margin="2,1,0,0" />
+    </StackPanel>
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="dates">
+        <Border Background="{DynamicResource T.Dialog}" CornerRadius="16" BorderBrush="{DynamicResource T.Border}"
+                BorderThickness="1" ClipToBounds="True" Width="330">
+          <StackPanel>
+            <!-- línea de luz arriba -->
+            <Border Height="3">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                  <GradientStop Color="#00000000" Offset="0" />
+                  <GradientStop Color="{DynamicResource SystemAccentColor}" Offset="0.5" />
+                  <GradientStop Color="#00000000" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <StackPanel Margin="16,12,16,14" Spacing="10">
+              <WrapPanel x:Name="Presets">
+                <Button Classes="preset" Content="Hoy" Tag="today" />
+                <Button Classes="preset" Content="7 días" Tag="7" />
+                <Button Classes="preset" Content="30 días" Tag="30" />
+                <Button Classes="preset" Content="Este mes" Tag="month" />
+                <Button Classes="preset" Content="Este año" Tag="year" />
+                <Button Classes="preset" Content="Año pasado" Tag="lastyear" />
+              </WrapPanel>
+
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                <Button Classes="nav" x:Name="PrevYear" ToolTip.Tip="Año anterior"><PathIcon Data="{StaticResource I.AnglesLeft}" /></Button>
+                <Button Grid.Column="1" Classes="nav" x:Name="PrevMonth" ToolTip.Tip="Mes anterior"><PathIcon Data="{StaticResource I.ChevronLeft}" /></Button>
+                <TextBlock Grid.Column="2" x:Name="MonthTitle" FontSize="15" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Button Grid.Column="3" Classes="nav" x:Name="NextMonth" ToolTip.Tip="Mes siguiente"><PathIcon Data="{StaticResource I.ChevronRight}" /></Button>
+                <Button Grid.Column="4" Classes="nav" x:Name="NextYear" ToolTip.Tip="Año siguiente"><PathIcon Data="{StaticResource I.AnglesRight}" /></Button>
+              </Grid>
+
+              <StackPanel HorizontalAlignment="Center">
+                <UniformGrid x:Name="WeekDays" Columns="7" Margin="0,0,0,4" />
+                <UniformGrid x:Name="Days" Columns="7" Rows="6" />
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource T.Divider}" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="Hint" FontSize="12" Foreground="{DynamicResource T.TextSec}" VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+                <Button Grid.Column="1" x:Name="ClearButton" Content="Limpiar" Classes="preset" Margin="8,0,0,0" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Flyout>
+    </Button.Flyout>
+  </Button>
+</UserControl>
