@@ -23,6 +23,24 @@ public partial class MainWindowViewModel
     [ObservableProperty] private int _settingsRenderIndex; // 0 = CPU, 1 = GPU
     [ObservableProperty] private bool _settingsIncludeVideos;
 
+    // ── Temas ──
+
+    public IReadOnlyList<Palette> Themes => Theme.All;
+
+    /// <summary>Tema elegido: se aplica al instante en todas las ventanas y se guarda.</summary>
+    public Palette SelectedTheme
+    {
+        get => Theme.Current;
+        set
+        {
+            if (value is null || value == Theme.Current) return;
+            Theme.Apply(value);
+            Settings.ThemeId = value.Id;
+            Settings.Save();
+            OnPropertyChanged();
+        }
+    }
+
     [RelayCommand]
     private void OpenSettings()
     {

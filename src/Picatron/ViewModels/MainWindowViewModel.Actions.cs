@@ -24,10 +24,11 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDialogOpen), nameof(IsDeleteDialog), nameof(IsRotateDialog),
         nameof(IsResizeDialog), nameof(IsRenameDialog), nameof(IsNewAlbumDialog), nameof(IsSettingsDialog),
-        nameof(IsExportDialog), nameof(IsStripDialog))]
+        nameof(IsExportDialog), nameof(IsStripDialog), nameof(DialogWidth))]
     private DialogKind _dialog;
 
     public bool IsSettingsDialog => Dialog == DialogKind.Settings;
+    public double DialogWidth => Dialog == DialogKind.Settings ? 900 : 480;
     public bool IsExportDialog => Dialog == DialogKind.Export;
     public bool IsStripDialog => Dialog == DialogKind.Strip;
 

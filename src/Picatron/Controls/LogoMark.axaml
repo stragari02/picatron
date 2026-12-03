@@ -1,0 +1,25 @@
+<!-- Logo de Picatron: insignia redondeada con el degradado del tema y una foto (sol y montañas). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Picatron.Controls.LogoMark">
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="100" Height="100">
+      <Rectangle Width="100" Height="100" RadiusX="26" RadiusY="26">
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="{DynamicResource T.Logo1}" Offset="0" />
+            <GradientStop Color="{DynamicResource T.Logo2}" Offset="0.55" />
+            <GradientStop Color="{DynamicResource T.Logo3}" Offset="1" />
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <!-- Brillo superior -->
+      <Path Data="M26,0 H74 A26,26 0 0 1 100,26 V40 C70,30 30,30 0,44 V26 A26,26 0 0 1 26,0 Z" Fill="#22FFFFFF" />
+      <!-- Marco de foto con sol y montañas -->
+      <Path Data="M24,26 H76 A6,6 0 0 1 82,32 V68 A6,6 0 0 1 76,74 H24 A6,6 0 0 1 18,68 V32 A6,6 0 0 1 24,26 Z"
+            Stroke="{DynamicResource T.Text}" StrokeThickness="5" StrokeJoin="Round" Fill="#18FFFFFF" />
+      <Ellipse Canvas.Left="60" Canvas.Top="34" Width="12" Height="12" Fill="{DynamicResource T.Text}" />
+      <Path Data="M22,70 L42,46 L54,60 L62,52 L80,70 Z" Fill="{DynamicResource T.Text}" />
+    </Canvas>
+  </Viewbox>
+</UserControl>

@@ -32,6 +32,8 @@ public class AppSettings
     public string SortMode { get; set; } = "date-desc";
     public bool GroupByMonth { get; set; } = true;
     public int SlideshowSeconds { get; set; } = 4;
+    public string ThemeId { get; set; } = "luna";
+    public int VideoVolume { get; set; } = 80;
 
     public static AppSettings Load()
     {

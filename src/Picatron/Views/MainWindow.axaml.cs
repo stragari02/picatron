@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -62,6 +63,7 @@ public partial class MainWindow : Window
             s.WindowMaximized = WindowState == WindowState.Maximized;
             if (WindowState == WindowState.Normal) { s.WindowWidth = Width; s.WindowHeight = Height; }
             s.PanelWidth = BodyGrid.ColumnDefinitions[0].ActualWidth;
+            DisposeVideo();
             vm.Shutdown();
         };
     }
@@ -93,6 +95,7 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainWindowViewModel.Selected) && Vm is { } vm)
         {
             ResetZoom();
+            SyncVideo(vm.Selected);
             if (vm.Selected is null && vm.Current is { } current) Gallery.ScrollIntoView(current);
         }
     }
@@ -499,6 +502,24 @@ public partial class MainWindow : Window
         ShowCrop(new Rect(img.X + c.X * img.Width, img.Y + c.Y * img.Height, c.Width * img.Width, c.Height * img.Height));
     }
 
+    // ── Barra de título propia ──
+
+    /// <summary>¿El clic cae en una zona vacía de la barra (no en un botón, la búsqueda o el deslizador)?</summary>
+    private static bool IsEmptyTitleArea(object? source) =>
+        source is Visual v && v.FindAncestorOfType<TemplatedControl>(includeSelf: true) is null;
+
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (IsEmptyTitleArea(e.Source) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.ClickCount == 1)
+            BeginMoveDrag(e);
+    }
+
+    private void OnTitleBarDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (!IsEmptyTitleArea(e.Source)) return;
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
+
     private WindowState _stateBeforeFullscreen = WindowState.Normal;
 
     private void OnFullscreenClick(object? sender, RoutedEventArgs e) => ToggleFullscreen();
@@ -546,6 +567,7 @@ public partial class MainWindow : Window
 
         if (vm.IsViewerOpen)
         {
+            if (HandleVideoKey(e.Key)) { e.Handled = true; return; }
             switch (e.Key)
             {
                 case Key.Escape:

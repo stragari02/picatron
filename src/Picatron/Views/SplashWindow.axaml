@@ -1,0 +1,74 @@
+<!--
+  Ventana de carga: se muestra mientras se lee el índice y se comprueban las unidades.
+  El logo «respira» (opacidad 0,35 ↔ 1) y un halo lo acompaña; los colores son los del tema elegido.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Picatron.Controls"
+        x:Class="Picatron.Views.SplashWindow"
+        Title="Picatron"
+        Width="460" Height="330" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        ShowInTaskbar="True"
+        Topmost="True">
+
+  <Window.Styles>
+    <Style Selector="Border#Root">
+      <Setter Property="Opacity" Value="0" />
+      <Style.Animations>
+        <Animation Duration="0:0:0.3" FillMode="Forward">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="c|LogoMark.breathe">
+      <Style.Animations>
+        <Animation Duration="0:0:1.4" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Ellipse.halo">
+      <Style.Animations>
+        <Animation Duration="0:0:1.4" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.08" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.75" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Window.Styles>
+
+  <Border x:Name="Root" CornerRadius="14" ClipToBounds="True" Background="{DynamicResource T.Window}"
+          BorderBrush="{DynamicResource T.Border}" BorderThickness="1">
+    <Grid RowDefinitions="*,Auto">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Grid Width="200" Height="170">
+          <Ellipse Classes="halo" Width="200" Height="170">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="{DynamicResource T.HaloColor}" Offset="0" />
+                <GradientStop Color="{DynamicResource T.HaloClear}" Offset="1" />
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+          <c:LogoMark Classes="breathe" Width="104" Height="104" />
+        </Grid>
+        <TextBlock Text="Picatron" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource T.Text}" />
+        <TextBlock Text="Visor y organizador de imágenes" FontSize="12.5" HorizontalAlignment="Center" Margin="0,2,0,0"
+                   Foreground="{DynamicResource T.TextTer}" />
+      </StackPanel>
+      <StackPanel Grid.Row="1" Margin="40,0,40,30" Spacing="10">
+        <TextBlock x:Name="StatusText" Text="Iniciando…" FontSize="12.5" HorizontalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource T.TextSec}" />
+        <ProgressBar IsIndeterminate="True" Height="3" MinHeight="3" CornerRadius="2"
+                     Foreground="{DynamicResource T.Accent}" Background="{DynamicResource T.Divider}" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

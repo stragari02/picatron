@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using Picatron.Services;
 using Picatron.ViewModels;
 using Picatron.Views;
 
@@ -8,7 +10,12 @@ namespace Picatron;
 
 public partial class App : Application
 {
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        // El tema se aplica antes de crear ninguna ventana: todas usan sus recursos «T.*».
+        Theme.Apply(Theme.Find(AppSettings.Load().ThemeId));
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -16,10 +23,38 @@ public partial class App : Application
         {
             MainWindowViewModel.ClearUndoFolder();
             // HEIC, RAW, TIFF, vídeos…: lo que Skia no decodifica lo pide a Windows.
-            Services.ThumbnailLoader.ExternalThumbnail = Services.ShellThumbnails.Get;
-            var vm = new MainWindowViewModel();
-            desktop.MainWindow = new MainWindow { DataContext = vm };
-            _ = vm.LoadAsync();
+            ThumbnailLoader.ExternalThumbnail = ShellThumbnails.Get;
+
+            // Ventana de carga mientras se lee el índice; la principal aparece cuando ya hay imágenes.
+            var splash = new SplashWindow();
+            desktop.MainWindow = splash;
+            splash.Show();
+
+            Dispatcher.UIThread.Post(async () =>
+            {
+                var vm = new MainWindowViewModel();
+                var main = new MainWindow { DataContext = vm };
+                void OnStatus(object? s, System.ComponentModel.PropertyChangedEventArgs e)
+                {
+                    if (e.PropertyName == nameof(MainWindowViewModel.Status)) splash.SetStatus(vm.Status);
+                }
+                vm.PropertyChanged += OnStatus;
+                splash.SetStatus("Leyendo el índice de imágenes…");
+                var started = DateTime.Now;
+                _ = vm.LoadAsync();
+
+                // Como mucho 10 s: si la primera unidad tarda (un disco que despierta), la galería se abre igual
+                // y sigue indexando a la vista.
+                await Task.WhenAny(vm.FirstImagesReady, Task.Delay(10_000));
+                var shown = DateTime.Now - started;
+                if (shown < TimeSpan.FromMilliseconds(900)) await Task.Delay(TimeSpan.FromMilliseconds(900) - shown);
+
+                vm.PropertyChanged -= OnStatus;
+                desktop.MainWindow = main;
+                main.Show();
+                main.Activate();
+                splash.Close();
+            });
         }
         base.OnFrameworkInitializationCompleted();
     }

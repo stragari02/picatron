@@ -1,12 +1,19 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Picatron.ViewModels"
         xmlns:c="using:Picatron.Controls"
+        xmlns:s="using:Picatron.Services"
+        xmlns:vlc="clr-namespace:LibVLCSharp.Avalonia;assembly=LibVLCSharp.Avalonia"
         x:Class="Picatron.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Picatron"
-        Width="1360" Height="840" MinWidth="640" MinHeight="400"
-        Background="#16171B">
+        Width="1360" Height="840" MinWidth="760" MinHeight="460"
+        Background="{DynamicResource T.Window}"
+        FontFamily="fonts:Inter#Inter"
+        Foreground="{DynamicResource T.Text}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="52">
 
   <Window.Resources>
     <!-- Iconos (formas de Material Design, licencia Apache 2.0), 24×24 -->
@@ -31,6 +38,9 @@
     <StreamGeometry x:Key="I.Delete">M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z</StreamGeometry>
     <StreamGeometry x:Key="I.SelectAll">M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z</StreamGeometry>
     <StreamGeometry x:Key="I.Play">M8 5v14l11-7z</StreamGeometry>
+    <StreamGeometry x:Key="I.Pause">M6 19h4V5H6v14zm8-14v14h4V5h-4z</StreamGeometry>
+    <StreamGeometry x:Key="I.Volume">M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z</StreamGeometry>
+    <StreamGeometry x:Key="I.Mute">M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z</StreamGeometry>
     <StreamGeometry x:Key="I.Info">M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z</StreamGeometry>
     <StreamGeometry x:Key="I.Fullscreen">M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z</StreamGeometry>
     <StreamGeometry x:Key="I.ChevronLeft">M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z</StreamGeometry>
@@ -60,7 +70,7 @@
             <!-- Esqueleto mientras carga (o mientras la miniatura está liberada) -->
             <Border Classes="skeleton" IsVisible="{Binding IsLoading}" ClipToBounds="True">
               <Panel>
-                <PathIcon Data="{StaticResource ImageIcon}" Width="30" Height="30" Foreground="#3A3E48"
+                <PathIcon Data="{StaticResource ImageIcon}" Width="30" Height="30" Foreground="{DynamicResource T.TextOff}"
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <Border Classes="shimmer" Width="150" HorizontalAlignment="Left">
                   <Border.Background>
@@ -101,7 +111,7 @@
               <TextBlock Text="▶ vídeo" Foreground="White" FontSize="11" />
             </Border>
             <!-- Marco de la imagen seleccionada -->
-            <Border CornerRadius="14" BorderThickness="3" BorderBrush="#5AA9FF" IsVisible="{Binding IsSelected}" />
+            <Border CornerRadius="14" BorderThickness="3" BorderBrush="{DynamicResource T.Accent}" IsVisible="{Binding IsSelected}" />
           </Panel>
         </c:AspectBox>
       </Border>
@@ -116,7 +126,7 @@
     <Style Selector="Border.card">
       <Setter Property="CornerRadius" Value="14" />
       <Setter Property="ClipToBounds" Value="True" />
-      <Setter Property="Background" Value="#23252B" />
+      <Setter Property="Background" Value="{DynamicResource T.Card}" />
       <Setter Property="BoxShadow" Value="0 4 14 0 #50000000" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="RenderTransform" Value="scale(1)" />
@@ -147,8 +157,8 @@
       <Setter Property="BoxShadow" Value="inset 0 0 28 0 #38000000" />
       <Setter Property="Background">
         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Color="#2E3139" Offset="0" />
-          <GradientStop Color="#24262D" Offset="1" />
+          <GradientStop Color="{DynamicResource T.SkeletonA}" Offset="0" />
+          <GradientStop Color="{DynamicResource T.SkeletonB}" Offset="1" />
         </LinearGradientBrush>
       </Setter>
     </Style>
@@ -184,9 +194,10 @@
     <Style Selector="Expander.section">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
-      <Setter Property="Margin" Value="0,0,0,6" />
-      <Setter Property="Background" Value="#1F2026" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="Background" Value="{DynamicResource T.Section}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Divider}" />
+      <Setter Property="CornerRadius" Value="10" />
     </Style>
     <!-- Botones de icono: cuadrados, con el icono a 18 px; el nombre va en la descripción emergente -->
     <Style Selector=":is(Button).icon">
@@ -203,10 +214,37 @@
     <Style Selector=":is(Button).icon.danger PathIcon">
       <Setter Property="Foreground" Value="#FF8A8A" />
     </Style>
+    <!-- Aspecto general: esquinas suaves y controles con los colores del tema -->
+    <Style Selector=":is(Button)">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="TextBox, ComboBox, CalendarDatePicker">
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="TextBox.search">
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Divider}" />
+    </Style>
+    <!-- Botones planos (barra superior): sin fondo hasta pasar el ratón -->
+    <Style Selector=":is(Button).flat /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector=":is(Button).flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.Chip}" />
+    </Style>
+    <Style Selector="ToggleButton.flat:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+    </Style>
+    <Style Selector="ToggleButton.flat:checked PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource T.Accent}" />
+    </Style>
     <Style Selector="Border.divider">
       <Setter Property="Width" Value="1" />
       <Setter Property="Height" Value="22" />
-      <Setter Property="Background" Value="#3A3D46" />
+      <Setter Property="Background" Value="{DynamicResource T.Divider}" />
       <Setter Property="Margin" Value="4,0,10,0" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -216,59 +254,84 @@
       <Setter Property="Padding" Value="12,0" />
     </Style>
     <Style Selector="TextBlock.label">
-      <Setter Property="Foreground" Value="#8A8F99" />
+      <Setter Property="Foreground" Value="{DynamicResource T.TextTer}" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Margin" Value="0,8,0,1" />
     </Style>
     <Style Selector="TextBlock.value">
-      <Setter Property="Foreground" Value="#E4E6EB" />
+      <Setter Property="Foreground" Value="{DynamicResource T.Text}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="Auto,*">
-    <!-- Barra superior -->
-    <Border Grid.Row="0" Background="#1D1F24" Padding="16,10">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
-        <TextBlock Grid.Column="0" Text="Picatron" FontSize="20" FontWeight="SemiBold"
-                   VerticalAlignment="Center" Margin="0,0,20,0" />
-        <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="#A0A4AE"
-                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
-        <ToggleButton Grid.Column="5" Classes="icon" IsChecked="{Binding DevMode}" Margin="8,0,0,0"
-                      ToolTip.Tip="Modo dev: el análisis busca también mensajes ocultos, metadatos raros y programas incrustados"
-                      AutomationProperties.Name="Modo dev">
-          <PathIcon Data="{StaticResource I.Code}" />
-        </ToggleButton>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0">
-          <Button Classes="icon" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoTip}" Margin="0,0,12,0"
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- Barra superior: hace de barra de título (arrastrar mueve la ventana, doble clic maximiza) -->
+    <Border Grid.Row="0" Background="{DynamicResource T.Bar}" Height="52" x:Name="TitleBar"
+            BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,0,1"
+            PointerPressed="OnTitleBarPointerPressed" DoubleTapped="OnTitleBarDoubleTapped">
+      <!-- A la derecha se reservan ~140 px para los botones de minimizar, maximizar y cerrar del sistema -->
+      <Grid ColumnDefinitions="Auto,*,Auto,140" Margin="14,0,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <c:LogoMark Width="28" Height="28" />
+          <TextBlock Text="Picatron" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <!-- Búsqueda centrada -->
+        <TextBox Grid.Column="1" x:Name="SearchBox" Text="{Binding SearchText}" MaxWidth="520" Margin="24,0"
+                 HorizontalAlignment="Stretch" VerticalAlignment="Center" Classes="search"
+                 Watermark="Buscar por nombre, carpeta o etiqueta   (Ctrl+F)" AutomationProperties.Name="Buscar">
+          <TextBox.InnerLeftContent>
+            <PathIcon Data="{StaticResource I.Analyze}" Width="15" Height="15" Margin="10,0,2,0" Foreground="{DynamicResource T.TextTer}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="icon flat" Command="{Binding UndoCommand}" ToolTip.Tip="{Binding UndoTip}"
                   AutomationProperties.Name="Deshacer">
             <PathIcon Data="{StaticResource I.Undo}" />
           </Button>
-          <PathIcon Data="{StaticResource I.Grid}" Width="16" Height="16" Foreground="#A0A4AE" ToolTip.Tip="Tamaño de las miniaturas" />
-          <Slider Width="140" Minimum="0" Maximum="{Binding MaxSizeLevel}" Value="{Binding SizeLevel}"
-                  TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
-                  ToolTip.Tip="Tamaño de las miniaturas" AutomationProperties.Name="Tamaño de las miniaturas" />
-          <TextBlock Text="{Binding SizeName}" Width="64" VerticalAlignment="Center" />
-        </StackPanel>
-        <Button Grid.Column="3" Classes="icon" Command="{Binding OpenRootInExplorerCommand}" Margin="0,0,8,0"
-                ToolTip.Tip="Abrir la carpeta actual en el Explorador" AutomationProperties.Name="Abrir en el Explorador">
-          <PathIcon Data="{StaticResource I.FolderOpen}" />
-        </Button>
-        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8">
-          <Button Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Actualizar: volver a comprobar las carpetas"
+          <Border Classes="divider" Margin="6,0" />
+          <PathIcon Data="{StaticResource I.Grid}" Width="15" Height="15" Foreground="{DynamicResource T.TextSec}" Margin="2,0,6,0"
+                    ToolTip.Tip="Tamaño de las miniaturas" />
+          <Slider Width="110" Minimum="0" Maximum="{Binding MaxSizeLevel}" Value="{Binding SizeLevel}"
+                  TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                  ToolTip.Tip="{Binding SizeName}" AutomationProperties.Name="Tamaño de las miniaturas" />
+          <Border Classes="divider" Margin="10,0,6,0" />
+          <Button Classes="icon flat" Command="{Binding OpenRootInExplorerCommand}"
+                  ToolTip.Tip="Abrir la carpeta actual en el Explorador" AutomationProperties.Name="Abrir en el Explorador">
+            <PathIcon Data="{StaticResource I.FolderOpen}" />
+          </Button>
+          <Button Classes="icon flat" Command="{Binding RefreshCommand}" ToolTip.Tip="Actualizar: volver a comprobar las carpetas"
                   AutomationProperties.Name="Actualizar">
             <PathIcon Data="{StaticResource I.Refresh}" />
           </Button>
-          <Button Classes="icon" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Ajustes" AutomationProperties.Name="Ajustes">
+          <ToggleButton Classes="icon flat" IsChecked="{Binding DevMode}"
+                        ToolTip.Tip="Modo dev: el análisis busca también mensajes ocultos, metadatos raros y programas incrustados"
+                        AutomationProperties.Name="Modo dev">
+            <PathIcon Data="{StaticResource I.Code}" />
+          </ToggleButton>
+          <Button Classes="icon flat" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Ajustes y temas" AutomationProperties.Name="Ajustes">
             <PathIcon Data="{StaticResource I.Settings}" />
           </Button>
         </StackPanel>
       </Grid>
     </Border>
 
+    <!-- Barra de estado -->
+    <Border Grid.Row="2" Background="{DynamicResource T.Bar}" BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,1,0,0"
+            Padding="14,0" Height="28">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource T.TextSec}" FontSize="12" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SelectionSummary}" Foreground="{DynamicResource T.TextTer}" FontSize="12"
+                     IsVisible="{Binding HasSelection}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
     <Grid Grid.Row="1" ColumnDefinitions="280,Auto,*" x:Name="BodyGrid">
       <!-- Panel lateral: acordeón con carpetas, catálogos e información -->
-      <Border Grid.Column="0" Background="#1A1B20" Padding="8,10">
+      <Border Grid.Column="0" Background="{DynamicResource T.Panel}" Padding="10,12"
+              BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,1,0">
         <Grid x:Name="Accordion" RowDefinitions="*,Auto,Auto">
 
           <Expander Grid.Row="0" Classes="section" x:Name="FoldersSection" IsExpanded="True">
@@ -288,10 +351,10 @@
                   <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Path}">
                     <PathIcon Data="{StaticResource FolderIcon}" Width="15" Height="15" Foreground="#E2B85C" Margin="0,0,8,0"
                               IsVisible="{Binding IsFolder}" />
-                    <PathIcon Data="{StaticResource DriveIcon}" Width="16" Height="16" Foreground="#9BB4D6" Margin="0,0,8,0"
+                    <PathIcon Data="{StaticResource DriveIcon}" Width="16" Height="16" Foreground="{DynamicResource T.AccentText}" Margin="0,0,8,0"
                               IsVisible="{Binding IsDrive}" />
                     <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding CountText}" Foreground="#7D828C" FontSize="12"
+                    <TextBlock Grid.Column="2" Text="{Binding CountText}" Foreground="{DynamicResource T.TextTer}" FontSize="12"
                                Margin="8,0,4,0" VerticalAlignment="Center" />
                   </Grid>
                 </TreeDataTemplate>
@@ -318,7 +381,7 @@
               </StackPanel>
 
               <!-- Crear: nombre del álbum -->
-              <Border DockPanel.Dock="Top" IsVisible="{Binding IsCreatingAlbum}" Background="#26282F"
+              <Border DockPanel.Dock="Top" IsVisible="{Binding IsCreatingAlbum}" Background="{DynamicResource T.Chip}"
                       CornerRadius="8" Padding="10" Margin="0,0,0,8">
                 <StackPanel Spacing="8">
                   <TextBox x:Name="AlbumNameBox" Text="{Binding NewAlbumName}" Watermark="Nombre del álbum">
@@ -359,11 +422,11 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:CatalogViewModel">
                   <Panel>
-                    <TextBlock Text="{Binding Name}" IsVisible="{Binding IsHeader}" Foreground="#7D828C"
+                    <TextBlock Text="{Binding Name}" IsVisible="{Binding IsHeader}" Foreground="{DynamicResource T.TextTer}"
                                FontSize="11" FontWeight="SemiBold" Margin="0,6,0,0" />
                     <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsSelectable}">
                       <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="#7D828C" FontSize="12"
+                      <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="{DynamicResource T.TextTer}" FontSize="12"
                                  VerticalAlignment="Center" Margin="8,0,0,0" />
                     </Grid>
                   </Panel>
@@ -379,13 +442,13 @@
             </Expander.Header>
             <ScrollViewer>
               <Panel>
-                <TextBlock Text="Haz clic en una imagen para ver su información." Foreground="#8A8F99"
+                <TextBlock Text="Haz clic en una imagen para ver su información." Foreground="{DynamicResource T.TextTer}"
                            TextWrapping="Wrap" IsVisible="{Binding !HasCurrent}" />
                 <StackPanel IsVisible="{Binding HasCurrent}">
-                  <Border IsVisible="{Binding HasMultipleSelection}" Background="#26303F" CornerRadius="6" Padding="8,6" Margin="0,0,0,8">
+                  <Border IsVisible="{Binding HasMultipleSelection}" Background="{DynamicResource T.Chip}" CornerRadius="6" Padding="8,6" Margin="0,0,0,8">
                     <TextBlock Text="{Binding SelectionSummary}" TextWrapping="Wrap" FontSize="12" />
                   </Border>
-                  <Border CornerRadius="8" ClipToBounds="True" Background="#24262D" MaxHeight="170" Margin="0,0,0,4">
+                  <Border CornerRadius="8" ClipToBounds="True" Background="{DynamicResource T.Chip}" MaxHeight="170" Margin="0,0,0,4">
                     <Image Source="{Binding Current.Thumbnail}" Stretch="Uniform" />
                   </Border>
                   <!-- Valoración y favorita (se aplican a toda la selección) -->
@@ -417,7 +480,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="x:String">
-                        <Border Background="#2C3340" CornerRadius="10" Padding="8,2,2,2" Margin="0,2,6,2">
+                        <Border Background="{DynamicResource T.Chip}" CornerRadius="10" Padding="8,2,2,2" Margin="0,2,6,2">
                           <StackPanel Orientation="Horizontal" Spacing="2">
                             <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" />
                             <Button Content="✕" Padding="5,0" FontSize="10" Background="Transparent" ToolTip.Tip="Quitar etiqueta"
@@ -468,11 +531,11 @@
         </Grid>
       </Border>
 
-      <GridSplitter Grid.Column="1" Width="3" Background="#111216" ResizeDirection="Columns" />
+      <GridSplitter Grid.Column="1" Width="3" Background="Transparent" ResizeDirection="Columns" />
 
       <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*">
       <!-- Barra de la galería: búsqueda, filtros, orden y agrupación -->
-      <Border Grid.Row="0" Background="#1A1B20" Padding="12,8" BorderBrush="#24262C" BorderThickness="0,0,0,1">
+      <Border Grid.Row="0" Background="{DynamicResource T.Panel}" Padding="12,8" BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,0,1">
         <Grid ColumnDefinitions="*,Auto" x:Name="GalleryToolbar">
           <WrapPanel Grid.Column="0" Orientation="Horizontal" x:Name="FilterBar">
             <WrapPanel.Styles>
@@ -481,8 +544,6 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
               </Style>
             </WrapPanel.Styles>
-            <TextBox x:Name="SearchBox" Text="{Binding SearchText}" Watermark="🔍  Buscar por nombre, carpeta o etiqueta (Ctrl+F)"
-                     Width="300" />
             <CalendarDatePicker SelectedDate="{Binding DateFrom}" Watermark="Desde" Width="130" />
             <CalendarDatePicker SelectedDate="{Binding DateTo}" Watermark="Hasta" Width="130" />
             <ComboBox ItemsSource="{Binding SizeFilterOptions}" SelectedIndex="{Binding SizeFilter}" Width="150" />
@@ -493,7 +554,7 @@
             </Button>
           </WrapPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
-            <PathIcon Data="{StaticResource I.Sort}" Width="18" Height="18" Foreground="#A0A4AE" ToolTip.Tip="Ordenar" />
+            <PathIcon Data="{StaticResource I.Sort}" Width="18" Height="18" Foreground="{DynamicResource T.TextSec}" ToolTip.Tip="Ordenar" />
             <ComboBox ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" MinWidth="210"
                       ToolTip.Tip="Ordenar" AutomationProperties.Name="Ordenar" />
             <ToggleButton Classes="icon" IsChecked="{Binding GroupByMonth}" IsEnabled="{Binding CanGroup}"
@@ -524,8 +585,8 @@
       </Border>
 
       <!-- Barra de acciones sobre la selección -->
-      <Border Grid.Row="2" IsVisible="{Binding HasSelection}" Background="#20232A" Padding="12,8"
-              BorderBrush="#2C2F37" BorderThickness="0,0,0,1">
+      <Border Grid.Row="2" IsVisible="{Binding HasSelection}" Background="{DynamicResource T.Bar}" Padding="12,8"
+              BorderBrush="{DynamicResource T.Divider}" BorderThickness="0,0,0,1">
         <Grid ColumnDefinitions="Auto,*,Auto">
           <TextBlock Text="{Binding SelectionSummary}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="4,0,16,0" />
           <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -623,13 +684,13 @@
       <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" x:Name="GalleryScroll">
         <c:VirtualGallery x:Name="Gallery" Items="{Binding Images}" ColumnWidth="{Binding ColumnWidth}" Spacing="14" Margin="16" />
       </ScrollViewer>
-      <TextBlock Grid.Row="3" Text="No hay imágenes que mostrar con este filtro." Foreground="#8A8F99"
+      <TextBlock Grid.Row="3" Text="No hay imágenes que mostrar con este filtro." Foreground="{DynamicResource T.TextTer}"
                  HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsGalleryEmpty}" />
       </Grid>
     </Grid>
 
     <!-- Visor ampliado -->
-    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsViewerOpen}" Background="#F00B0C0E"
+    <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsViewerOpen}" Background="{DynamicResource T.Overlay}"
           RowDefinitions="*,Auto" ColumnDefinitions="*,Auto" x:Name="Viewer" PointerWheelChanged="OnViewerWheel">
       <!-- Zona de la imagen: rueda = zoom, arrastrar = mover, doble clic = 1×/2× -->
       <Border Grid.Row="0" ClipToBounds="True" Margin="60,56,60,8" Tapped="OnViewerBackgroundTapped" Background="Transparent"
@@ -672,32 +733,56 @@
         </Button>
       </StackPanel>
       <!-- Panel EXIF -->
-      <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Width="320" IsVisible="{Binding IsViewerInfoOpen}"
-              Background="#E01A1B20" Padding="16,64,16,16">
+      <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Width="320" IsVisible="{Binding IsViewerInfoOpen}"
+              Background="{DynamicResource T.Panel}" Padding="16,64,16,16">
         <ScrollViewer>
           <ItemsControl ItemsSource="{Binding ViewerInfoRows}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:InspectorRow">
                 <StackPanel Margin="0,0,0,10">
-                  <TextBlock Text="{Binding Name}" Foreground="#8A8F99" FontSize="12" />
-                  <SelectableTextBlock Text="{Binding Value}" Foreground="#E4E6EB" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                  <SelectableTextBlock Text="{Binding Value}" Foreground="{DynamicResource T.Text}" TextWrapping="Wrap" />
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
       </Border>
-      <Button Grid.Row="0" Classes="round icon" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="18"
-              IsVisible="{Binding Selected.IsVideo, FallbackValue=False}" Command="{Binding PlaySelectedCommand}"
-              ToolTip.Tip="Reproducir con el reproductor del sistema" AutomationProperties.Name="Reproducir vídeo">
-        <PathIcon Data="{StaticResource I.Play}" Width="44" Height="44" />
-      </Button>
-      <TextBlock Grid.Row="1" Text="{Binding SelectedInfo}" Foreground="#D0D3DA" VerticalAlignment="Center"
-                 TextTrimming="CharacterEllipsis" Margin="20,4,20,16" />
+      <!-- Reproductor de vídeo (LibVLC). Es una ventana nativa: nada se puede dibujar encima, por eso los
+           controles van en la franja inferior y no sobre el vídeo. -->
+      <vlc:VideoView Grid.Row="0" x:Name="VideoView" Margin="60,56,60,8" IsVisible="False" />
+      <Grid Grid.Row="1" Margin="20,4,20,14" RowDefinitions="Auto,Auto">
+        <TextBlock Text="{Binding SelectedInfo}" Foreground="{DynamicResource T.Text}" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+        <Border Grid.Row="1" x:Name="VideoControls" IsVisible="False" Margin="0,10,0,0" Padding="10,6" CornerRadius="12"
+                Background="{DynamicResource T.Bar}" BorderBrush="{DynamicResource T.Divider}" BorderThickness="1">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
+            <Button Classes="icon flat" x:Name="VideoPlayPause" Click="OnVideoPlayPause"
+                    ToolTip.Tip="Reproducir / pausa (Espacio)" AutomationProperties.Name="Reproducir o pausar">
+              <PathIcon x:Name="VideoPlayIcon" Data="{StaticResource I.Pause}" />
+            </Button>
+            <TextBlock Grid.Column="1" x:Name="VideoTime" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
+                       Foreground="{DynamicResource T.TextSec}" FontFeatures="tnum" />
+            <Slider Grid.Column="2" x:Name="VideoSeek" Minimum="0" Maximum="1000" VerticalAlignment="Center"
+                    AutomationProperties.Name="Posición del vídeo" />
+            <TextBlock Grid.Column="3" x:Name="VideoLength" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
+                       Foreground="{DynamicResource T.TextSec}" FontFeatures="tnum" />
+            <Button Grid.Column="4" Classes="icon flat" Click="OnVideoMute" ToolTip.Tip="Silenciar (M)" AutomationProperties.Name="Silenciar">
+              <PathIcon x:Name="VideoVolumeIcon" Data="{StaticResource I.Volume}" />
+            </Button>
+            <Slider Grid.Column="5" x:Name="VideoVolume" Width="100" Minimum="0" Maximum="100" VerticalAlignment="Center"
+                    AutomationProperties.Name="Volumen" />
+            <Button Grid.Column="6" Classes="icon flat" Command="{Binding PlaySelectedCommand}" Margin="6,0,0,0"
+                    ToolTip.Tip="Abrir con el reproductor del sistema" AutomationProperties.Name="Abrir con el reproductor del sistema">
+              <PathIcon Data="{StaticResource I.OpenImage}" />
+            </Button>
+          </Grid>
+        </Border>
+      </Grid>
     </Grid>
 
     <!-- Editor: recorte y ajustes de color; guarda una copia nueva -->
-    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsEditorOpen}" Background="#F2111216" ColumnDefinitions="*,310">
+    <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsEditorOpen}" Background="{DynamicResource T.Overlay}" ColumnDefinitions="*,310">
       <Panel Margin="24" x:Name="EditorArea" Background="Transparent" ClipToBounds="True"
              PointerPressed="OnCropPressed" PointerMoved="OnCropMoved" PointerReleased="OnCropReleased">
         <Image Source="{Binding EditorPreview}" Stretch="Uniform" x:Name="EditorImage" />
@@ -706,10 +791,10 @@
                   BoxShadow="0 0 0 2000 #90000000" />
         </Canvas>
       </Panel>
-      <Border Grid.Column="1" Background="#1A1B20" Padding="18">
+      <Border Grid.Column="1" Background="{DynamicResource T.Panel}" Padding="18">
         <StackPanel Spacing="10">
           <TextBlock Text="Editar" FontSize="18" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding EditorItem.Name}" Foreground="#A0A4AE" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding EditorItem.Name}" Foreground="{DynamicResource T.TextSec}" TextTrimming="CharacterEllipsis" />
           <TextBlock Classes="label" Text="Brillo" />
           <Slider Minimum="-100" Maximum="100" Value="{Binding EditBrightness}" />
           <TextBlock Classes="label" Text="Contraste" />
@@ -724,7 +809,7 @@
           <ComboBox ItemsSource="{Binding CropAspects}" SelectedIndex="{Binding CropAspectIndex}" HorizontalAlignment="Stretch" />
           <Button Content="Quitar recorte" Command="{Binding ClearCropCommand}" />
           <TextBlock Text="Se guarda como una copia nueva («nombre (editada)»); el original no cambia."
-                     Foreground="#8A8F99" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                     Foreground="{DynamicResource T.TextTer}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
             <Button Content="Cancelar" Command="{Binding CloseEditorCommand}" />
             <Button Content="Guardar copia" Classes="accent" Command="{Binding SaveEditCommand}" />
@@ -734,10 +819,10 @@
     </Grid>
 
     <!-- Comparar dos imágenes: zoom y desplazamiento sincronizados -->
-    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsCompareOpen}" Background="#F00B0C0E"
+    <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsCompareOpen}" Background="{DynamicResource T.Overlay}"
           RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*" PointerWheelChanged="OnCompareWheel">
       <TextBlock Grid.ColumnSpan="2" Text="Comparar · rueda para ampliar ambas, arrastra para moverlas"
-                 Foreground="#A0A4AE" Margin="20,16" />
+                 Foreground="{DynamicResource T.TextSec}" Margin="20,16" />
       <Button Grid.Column="1" Classes="round icon" HorizontalAlignment="Right" Margin="12" Command="{Binding CloseCompareCommand}"
               AutomationProperties.Name="Cerrar comparación" ToolTip.Tip="Cerrar (Esc)">
         <PathIcon Data="{StaticResource I.Close}" />
@@ -750,17 +835,17 @@
               PointerPressed="OnViewerPointerPressed" PointerMoved="OnViewerPointerMoved" PointerReleased="OnViewerPointerReleased">
         <Image Source="{Binding CompareRightImage}" Stretch="Uniform" x:Name="CompareRightImage" RenderOptions.BitmapInterpolationMode="HighQuality" />
       </Border>
-      <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding CompareLeftInfo}" Foreground="#D0D3DA" Margin="20,10,8,16" TextTrimming="CharacterEllipsis" />
-      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CompareRightInfo}" Foreground="#D0D3DA" Margin="8,10,20,16" TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding CompareLeftInfo}" Foreground="{DynamicResource T.Text}" Margin="20,10,8,16" TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CompareRightInfo}" Foreground="{DynamicResource T.Text}" Margin="8,10,20,16" TextTrimming="CharacterEllipsis" />
     </Grid>
 
     <!-- Ventana de análisis -->
-    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding Inspector.IsOpen}" Background="#16171B" RowDefinitions="Auto,*">
-      <Border Grid.Row="0" Background="#1D1F24" Padding="16,10">
+    <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding Inspector.IsOpen}" Background="{DynamicResource T.Window}" RowDefinitions="Auto,*">
+      <Border Grid.Row="0" Background="{DynamicResource T.Bar}" Padding="16,10">
         <Grid ColumnDefinitions="*,Auto,Auto">
           <StackPanel Orientation="Horizontal" Spacing="14">
             <TextBlock Text="{Binding Inspector.Title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Inspector.Progress}" Foreground="#A0A4AE" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Inspector.Progress}" Foreground="{DynamicResource T.TextSec}" VerticalAlignment="Center" />
           </StackPanel>
           <Border Grid.Column="1" IsVisible="{Binding Inspector.DevMode}" Background="#3A2F12" CornerRadius="10"
                   Padding="10,3" Margin="0,0,12,0" VerticalAlignment="Center">
@@ -778,7 +863,7 @@
         </Grid>
       </Border>
       <Grid Grid.Row="1" ColumnDefinitions="270,*">
-        <ListBox ItemsSource="{Binding Inspector.Entries}" SelectedItem="{Binding Inspector.SelectedEntry}" Background="#1A1B20">
+        <ListBox ItemsSource="{Binding Inspector.Entries}" SelectedItem="{Binding Inspector.SelectedEntry}" Background="{DynamicResource T.Panel}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:InspectionEntryViewModel">
               <Grid ColumnDefinitions="26,*">
@@ -796,14 +881,14 @@
                 <TabItem Header="Cabecera">
                   <ScrollViewer>
                     <StackPanel Spacing="4" Margin="0,8,0,0">
-                      <TextBlock Text="Analizando…" Foreground="#8A8F99" IsVisible="{Binding !IsDone}" />
+                      <TextBlock Text="Analizando…" Foreground="{DynamicResource T.TextTer}" IsVisible="{Binding !IsDone}" />
                       <TextBlock Text="{Binding Error}" Foreground="#E08A8A" TextWrapping="Wrap"
                                  IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <ItemsControl ItemsSource="{Binding HeaderRows}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:InspectorRow">
                             <Grid ColumnDefinitions="220,*" Margin="0,3">
-                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" />
+                              <TextBlock Text="{Binding Name}" Foreground="{DynamicResource T.TextTer}" />
                               <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
                             </Grid>
                           </DataTemplate>
@@ -811,10 +896,10 @@
                       </ItemsControl>
                       <TextBlock Text="Estructura del archivo" FontWeight="SemiBold" Margin="0,18,0,6" IsVisible="{Binding IsDone}" />
                       <Grid ColumnDefinitions="110,100,220,*" IsVisible="{Binding IsDone}">
-                        <TextBlock Text="Offset" Foreground="#8A8F99" FontSize="12" />
-                        <TextBlock Grid.Column="1" Text="Tamaño" Foreground="#8A8F99" FontSize="12" />
-                        <TextBlock Grid.Column="2" Text="Bloque" Foreground="#8A8F99" FontSize="12" />
-                        <TextBlock Grid.Column="3" Text="Nota" Foreground="#8A8F99" FontSize="12" />
+                        <TextBlock Text="Offset" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="Tamaño" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                        <TextBlock Grid.Column="2" Text="Bloque" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                        <TextBlock Grid.Column="3" Text="Nota" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
                       </Grid>
                       <ItemsControl ItemsSource="{Binding StructureRows}">
                         <ItemsControl.ItemTemplate>
@@ -823,7 +908,7 @@
                               <SelectableTextBlock Text="{Binding Offset}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
                               <TextBlock Grid.Column="1" Text="{Binding Length}" FontSize="12" />
                               <TextBlock Grid.Column="2" Text="{Binding Type}" FontSize="12" />
-                              <TextBlock Grid.Column="3" Text="{Binding Note}" Foreground="#A0A4AE" FontSize="12" TextWrapping="Wrap" />
+                              <TextBlock Grid.Column="3" Text="{Binding Note}" Foreground="{DynamicResource T.TextSec}" FontSize="12" TextWrapping="Wrap" />
                             </Grid>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -835,13 +920,13 @@
                 <TabItem Header="Metadatos">
                   <ScrollViewer>
                     <StackPanel Margin="0,8,0,0">
-                      <TextBlock Text="Este archivo no tiene metadatos (EXIF, textos, comentarios ni XMP)." Foreground="#8A8F99"
+                      <TextBlock Text="Este archivo no tiene metadatos (EXIF, textos, comentarios ni XMP)." Foreground="{DynamicResource T.TextTer}"
                                  IsVisible="{Binding HasNoMetadata}" />
                       <ItemsControl ItemsSource="{Binding MetadataRows}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:InspectorRow">
                             <Grid ColumnDefinitions="300,*" Margin="0,3">
-                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" TextWrapping="Wrap" Margin="0,0,12,0" />
+                              <TextBlock Text="{Binding Name}" Foreground="{DynamicResource T.TextTer}" TextWrapping="Wrap" Margin="0,0,12,0" />
                               <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
                             </Grid>
                           </DataTemplate>
@@ -856,12 +941,12 @@
                     <ItemsControl ItemsSource="{Binding FindingRows}" Margin="0,8,0,0">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:InspectorRow">
-                          <Border Background="#1F2127" CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
+                          <Border Background="{DynamicResource T.Chip}" CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
                             <Grid ColumnDefinitions="28,*">
                               <TextBlock Text="{Binding Icon}" Foreground="{Binding Brush}" FontSize="16" />
                               <StackPanel Grid.Column="1" Spacing="2">
                                 <TextBlock Text="{Binding Name}" Foreground="{Binding Brush}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" Foreground="#D0D3DA" />
+                                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" Foreground="{DynamicResource T.Text}" />
                               </StackPanel>
                             </Grid>
                           </Border>
@@ -874,12 +959,12 @@
                 <TabItem Header="Mensajes ocultos (LSB/DCT)" IsVisible="{Binding DevMode}">
                   <ScrollViewer>
                     <StackPanel Margin="0,8,0,0" Spacing="8">
-                      <TextBlock Text="{Binding LsbNote}" Foreground="#A0A4AE" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding LsbNote}" Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
                       <ItemsControl ItemsSource="{Binding LsbRows}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:InspectorRow">
                             <Grid ColumnDefinitions="220,*" Margin="0,4">
-                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" />
+                              <TextBlock Text="{Binding Name}" Foreground="{DynamicResource T.TextTer}" />
                               <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{Binding Brush}" TextWrapping="Wrap" />
                             </Grid>
                           </DataTemplate>
@@ -906,7 +991,7 @@
                       </ItemsControl>
                       <StackPanel IsVisible="{Binding HasTrailing}" Spacing="6">
                         <TextBlock Text="Primeros bytes después del final de la imagen" FontWeight="SemiBold" Margin="0,10,0,0" />
-                        <Border Background="#101114" CornerRadius="6" Padding="10">
+                        <Border Background="{DynamicResource T.Inset}" CornerRadius="6" Padding="10">
                           <SelectableTextBlock Text="{Binding TrailingHexDump}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
                         </Border>
                       </StackPanel>
@@ -919,19 +1004,19 @@
                     <TextBlock Text="{Binding EntropySummary}" TextWrapping="Wrap" />
                     <c:EntropyChart Values="{Binding EntropyValues}" EndFraction="{Binding EndFraction}" Height="220" />
                     <TextBlock Text="Cada barra es un tramo del archivo, del principio (izquierda) al final. Azul: datos regulares · verde: mezcla · rojo: comprimido o cifrado (cerca de 8 bits/byte). La línea discontinua marca 7 bits/byte."
-                               Foreground="#8A8F99" FontSize="12" TextWrapping="Wrap" />
+                               Foreground="{DynamicResource T.TextTer}" FontSize="12" TextWrapping="Wrap" />
                   </StackPanel>
                 </TabItem>
 
                 <TabItem Header="Textos" IsVisible="{Binding DevMode}">
                   <ScrollViewer>
                     <StackPanel Margin="0,8,0,0">
-                      <TextBlock Text="Textos legibles dentro del archivo (como el comando «strings»), hasta 500." Foreground="#8A8F99" Margin="0,0,0,8" />
+                      <TextBlock Text="Textos legibles dentro del archivo (como el comando «strings»), hasta 500." Foreground="{DynamicResource T.TextTer}" Margin="0,0,0,8" />
                       <ItemsControl ItemsSource="{Binding StringRows}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:InspectorRow">
                             <Grid ColumnDefinitions="160,*" Margin="0,1">
-                              <TextBlock Text="{Binding Name}" Foreground="#8A8F99" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+                              <TextBlock Text="{Binding Name}" Foreground="{DynamicResource T.TextTer}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
                               <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" TextWrapping="Wrap" />
                             </Grid>
                           </DataTemplate>
@@ -948,9 +1033,10 @@
     </Grid>
 
     <!-- Diálogos de acciones -->
-    <Grid Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding IsDialogOpen}" Background="#B0000000">
-      <Border Background="#202229" CornerRadius="12" Padding="22" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center"
-              BoxShadow="0 10 40 0 #A0000000">
+    <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsDialogOpen}" Background="#B0000000">
+      <Border Background="{DynamicResource T.Dialog}" CornerRadius="14" Padding="24" Width="{Binding DialogWidth}"
+              HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource T.Border}" BorderThickness="1"
+              BoxShadow="0 18 60 0 #B0000000">
         <StackPanel Spacing="12">
 
           <!-- Eliminar -->
@@ -976,7 +1062,7 @@
           <!-- Redimensionar -->
           <StackPanel Spacing="10" IsVisible="{Binding IsResizeDialog}">
             <TextBlock Text="Crear copias redimensionadas" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock Text="Los originales no se tocan: se crean archivos nuevos." Foreground="#A0A4AE" TextWrapping="Wrap" />
+            <TextBlock Text="Los originales no se tocan: se crean archivos nuevos." Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <ComboBox SelectedIndex="{Binding ResizeModeIndex}" Width="170">
                 <ComboBoxItem Content="Lado mayor (px)" />
@@ -994,14 +1080,14 @@
             </StackPanel>
             <TextBlock Classes="label" Text="Nombre de los archivos nuevos" />
             <TextBox Text="{Binding ResizePattern}" />
-            <TextBlock Text="{}Usa {nombre}, {ancho}, {alto} y {n} (número de orden)." Foreground="#8A8F99" FontSize="12" />
+            <TextBlock Text="{}Usa {nombre}, {ancho}, {alto} y {n} (número de orden)." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
             <TextBlock Classes="label" Text="Carpeta de destino" />
             <Grid ColumnDefinitions="*,Auto,Auto">
               <TextBlock Text="{Binding ResizeFolderText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
               <Button Grid.Column="1" Content="Elegir…" Margin="8,0,0,0" Command="{Binding PickResizeFolderCommand}" />
               <Button Grid.Column="2" Content="Misma carpeta" Margin="6,0,0,0" Command="{Binding ResetResizeFolderCommand}" />
             </Grid>
-            <TextBlock Text="{Binding ResizePreview}" Foreground="#9BB4D6" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ResizePreview}" Foreground="{DynamicResource T.AccentText}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                        IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
@@ -1013,7 +1099,7 @@
           <!-- Renombrar -->
           <StackPanel Spacing="10" IsVisible="{Binding IsRenameDialog}">
             <TextBlock Text="Renombrar en lote" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock Text="Se numeran en el orden de la galería y se conserva la extensión." Foreground="#A0A4AE" TextWrapping="Wrap" />
+            <TextBlock Text="Se numeran en el orden de la galería y se conserva la extensión." Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
             <Grid ColumnDefinitions="*,Auto,Auto">
               <StackPanel Margin="0,0,8,0">
                 <TextBlock Classes="label" Text="Nombre base" />
@@ -1028,7 +1114,7 @@
                 <TextBox Text="{Binding RenameDigits}" Width="70" />
               </StackPanel>
             </Grid>
-            <TextBlock Text="{Binding RenamePreview}" Foreground="#9BB4D6" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RenamePreview}" Foreground="{DynamicResource T.AccentText}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                        IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
@@ -1040,14 +1126,14 @@
           <!-- Exportar -->
           <StackPanel Spacing="10" IsVisible="{Binding IsExportDialog}">
             <TextBlock Text="Exportar" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock Text="{Binding SelectionSummary}" Foreground="#A0A4AE" />
+            <TextBlock Text="{Binding SelectionSummary}" Foreground="{DynamicResource T.TextSec}" />
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="{Binding ExportFolderText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
               <Button Grid.Column="1" Content="Elegir carpeta…" Command="{Binding PickExportFolderCommand}" />
             </Grid>
             <CheckBox Content="Como un solo archivo ZIP" IsChecked="{Binding ExportAsZip}" />
             <CheckBox Content="Sin metadatos personales (GPS, cámara, fechas…)" IsChecked="{Binding ExportStripMetadata}" />
-            <TextBlock Text="Los originales no se modifican." Foreground="#8A8F99" FontSize="12" />
+            <TextBlock Text="Los originales no se modifican." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
             <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                        IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
@@ -1067,9 +1153,81 @@
           </StackPanel>
 
           <!-- Ajustes -->
-          <StackPanel Spacing="10" IsVisible="{Binding IsSettingsDialog}">
-            <TextBlock Text="Ajustes" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock Classes="label" Text="Qué indexar" />
+          <Grid IsVisible="{Binding IsSettingsDialog}" ColumnDefinitions="*,28,*" RowDefinitions="Auto,*">
+            <TextBlock Grid.ColumnSpan="3" Text="Ajustes" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14" />
+
+            <!-- Apariencia: temas -->
+            <StackPanel Grid.Row="1" Spacing="10">
+              <TextBlock Classes="label" Text="APARIENCIA" FontWeight="SemiBold" />
+              <ListBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Background="Transparent"
+                       AutomationProperties.Name="Tema">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.Styles>
+                  <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,0,10,10" />
+                    <Setter Property="CornerRadius" Value="12" />
+                  </Style>
+                  <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                  </Style>
+                  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                  </Style>
+                  <Style Selector="ListBoxItem Border.themeCard">
+                    <Setter Property="BorderBrush" Value="{DynamicResource T.Divider}" />
+                  </Style>
+                  <Style Selector="ListBoxItem:pointerover Border.themeCard">
+                    <Setter Property="BorderBrush" Value="{DynamicResource T.TextTer}" />
+                  </Style>
+                  <Style Selector="ListBoxItem:selected Border.themeCard">
+                    <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+                  </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="s:Palette">
+                    <Border Classes="themeCard" CornerRadius="12" BorderThickness="2" ClipToBounds="True"
+                            AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Description}">
+                      <Grid RowDefinitions="74,Auto">
+                        <Border Background="{Binding PreviewBrush}">
+                          <ItemsControl ItemsSource="{Binding SwatchBrushes}" VerticalAlignment="Bottom" Margin="10">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="IBrush">
+                                <Ellipse Width="16" Height="16" Fill="{Binding}" Stroke="#40FFFFFF" StrokeThickness="1" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Border>
+                        <StackPanel Grid.Row="1" Background="{Binding PreviewBrush}" Margin="0">
+                          <Border Background="#66000000" Padding="10,7">
+                            <StackPanel>
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{Binding TextBrush}" />
+                              <TextBlock Text="{Binding Description}" FontSize="11" TextWrapping="Wrap"
+                                         Foreground="{Binding TextSecBrush}" />
+                            </StackPanel>
+                          </Border>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="El tema se aplica al instante." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+              <TextBlock Classes="label" Text="DIBUJO" FontWeight="SemiBold" Margin="0,10,0,0" />
+              <ComboBox SelectedIndex="{Binding SettingsRenderIndex}" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="CPU: menos memoria" />
+                <ComboBoxItem Content="GPU: más fluido, más memoria" />
+              </ComboBox>
+              <TextBlock Text="El modo de dibujo se aplica al volver a abrir Picatron." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="2" Spacing="10">
+            <TextBlock Classes="label" Text="BIBLIOTECA" FontWeight="SemiBold" />
             <RadioButton GroupName="scope" Content="Todas las unidades del equipo" IsChecked="{Binding SettingsAllDrives}" />
             <RadioButton GroupName="scope" Content="Solo estas carpetas:" IsChecked="{Binding SettingsOnlyFolders}" />
             <ItemsControl ItemsSource="{Binding SettingsFolders}" Margin="24,0,0,0">
@@ -1091,23 +1249,16 @@
             </Grid>
             <TextBox Text="{Binding SettingsExcluded}" AcceptsReturn="True" Height="110" TextWrapping="NoWrap" FontSize="12" />
             <CheckBox Content="Incluir vídeos (MP4, MOV, MKV…)" IsChecked="{Binding SettingsIncludeVideos}" />
-            <TextBlock Classes="label" Text="Dibujo" />
-            <ComboBox SelectedIndex="{Binding SettingsRenderIndex}" HorizontalAlignment="Stretch">
-              <ComboBoxItem Content="CPU: menos memoria" />
-              <ComboBoxItem Content="GPU: más fluido, más memoria" />
-            </ComboBox>
-            <TextBlock Text="El modo de dibujo se aplica al volver a abrir Picatron." Foreground="#8A8F99" FontSize="12" />
             <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                        IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <Grid ColumnDefinitions="Auto,*,Auto">
-              <Button Content="Borrar índice y reindexar" Command="{Binding ClearIndexCommand}"
-                      ToolTip.Tip="Vuelve a recorrer todas las carpetas desde cero" />
-              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-                <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-                <Button Content="Guardar" Classes="accent" Command="{Binding SaveSettingsCommand}" />
-              </StackPanel>
-            </Grid>
-          </StackPanel>
+            <Button Content="Borrar índice y reindexar" Command="{Binding ClearIndexCommand}"
+                    ToolTip.Tip="Vuelve a recorrer todas las carpetas desde cero" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
+              <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
+              <Button Content="Guardar" Classes="accent" Command="{Binding SaveSettingsCommand}" />
+            </StackPanel>
+            </StackPanel>
+          </Grid>
 
           <!-- Nuevo álbum con la selección -->
           <StackPanel Spacing="10" IsVisible="{Binding IsNewAlbumDialog}">

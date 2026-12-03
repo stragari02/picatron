@@ -18,6 +18,14 @@ public partial class MainWindowViewModel
     private bool _indexDirty;
     private DateTime _lastIndexSave = DateTime.Now;
 
+    private readonly TaskCompletionSource _firstImages = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>
+    /// Se completa cuando la galería ya tiene algo que enseñar: el índice guardado está cargado o terminó de
+    /// recorrerse la primera unidad. La ventana de carga espera a esto.
+    /// </summary>
+    public Task FirstImagesReady => _firstImages.Task;
+
     public MainWindowViewModel()
     {
         SizeLevel = Settings.SizeLevel;
@@ -94,6 +102,7 @@ public partial class MainWindowViewModel
         {
             AddItems(usable.Select(c => new ImageItemViewModel(c)));
             RebuildCatalogs();
+            _firstImages.TrySetResult();
         }
 
         // 2) Recorrido del disco: completo la primera vez, o solo para aplicar diferencias.
@@ -109,7 +118,9 @@ public partial class MainWindowViewModel
             root.Node.IsScanning = false;
             _scanningDrive = null;
             RebuildCatalogs();
+            _firstImages.TrySetResult();
         }
+        _firstImages.TrySetResult();
 
         SaveIndex();
         StartWatcher();
