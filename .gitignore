@@ -482,3 +482,67 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+##
+## Picatron: datos locales, secretos y herramientas
+##
+
+# Secretos y credenciales
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.cer
+*.crt
+*.snk
+*.keystore
+*.jks
+secrets.json
+appsettings.*.local.json
+*.secrets.*
+credentials*.json
+nuget.config.local
+.npmrc
+
+# Datos que Picatron guarda en el equipo (por si se copian al repo)
+settings.json
+albums.json
+library.json
+index.bin
+undo/
+*.picatron-report.*
+
+# Asistentes y herramientas de IA (configuración local)
+.claude/
+CLAUDE.local.md
+graphify-out/
+.cursor/
+.aider*
+
+# Salidas de publicación y paquetes
+*.zip
+*.7z
+*.rar
+dist/
+out/
+
+# Pruebas: imágenes y vídeos generados o personales
+tests/**/samples/
+tests/**/output/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.heic
+*.dng
+*.cr2
+*.cr3
+*.nef
+*.arw
+
+# Volcados y diagnósticos
+*.dmp
+*.trace
+*.nettrace
+*.gcdump
