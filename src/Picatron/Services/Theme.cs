@@ -4,7 +4,7 @@ using Avalonia.Media;
 namespace Picatron.Services;
 
 /// <summary>
-/// Una paleta de la app (las mismas que des-telemetria). Solo se definen los colores base; superficies,
+/// Una paleta de la app. Solo se definen los colores base; superficies,
 /// bordes y estados se derivan en <see cref="Theme"/> para que todos los temas sean coherentes.
 /// Todas son oscuras: el texto claro sobre fondo oscuro deja ver bien las fotos.
 /// </summary>
