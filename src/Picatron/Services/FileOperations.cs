@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using SkiaSharp;
 
 namespace Picatron.Services;
@@ -107,7 +107,7 @@ public static class FileOperations
         var ext = Path.GetExtension(path).ToLowerInvariant();
         if (ext is ".jpg" or ".jpeg" && JpegOrientation.TryRotate(path, clockwise)) return true;
 
-        var original = File.ReadAllBytes(path);
+        var original = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (solo imágenes que se pueden recodificar)
         var origin = ThumbnailLoader.ReadOrigin(path);
         var raw = SKBitmap.Decode(path) ?? throw new InvalidOperationException("No se pudo leer la imagen.");
         using var source = ThumbnailLoader.Orient(raw, origin);

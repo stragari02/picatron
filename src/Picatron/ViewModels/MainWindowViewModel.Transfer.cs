@@ -98,10 +98,18 @@ public partial class MainWindowViewModel
         {
             var result = await Task.Run(() =>
             {
-                byte[] Content(string path)
+                // Solo las imágenes que se limpian se cargan enteras en memoria; lo demás (vídeos incluidos, que
+                // pueden ocupar varios GB) se copia por partes.
+                void Write(string path, Stream destination)
                 {
-                    var bytes = File.ReadAllBytes(path);
-                    return strip ? MetadataTools.Strip(bytes, out _) ?? bytes : bytes;
+                    if (strip && MetadataTools.CanStrip(path))
+                    {
+                        var bytes = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (solo imágenes que pasan CanStrip)
+                        destination.Write(MetadataTools.Strip(bytes, out _) ?? bytes);
+                        return;
+                    }
+                    using var source = File.OpenRead(path);
+                    source.CopyTo(destination);
                 }
                 if (zip)
                 {
@@ -116,12 +124,17 @@ public partial class MainWindowViewModel
                             entryName = $"{Path.GetFileNameWithoutExtension(item.Name)} ({n}){Path.GetExtension(item.Name)}";
                         // Las imágenes ya vienen comprimidas: guardarlas sin volver a comprimir es más rápido.
                         using var entry = archive.CreateEntry(entryName, CompressionLevel.NoCompression).Open();
-                        entry.Write(Content(item.Path));
+                        Write(item.Path, entry);
                     }
                     return $"Exportadas {Count(items.Count)} a {zipPath}";
                 }
                 foreach (var item in items)
-                    File.WriteAllBytes(FileOperations.UniquePath(Path.Combine(folder, item.Name)), Content(item.Path));
+                {
+                    var target = FileOperations.UniquePath(Path.Combine(folder, item.Name));
+                    if (!strip || !MetadataTools.CanStrip(item.Path)) { File.Copy(item.Path, target); continue; }
+                    using var output = File.Create(target);
+                    Write(item.Path, output);
+                }
                 return $"Exportadas {Count(items.Count)} a {folder}";
             });
             Status = result + (strip ? " (sin metadatos personales)." : ".");
@@ -173,7 +186,9 @@ public partial class MainWindowViewModel
                 {
                     try
                     {
-                        var bytes = File.ReadAllBytes(item.Path);
+                        // Vídeos y formatos que no se limpian: se saltan sin leerlos enteros.
+                        if (!MetadataTools.CanStrip(item.Path)) { skipped++; continue; }
+                        var bytes = File.ReadAllBytes(item.Path); // nosemgrep: unbounded-file-read (solo imágenes que pasan CanStrip)
                         var clean = MetadataTools.Strip(bytes, out int n);
                         if (clean is null || n == 0) { skipped++; continue; }
                         var backup = Backup(item.Path);

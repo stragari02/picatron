@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -27,7 +27,7 @@ public static partial class ImageInspector
                 r.Error = $"El archivo ocupa {Bytes.Size(info.Length)}; el análisis se limita a {Bytes.Size(MaxFileBytes)}.";
                 return r;
             }
-            b = File.ReadAllBytes(path);
+            b = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (tamaño comprobado arriba (MaxFileBytes))
         }
         catch (Exception ex)
         {
@@ -389,7 +389,7 @@ public static partial class ImageInspector
                     r.Header.Add(new HeaderField("Codificación", name));
                     r.Header.Add(new HeaderField("Componentes de color", b[data + 5] switch
                     {
-                        1 => "1 (escala de grises)", 3 => "3 (YCbCr)", 4 => "4 (CMYK)", var c => c.ToString(),
+                        1 => "1 (escala de grises)", 3 => "3 (YCbCr)", 4 => "4 (CMYK)", _ => b[data + 5].ToString(),
                     }));
                     r.Header.Add(new HeaderField("Precisión", $"{b[data]} bits"));
                     break;

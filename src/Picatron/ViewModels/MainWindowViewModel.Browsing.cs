@@ -82,10 +82,16 @@ public partial class MainWindowViewModel
             1 => a.Modified.CompareTo(b.Modified),
             2 => Natural(a.Name, b.Name),
             3 => b.Size.CompareTo(a.Size),
-            4 => string.Compare(a.Folder, b.Folder, StringComparison.OrdinalIgnoreCase) is var f && f != 0 ? f : Natural(a.Name, b.Name),
+            4 => CompareFolderThenName(a, b),
             _ => b.Modified.CompareTo(a.Modified),
         };
         return r != 0 ? r : string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static int CompareFolderThenName(ImageItemViewModel a, ImageItemViewModel b)
+    {
+        int byFolder = string.Compare(a.Folder, b.Folder, StringComparison.OrdinalIgnoreCase);
+        return byFolder != 0 ? byFolder : Natural(a.Name, b.Name);
     }
 
     /// <summary>Orden natural: «foto 2» antes que «foto 10» (los números se comparan por su valor).</summary>

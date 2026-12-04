@@ -49,12 +49,14 @@ public partial class MainWindow
         PlayVideo(selected!);
     }
 
-    private async void PlayVideo(ImageItemViewModel item)
+    // async void a propósito (se lanza y no se espera); todo el cuerpo va dentro del try para que una excepción
+    // nunca escape y cierre la aplicación.
+    private async void PlayVideo(ImageItemViewModel item) // nosemgrep: async-void-no-handler
     {
-        InitVideo();
         _playing = item;
         try
         {
+            InitVideo();
             if (_libVlc is null)
             {
                 // Normalmente ya está listo (se prepara al arrancar); si no, se espera sin congelar la ventana.

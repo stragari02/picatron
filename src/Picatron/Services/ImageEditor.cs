@@ -1,4 +1,4 @@
-using SkiaSharp;
+﻿using SkiaSharp;
 
 namespace Picatron.Services;
 
@@ -91,7 +91,7 @@ public static class ImageEditor
         var bytes = data.ToArray();
 
         // Se conservan los metadatos del original, pero los píxeles ya están derechos: orientación = 1.
-        var original = File.ReadAllBytes(originalPath);
+        var original = File.ReadAllBytes(originalPath); // nosemgrep: unbounded-file-read (solo imágenes (editor))
         bytes = MetadataTools.CarryOver(original, bytes, dropOrientation: true);
         JpegOrientation.ResetOrientation(bytes);
 

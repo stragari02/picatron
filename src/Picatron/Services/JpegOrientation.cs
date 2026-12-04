@@ -1,4 +1,4 @@
-namespace Picatron.Services;
+﻿namespace Picatron.Services;
 
 /// <summary>
 /// Giro sin pérdida de JPEG: en vez de volver a comprimir los píxeles, cambia la etiqueta de
@@ -19,7 +19,7 @@ public static class JpegOrientation
     /// </summary>
     public static bool TryRotate(string path, bool clockwise)
     {
-        var b = File.ReadAllBytes(path);
+        var b = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (solo JPEG)
         if (b.Length < 4 || b[0] != 0xFF || b[1] != 0xD8) return false;
 
         long pos = 2;

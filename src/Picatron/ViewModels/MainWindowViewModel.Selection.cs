@@ -46,7 +46,8 @@ public partial class MainWindowViewModel
     /// <summary>Clic en una tarjeta. Ctrl alterna, Mayús selecciona el rango desde la última pulsada.</summary>
     public void ClickSelect(ImageItemViewModel item, bool ctrl, bool shift)
     {
-        if (shift && _anchor is not null && Images.IndexOf(_anchor) is var a && a >= 0)
+        int a = shift && _anchor is not null ? Images.IndexOf(_anchor) : -1;
+        if (a >= 0)
         {
             int b = Images.IndexOf(item);
             var range = Images.Skip(Math.Min(a, b)).Take(Math.Abs(a - b) + 1);

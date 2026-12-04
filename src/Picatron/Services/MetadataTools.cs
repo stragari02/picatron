@@ -68,6 +68,24 @@ public static class MetadataTools
     /// Conserva lo necesario para ver bien la imagen: perfil de color y, en JPEG, la orientación.
     /// Devuelve null si el formato no se puede limpiar.
     /// </summary>
+    /// <summary>
+    /// ¿Se le pueden quitar los metadatos? Mira solo la firma (los primeros bytes), sin leer el archivo entero:
+    /// así los vídeos y otros formatos se descartan sin cargarlos en memoria.
+    /// </summary>
+    public static bool CanStrip(string path)
+    {
+        try
+        {
+            var head = new byte[16];
+            using var fs = File.OpenRead(path);
+            int n = fs.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+            if (n < head.Length) Array.Resize(ref head, n);
+            return IsJpeg(head) || IsPng(head) || IsWebp(head);
+        }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
     public static byte[]? Strip(byte[] b, out int removedBytes)
     {
         removedBytes = 0;
