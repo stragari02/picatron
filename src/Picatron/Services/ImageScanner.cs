@@ -60,6 +60,9 @@ public static class ImageScanner
         return path;
     }
 
+    /// <summary>The user's Desktop folder (empty if the system has none).</summary>
+    public static string GetDesktopFolder() => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+
     /// <summary>Available fixed and removable drives, with the system one first.</summary>
     public static List<DriveInfo> GetDrives()
     {
@@ -98,11 +101,12 @@ public static class ImageScanner
     /// </summary>
     public static IEnumerable<FileInfo> Scan(string root, CancellationToken ct = default) => Scan(root, DefaultSkippedFolders, ct);
 
-    /// <param name="skip">Folder (full path) not to walk, for example because it was already indexed.</param>
-    public static IEnumerable<FileInfo> Scan(string root, HashSet<string> excluded, CancellationToken ct = default, string? skip = null)
+    /// <param name="skipFolders">Folders (full paths) not to walk, for example because they were already indexed.</param>
+    public static IEnumerable<FileInfo> Scan(string root, HashSet<string> excluded, CancellationToken ct = default, IEnumerable<string>? skipFolders = null)
     {
         if (!Directory.Exists(root)) yield break;
-        skip = skip?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var skip = new HashSet<string>((skipFolders ?? Enumerable.Empty<string>())
+            .Select(s => s.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), StringComparer.OrdinalIgnoreCase);
         var options = new EnumerationOptions
         {
             IgnoreInaccessible = true,
@@ -122,8 +126,7 @@ public static class ImageScanner
             {
                 if (entry is DirectoryInfo sub)
                 {
-                    if (!sub.Name.StartsWith('.') && !excluded.Contains(sub.Name)
-                        && (skip is null || !string.Equals(sub.FullName, skip, StringComparison.OrdinalIgnoreCase)))
+                    if (!sub.Name.StartsWith('.') && !excluded.Contains(sub.Name) && !skip.Contains(sub.FullName))
                         pending.Push(sub);
                 }
                 else if (entry is FileInfo file && Extensions.Contains(file.Extension) && !file.Name.StartsWith('.'))

@@ -60,6 +60,7 @@ public partial class MainWindowViewModel
         _tree = new FolderTree();
         var roots = new List<(string Path, FolderNodeViewModel Node)>();
         var drives = ImageScanner.GetDrives();
+        StartDriveMonitor(drives);
         if (Settings.IndexedFolders.Count == 0)
         {
             foreach (var d in drives)
@@ -69,6 +70,14 @@ public partial class MainWindowViewModel
             }
             if (!roots.Any(r => IsUnder(PicturesFolder, r.Path)))
                 roots.Insert(0, (PicturesFolder, _tree.Ensure(PicturesFolder)));
+            // The Desktop is where screenshots and downloads often land: it's always loaded and visible in the tree.
+            if (Directory.Exists(DesktopFolder) && !roots.Any(r => IsUnder(DesktopFolder, r.Path)))
+                roots.Insert(Math.Min(1, roots.Count), (DesktopFolder, _tree.Ensure(DesktopFolder)));
+            if (Directory.Exists(DesktopFolder))
+            {
+                _tree.Pin(DesktopFolder);
+                FolderTree.Reveal(_tree.Ensure(DesktopFolder));
+            }
         }
         else
         {
@@ -113,20 +122,22 @@ public partial class MainWindowViewModel
         // 2) Disk walk: full the first time, or only to apply differences.
         foreach (var root in roots) root.Node.IsScanning = true;
 
-        // First time (no index): the Pictures folder goes before anything else, so the gallery opens with the
-        // user's photos in a second or two; then its drive is walked without entering it again.
-        string? picturesFirst = null;
-        if (!fromCache && Directory.Exists(PicturesFolder)
-            && roots.Any(r => IsUnder(PicturesFolder, r.Path) && !SamePath(r.Path, PicturesFolder)))
-        {
-            picturesFirst = PicturesFolder;
-            _scanningDrive = Path.GetFileName(PicturesFolder.TrimEnd('\\', '/'));
-            UpdateStatus();
-            await IndexAsync(picturesFirst, ct);
-            if (ct.IsCancellationRequested) return;
-            RebuildCatalogs();
-            _firstImages.TrySetResult();
-        }
+        // First time (no index): the Pictures and Desktop folders go before anything else, so the gallery opens
+        // with the user's photos in a second or two; then their drive is walked without entering them again.
+        var first = new List<string>();
+        if (!fromCache)
+            foreach (var folder in new[] { PicturesFolder, DesktopFolder })
+            {
+                if (!Directory.Exists(folder) || first.Any(f => IsUnder(folder, f))
+                    || !roots.Any(r => IsUnder(folder, r.Path) && !SamePath(r.Path, folder))) continue;
+                _scanningDrive = Path.GetFileName(folder.TrimEnd('\\', '/'));
+                UpdateStatus();
+                await IndexAsync(folder, ct, first);
+                if (ct.IsCancellationRequested) return;
+                first.Add(folder);
+                RebuildCatalogs();
+                _firstImages.TrySetResult();
+            }
 
         foreach (var root in roots)
         {
@@ -134,7 +145,7 @@ public partial class MainWindowViewModel
             _scanningDrive = root.Node.Name;
             UpdateStatus();
             if (fromCache) await ReconcileAsync(root.Path, ct);
-            else await IndexAsync(root.Path, ct, picturesFirst is not null && IsUnder(picturesFirst, root.Path) ? picturesFirst : null);
+            else await IndexAsync(root.Path, ct, first.Where(f => IsUnder(f, root.Path)).ToList());
             if (ct.IsCancellationRequested) return;
             root.Node.IsScanning = false;
             _scanningDrive = null;
@@ -171,7 +182,7 @@ public partial class MainWindowViewModel
     }
 
     /// <summary>First indexing: shows images as they're found.</summary>
-    private async Task IndexAsync(string root, CancellationToken ct, string? skip = null)
+    private async Task IndexAsync(string root, CancellationToken ct, IReadOnlyCollection<string>? skip = null)
     {
         var batch = new List<ImageItemViewModel>();
         var excluded = _excluded;
@@ -200,6 +211,8 @@ public partial class MainWindowViewModel
     /// <summary>With a saved index: walks the disk and applies only additions, removals and modified files.</summary>
     private async Task ReconcileAsync(string root, CancellationToken ct)
     {
+        // A drive that was just disconnected isn't "everything deleted": the drive monitor takes it out instead.
+        if (!Directory.Exists(root)) return;
         var excluded = _excluded;
         List<FileInfo> scanned;
         try { scanned = await Task.Run(() => ImageScanner.Scan(root, excluded, ct).ToList(), ct); }
@@ -351,6 +364,7 @@ public partial class MainWindowViewModel
     /// <summary>On close: saves index and preferences.</summary>
     public void Shutdown()
     {
+        StopDriveMonitor();
         StopWatcher();
         _cts?.Cancel();
         Settings.SizeLevel = SizeLevel;

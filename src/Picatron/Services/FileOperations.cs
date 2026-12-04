@@ -109,7 +109,7 @@ public static class FileOperations
 
         var original = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (only images that can be re-encoded)
         var origin = ThumbnailLoader.ReadOrigin(path);
-        var raw = SKBitmap.Decode(path) ?? throw new InvalidOperationException("The image couldn't be read.");
+        var raw = SKBitmap.Decode(path) ?? throw new InvalidOperationException(L.T("The image couldn't be read."));
         using var source = ThumbnailLoader.Orient(raw, origin);
         using var rotated = new SKBitmap(new SKImageInfo(source.Height, source.Width, source.ColorType, source.AlphaType));
         using (var canvas = new SKCanvas(rotated))
@@ -136,7 +136,7 @@ public static class FileOperations
     {
         using var image = SKImage.FromBitmap(bitmap);
         using var data = image.Encode(format, format == SKEncodedImageFormat.Jpeg ? 95 : 100)
-                         ?? throw new InvalidOperationException("The image couldn't be encoded.");
+                         ?? throw new InvalidOperationException(L.T("The image couldn't be encoded."));
         return data.ToArray();
     }
 
@@ -159,14 +159,14 @@ public static class FileOperations
     /// </summary>
     public static string? CreateResizedCopy(string path, ResizeMode mode, double value, string pattern, string? outputFolder, int n)
     {
-        var size = ThumbnailLoader.ReadSize(path) ?? throw new InvalidOperationException("The image couldn't be read.");
+        var size = ThumbnailLoader.ReadSize(path) ?? throw new InvalidOperationException(L.T("The image couldn't be read."));
         var target = TargetSize(size.Width, size.Height, mode, value);
         if (target is null) return null;
 
         // Decoded already oriented: the copy comes out upright without relying on the EXIF tag.
-        using var oriented = ThumbnailLoader.DecodeOriented(path) ?? throw new InvalidOperationException("The image couldn't be decoded.");
+        using var oriented = ThumbnailLoader.DecodeOriented(path) ?? throw new InvalidOperationException(L.T("The image couldn't be decoded."));
         var info = new SKImageInfo(target.Value.Width, target.Value.Height, oriented.ColorType, oriented.AlphaType);
-        using var resized = oriented.Resize(info, SKFilterQuality.High) ?? throw new InvalidOperationException("Couldn't resize.");
+        using var resized = oriented.Resize(info, SKFilterQuality.High) ?? throw new InvalidOperationException(L.T("Couldn't resize."));
 
         var ext = CanReencode(path) ? Path.GetExtension(path) : ".png";
         var name = SanitizeFileName(pattern

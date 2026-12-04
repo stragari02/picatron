@@ -7,8 +7,8 @@ namespace Picatron.ViewModels;
 // Text search and filters (dates, size, shape). Combined with the folder and the catalog.
 public partial class MainWindowViewModel
 {
-    public string[] SizeFilterOptions { get; } = ["Any size", "Over 100 KB", "Over 1 MB", "Over 5 MB", "Under 100 KB"];
-    public string[] ShapeFilterOptions { get; } = ["Any shape", "Landscape", "Portrait", "Square", "Large (≥ 12 MP)", "Small (< 0.5 MP)"];
+    public string[] SizeFilterOptions { get; } = [L.T("Any size"), L.T("Over 100 KB"), L.T("Over 1 MB"), L.T("Over 5 MB"), L.T("Under 100 KB")];
+    public string[] ShapeFilterOptions { get; } = [L.T("Any shape"), L.T("Landscape"), L.T("Portrait"), L.T("Square"), L.T("Large (≥ 12 MP)"), L.T("Small (< 0.5 MP)")];
 
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private DateTime? _dateFrom;

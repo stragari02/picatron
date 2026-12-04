@@ -26,10 +26,10 @@ public partial class MainWindowViewModel
     private async Task FindDuplicates()
     {
         var scope = SelectionCount >= 2 ? GetSelectedItems() : Images.ToList();
-        if (scope.Count < 2) { Status = "At least 2 images are needed to look for duplicates."; return; }
-        if (scope.Count > 25_000) { Status = "Too many images: choose a folder or a smaller selection."; return; }
+        if (scope.Count < 2) { Status = L.T("At least 2 images are needed to look for duplicates."); return; }
+        if (scope.Count > 25_000) { Status = L.T("Too many images: choose a folder or a smaller selection."); return; }
 
-        await RunBusy($"Looking for duplicates among {Count(scope.Count)}…", async () =>
+        await RunBusy(L.F($"Looking for duplicates among {Count(scope.Count)}…"), async () =>
         {
             var missing = scope.Where(i => i.Hash == 0).ToList();
             int done = 0;
@@ -37,14 +37,14 @@ public partial class MainWindowViewModel
             {
                 item.Hash = DuplicateFinder.Hash(item.Path);
                 int n = Interlocked.Increment(ref done);
-                if (n % 50 == 0) Dispatcher.UIThread.Post(() => Status = $"Computing fingerprints: {n:N0} of {missing.Count:N0}…");
+                if (n % 50 == 0) Dispatcher.UIThread.Post(() => Status = L.F($"Computing fingerprints: {n:N0} of {missing.Count:N0}…"));
             }));
             if (missing.Count > 0) _indexDirty = true;
 
             var groups = await Task.Run(() => DuplicateFinder.Group(scope, i => i.Hash));
             if (groups.Count == 0)
             {
-                Status = $"No duplicates among {Count(scope.Count)}.";
+                Status = L.F($"No duplicates among {Count(scope.Count)}.");
                 return;
             }
             // In each group, the "best" copy first: higher resolution, then larger size.
@@ -57,9 +57,9 @@ public partial class MainWindowViewModel
 
             int copies = _duplicateGroups.Sum(g => g.Count - 1);
             long wasted = _duplicateGroups.Sum(g => g.Skip(1).Sum(i => i.Size));
-            var groupsText = _duplicateGroups.Count == 1 ? "1 group" : $"{_duplicateGroups.Count:N0} groups";
-            var copiesText = copies == 1 ? "1 extra copy" : $"{copies:N0} extra copies";
-            DuplicatesSummary = $"{groupsText} of identical or nearly identical images · {copiesText} ({Bytes.Size(wasted)})";
+            var groupsText = _duplicateGroups.Count == 1 ? L.T("1 group") : L.F($"{_duplicateGroups.Count:N0} groups");
+            var copiesText = copies == 1 ? L.T("1 extra copy") : L.F($"{copies:N0} extra copies");
+            DuplicatesSummary = L.F($"{groupsText} of identical or nearly identical images · {copiesText} ({Bytes.Size(wasted)})");
             IsDuplicatesMode = true;
             SetSelection([], null);
             Images = new ObservableCollection<ImageItemViewModel>(_duplicateGroups.SelectMany(g => g));
@@ -73,7 +73,7 @@ public partial class MainWindowViewModel
     {
         if (_duplicateGroup is null || o is not ImageItemViewModel i || !_duplicateGroup.TryGetValue(i, out var g)) return null;
         bool identical = _duplicateGroups[g].Select(x => x.Hash).Distinct().Count() == 1;
-        return $"Group {g + 1}" + (identical ? " · visually identical" : " · very similar");
+        return L.F($"Group {g + 1}") + (identical ? L.T(" · visually identical") : L.T(" · very similar"));
     }
 
     /// <summary>Selects every copy except the best one in each group (to review or delete them).</summary>
@@ -83,7 +83,7 @@ public partial class MainWindowViewModel
         var visible = Images.ToHashSet();
         var copies = _duplicateGroups.SelectMany(g => g.Where(visible.Contains).Skip(1)).ToList();
         SetSelection(copies, copies.FirstOrDefault());
-        Status = $"{Count(copies.Count)} selected: all except the highest resolution one in each group. Review and press Delete if you want.";
+        Status = L.F($"{Count(copies.Count)} selected: all except the highest resolution one in each group. Review and press Delete if you want.");
     }
 
     [RelayCommand]
@@ -112,7 +112,7 @@ public partial class MainWindowViewModel
     /// <summary>Crop in image fractions (0–1); null = no crop. Set by the view while dragging.</summary>
     [ObservableProperty] private Rect? _editCrop;
 
-    public string[] CropAspects { get; } = ["Free crop", "1:1 (square)", "4:3", "3:2", "16:9", "3:4 (portrait)", "9:16 (portrait)"];
+    public string[] CropAspects { get; } = [L.T("Free crop"), L.T("1:1 (square)"), "4:3", "3:2", "16:9", L.T("3:4 (portrait)"), L.T("9:16 (portrait)")];
     [ObservableProperty] private int _cropAspectIndex;
 
     /// <summary>Width/height ratio required for the crop, or null if free.</summary>
@@ -136,7 +136,7 @@ public partial class MainWindowViewModel
         EditCrop = null;
         CropAspectIndex = 0;
         var source = await Task.Run(() => ThumbnailLoader.DecodeOriented(item.Path, maxSide: 1400));
-        if (source is null) { Status = "The image couldn't be opened for editing."; return; }
+        if (source is null) { Status = L.T("The image couldn't be opened for editing."); return; }
         _editorSource = source;
         EditorItem = item;
         RenderEditorPreview();
@@ -199,18 +199,18 @@ public partial class MainWindowViewModel
         if (EditorItem is not { } item) return;
         var settings = CurrentEdit(withCrop: true);
         CloseEditor();
-        await RunBusy($"Saving the edited copy of {item.Name}…", async () =>
+        await RunBusy(L.F($"Saving the edited copy of {item.Name}…"), async () =>
         {
             var path = await Task.Run(() => ImageEditor.SaveCopy(item.Path, settings));
             AddNewFiles([path]);
-            PushUndo($"edit {item.Name}", async () =>
+            PushUndo(L.F($"edit {item.Name}"), async () =>
             {
                 var removed = await Task.Run(() => FileOperations.MoveToRecycleBin([path]));
                 ApplyFileChanges(removed.Select(ItemByPath).Where(i => i is not null).Select(i => (i!, (string?)null)));
-                return "Undone: edited copy sent to the recycle bin.";
+                return L.T("Undone: edited copy sent to the recycle bin.");
             });
             if (ItemByPath(path) is { } created && Images.Contains(created)) Select(created);
-            Status = $"Saved as «{Path.GetFileName(path)}». The original didn't change.";
+            Status = L.F($"Saved as «{Path.GetFileName(path)}». The original didn't change.");
         });
     }
 
@@ -237,13 +237,13 @@ public partial class MainWindowViewModel
             foreach (var item in items)
             {
                 var r = ImageInspector.Inspect(item.Path, devMode: false);
-                if (r.Metadata.FirstOrDefault(m => m.Name == "Coordinates (decimal)") is { } m) return (item, m.Value);
+                if (r.Metadata.FirstOrDefault(m => m.Name == L.T("Coordinates (decimal)")) is { } m) return (item, m.Value);
             }
             return default((ImageItemViewModel, string)?);
         });
         if (located is not { } found)
         {
-            Status = items.Count == 1 ? "This image has no GPS location." : "None of the selected images has a GPS location.";
+            Status = items.Count == 1 ? L.T("This image has no GPS location.") : L.T("None of the selected images has a GPS location.");
             return;
         }
         var parts = found.Item2.Split(',', StringSplitOptions.TrimEntries);
@@ -254,8 +254,8 @@ public partial class MainWindowViewModel
         try
         {
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-            Status = $"Opening the map for «{found.Item1.Name}» ({lat}, {lon}).";
+            Status = L.F($"Opening the map for «{found.Item1.Name}» ({lat}, {lon}).");
         }
-        catch (Exception ex) { Status = $"Couldn't open the browser: {ex.Message}"; }
+        catch (Exception ex) { Status = L.F($"Couldn't open the browser: {ex.Message}"); }
     }
 }

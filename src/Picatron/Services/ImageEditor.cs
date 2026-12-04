@@ -82,12 +82,12 @@ public static class ImageEditor
     /// <summary>Saves the edited image as a new file next to the original: «name (edited).ext».</summary>
     public static string SaveCopy(string originalPath, EditSettings s)
     {
-        using var full = ThumbnailLoader.DecodeOriented(originalPath) ?? throw new InvalidOperationException("The image couldn't be read.");
+        using var full = ThumbnailLoader.DecodeOriented(originalPath) ?? throw new InvalidOperationException(L.T("The image couldn't be read."));
         using var edited = Apply(full, s);
         var ext = FileOperations.CanReencode(originalPath) ? Path.GetExtension(originalPath) : ".png";
         var format = ext.ToLowerInvariant() switch { ".png" => SKEncodedImageFormat.Png, ".webp" => SKEncodedImageFormat.Webp, _ => SKEncodedImageFormat.Jpeg };
         using var image = SKImage.FromBitmap(edited);
-        using var data = image.Encode(format, 92) ?? throw new InvalidOperationException("The image couldn't be encoded.");
+        using var data = image.Encode(format, 92) ?? throw new InvalidOperationException(L.T("The image couldn't be encoded."));
         var bytes = data.ToArray();
 
         // The original's metadata is kept, but the pixels are already upright: orientation = 1.
@@ -96,7 +96,7 @@ public static class ImageEditor
         JpegOrientation.ResetOrientation(bytes);
 
         var target = FileOperations.UniquePath(Path.Combine(Path.GetDirectoryName(originalPath)!,
-            $"{Path.GetFileNameWithoutExtension(originalPath)} (edited){ext}"));
+            L.F($"{Path.GetFileNameWithoutExtension(originalPath)} (edited){ext}")));
         File.WriteAllBytes(target, bytes);
         return target;
     }

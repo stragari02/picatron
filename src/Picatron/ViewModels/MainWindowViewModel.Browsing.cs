@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -9,11 +9,11 @@ public partial class MainWindowViewModel
 {
     public static readonly string[] SortNames =
     [
-        "Date: newest first",
-        "Date: oldest first",
-        "Name",
-        "Size: largest first",
-        "Folder",
+        L.T("Date: newest first"),
+        L.T("Date: oldest first"),
+        L.T("Name"),
+        L.T("Size: largest first"),
+        L.T("Folder"),
     ];
 
     private static readonly string[] SortKeys = ["date-desc", "date-asc", "name", "size-desc", "folder"];
@@ -51,8 +51,6 @@ public partial class MainWindowViewModel
     /// <summary>Grouping makes sense when sorting by date (months) or by folder.</summary>
     public bool CanGroup => SortIndex is 0 or 1 or 4;
 
-    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
-
     /// <summary>Group header text for an image, or null if not grouped.</summary>
     public Func<object, string?>? GroupKey
     {
@@ -71,8 +69,8 @@ public partial class MainWindowViewModel
 
     private static string MonthName(DateTime d)
     {
-        var s = d.ToString("MMMM yyyy", English);
-        return char.ToUpper(s[0], English) + s[1..];
+        var s = d.ToString(L.T("MMMM yyyy"), L.Culture);
+        return char.ToUpper(s[0], L.Culture) + s[1..];
     }
 
     private int Compare(ImageItemViewModel a, ImageItemViewModel b)
@@ -113,7 +111,7 @@ public partial class MainWindowViewModel
             }
             else
             {
-                int c = string.Compare(a, i, b, j, 1, English, CompareOptions.IgnoreCase);
+                int c = string.Compare(a, i, b, j, 1, L.Culture, CompareOptions.IgnoreCase);
                 if (c != 0) return c;
                 i++; j++;
             }

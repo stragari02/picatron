@@ -1,5 +1,6 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Picatron"
              xmlns:vm="using:Picatron.ViewModels"
              xmlns:c="using:Picatron.Controls"
              xmlns:s="using:Picatron.Services"
@@ -10,19 +11,19 @@
     <Border Grid.Row="0" Background="{DynamicResource T.Bar}" Padding="16,10">
       <Grid ColumnDefinitions="*,Auto,Auto">
         <StackPanel Orientation="Horizontal" Spacing="14">
-          <TextBlock Text="{Binding Inspector.Title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding Inspector.Title}" Classes="brand" FontSize="21" VerticalAlignment="Center" />
           <TextBlock Text="{Binding Inspector.Progress}" Foreground="{DynamicResource T.TextSec}" VerticalAlignment="Center" />
         </StackPanel>
         <Border Grid.Column="1" IsVisible="{Binding Inspector.DevMode}" Background="#3A2F12" CornerRadius="10"
                 Padding="10,3" Margin="0,0,12,0" VerticalAlignment="Center">
-          <TextBlock Text="Dev mode" Foreground="#F2C94C" FontSize="12" />
+          <TextBlock Text="{l:Tr 'Dev mode'}" Foreground="#F2C94C" FontSize="12" />
         </Border>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
           <Button Classes="icon" Command="{Binding Inspector.ExportReportCommand}" AutomationProperties.Name="Export report"
-                  ToolTip.Tip="Export report as HTML and JSON (includes each file's SHA-256 fingerprint)">
+                  ToolTip.Tip="{l:Tr 'Export report as HTML and JSON (includes each file\'s SHA-256 fingerprint)'}">
             <PathIcon Data="{StaticResource I.Export}" />
           </Button>
-          <Button Classes="icon" Command="{Binding Inspector.CloseCommand}" ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close analysis">
+          <Button Classes="icon" Command="{Binding Inspector.CloseCommand}" ToolTip.Tip="{l:Tr 'Close (Esc)'}" AutomationProperties.Name="Close analysis">
             <PathIcon Data="{StaticResource I.Close}" />
           </Button>
         </StackPanel>
@@ -44,10 +45,10 @@
         <ContentControl.ContentTemplate>
           <DataTemplate x:DataType="vm:InspectionEntryViewModel">
             <TabControl>
-              <TabItem Header="Header">
+              <TabItem Header="{l:Tr 'Header'}">
                 <ScrollViewer>
                   <StackPanel Spacing="4" Margin="0,8,0,0">
-                    <TextBlock Text="Analyzing…" Foreground="{DynamicResource T.TextTer}" IsVisible="{Binding !IsDone}" />
+                    <TextBlock Text="{l:Tr 'Analyzing…'}" Foreground="{DynamicResource T.TextTer}" IsVisible="{Binding !IsDone}" />
                     <TextBlock Text="{Binding Error}" Foreground="#E08A8A" TextWrapping="Wrap"
                                IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <ItemsControl ItemsSource="{Binding HeaderRows}">
@@ -60,12 +61,12 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="File structure" FontWeight="SemiBold" Margin="0,18,0,6" IsVisible="{Binding IsDone}" />
+                    <TextBlock Text="{l:Tr 'File structure'}" FontWeight="SemiBold" Margin="0,18,0,6" IsVisible="{Binding IsDone}" />
                     <Grid ColumnDefinitions="110,100,220,*" IsVisible="{Binding IsDone}">
-                      <TextBlock Text="Offset" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
-                      <TextBlock Grid.Column="1" Text="Size" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
-                      <TextBlock Grid.Column="2" Text="Block" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
-                      <TextBlock Grid.Column="3" Text="Note" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                      <TextBlock Text="{l:Tr 'Offset'}" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                      <TextBlock Grid.Column="1" Text="{l:Tr 'Size'}" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                      <TextBlock Grid.Column="2" Text="{l:Tr 'Block'}" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+                      <TextBlock Grid.Column="3" Text="{l:Tr 'Note'}" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
                     </Grid>
                     <ItemsControl ItemsSource="{Binding StructureRows}">
                       <ItemsControl.ItemTemplate>
@@ -83,10 +84,10 @@
                 </ScrollViewer>
               </TabItem>
 
-              <TabItem Header="Metadata">
+              <TabItem Header="{l:Tr 'Metadata'}">
                 <ScrollViewer>
                   <StackPanel Margin="0,8,0,0">
-                    <TextBlock Text="This file has no metadata (EXIF, texts, comments or XMP)." Foreground="{DynamicResource T.TextTer}"
+                    <TextBlock Text="{l:Tr 'This file has no metadata (EXIF, texts, comments or XMP).'}" Foreground="{DynamicResource T.TextTer}"
                                IsVisible="{Binding HasNoMetadata}" />
                     <ItemsControl ItemsSource="{Binding MetadataRows}">
                       <ItemsControl.ItemTemplate>
@@ -102,7 +103,7 @@
                 </ScrollViewer>
               </TabItem>
 
-              <TabItem Header="Findings" IsVisible="{Binding DevMode}">
+              <TabItem Header="{l:Tr 'Findings'}" IsVisible="{Binding DevMode}">
                 <ScrollViewer>
                   <ItemsControl ItemsSource="{Binding FindingRows}" Margin="0,8,0,0">
                     <ItemsControl.ItemTemplate>
@@ -122,7 +123,7 @@
                 </ScrollViewer>
               </TabItem>
 
-              <TabItem Header="Hidden messages (LSB/DCT)" IsVisible="{Binding DevMode}">
+              <TabItem Header="{l:Tr 'Hidden messages (LSB/DCT)'}" IsVisible="{Binding DevMode}">
                 <ScrollViewer>
                   <StackPanel Margin="0,8,0,0" Spacing="8">
                     <TextBlock Text="{Binding LsbNote}" Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
@@ -140,7 +141,7 @@
                 </ScrollViewer>
               </TabItem>
 
-              <TabItem Header="Embedded content" IsVisible="{Binding DevMode}">
+              <TabItem Header="{l:Tr 'Embedded content'}" IsVisible="{Binding DevMode}">
                 <ScrollViewer>
                   <StackPanel Margin="0,8,0,0" Spacing="8">
                     <TextBlock Text="{Binding EmbeddedSummary}" TextWrapping="Wrap" />
@@ -156,7 +157,7 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <StackPanel IsVisible="{Binding HasTrailing}" Spacing="6">
-                      <TextBlock Text="First bytes after the end of the image" FontWeight="SemiBold" Margin="0,10,0,0" />
+                      <TextBlock Text="{l:Tr 'First bytes after the end of the image'}" FontWeight="SemiBold" Margin="0,10,0,0" />
                       <Border Background="{DynamicResource T.Inset}" CornerRadius="6" Padding="10">
                         <SelectableTextBlock Text="{Binding TrailingHexDump}" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
                       </Border>
@@ -165,19 +166,19 @@
                 </ScrollViewer>
               </TabItem>
 
-              <TabItem Header="Entropy" IsVisible="{Binding DevMode}">
+              <TabItem Header="{l:Tr 'Entropy'}" IsVisible="{Binding DevMode}">
                 <StackPanel Margin="0,8,0,0" Spacing="10">
                   <TextBlock Text="{Binding EntropySummary}" TextWrapping="Wrap" />
                   <c:EntropyChart Values="{Binding EntropyValues}" EndFraction="{Binding EndFraction}" Height="220" />
-                  <TextBlock Text="Each bar is a slice of the file, from the start (left) to the end. Blue: regular data · green: mixed · red: compressed or encrypted (close to 8 bits/byte). The dashed line marks 7 bits/byte."
+                  <TextBlock Text="{l:Tr 'Each bar is a slice of the file, from the start (left) to the end. Blue: regular data · green: mixed · red: compressed or encrypted (close to 8 bits/byte). The dashed line marks 7 bits/byte.'}"
                              Foreground="{DynamicResource T.TextTer}" FontSize="12" TextWrapping="Wrap" />
                 </StackPanel>
               </TabItem>
 
-              <TabItem Header="Strings" IsVisible="{Binding DevMode}">
+              <TabItem Header="{l:Tr 'Strings'}" IsVisible="{Binding DevMode}">
                 <ScrollViewer>
                   <StackPanel Margin="0,8,0,0">
-                    <TextBlock Text="Readable strings inside the file (like the «strings» command), up to 500." Foreground="{DynamicResource T.TextTer}" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:Tr 'Readable strings inside the file (like the «strings» command), up to 500.'}" Foreground="{DynamicResource T.TextTer}" Margin="0,0,0,8" />
                     <ItemsControl ItemsSource="{Binding StringRows}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:InspectorRow">

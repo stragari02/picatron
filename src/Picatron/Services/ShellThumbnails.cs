@@ -27,7 +27,7 @@ public static class ShellThumbnails
         {
             for (int i = 0; i < 2; i++)
             {
-                var t = new Thread(Worker) { IsBackground = true, Name = "Windows thumbnails" };
+                var t = new Thread(Worker) { IsBackground = true, Name = L.T("Windows thumbnails") };
                 t.SetApartmentState(ApartmentState.STA);
                 t.Start();
             }

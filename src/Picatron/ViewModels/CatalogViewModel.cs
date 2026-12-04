@@ -44,24 +44,24 @@ public class CatalogViewModel
     {
         var list = new List<CatalogViewModel>
         {
-            new(AllKey, "All images", images.Count, _ => true),
+            new(AllKey, L.T("All images"), images.Count, _ => true),
         };
 
         var since = DateTime.Now.AddDays(-30);
         Func<ImageItemViewModel, bool> recent = i => i.Modified >= since;
-        list.Add(new("recent", "Last 30 days", images.Count(recent), recent, icon: "I.Clock"));
+        list.Add(new("recent", L.T("Last 30 days"), images.Count(recent), recent, icon: "I.Clock"));
 
         Func<ImageItemViewModel, bool> screenshots = IsScreenshot;
         int shots = images.Count(screenshots);
-        if (shots > 0) list.Add(new("screenshots", "Screenshots", shots, screenshots, icon: "I.Desktop"));
+        if (shots > 0) list.Add(new("screenshots", L.T("Screenshots"), shots, screenshots, icon: "I.Desktop"));
 
         Func<ImageItemViewModel, bool> favorites = i => i.IsFavorite;
-        list.Add(new("favorites", "Favorites", images.Count(favorites), favorites, icon: "I.Heart"));
+        list.Add(new("favorites", L.T("Favorites"), images.Count(favorites), favorites, icon: "I.Heart"));
 
         var rated = images.Where(i => i.Rating > 0).GroupBy(i => i.Rating).OrderByDescending(g => g.Key).ToList();
         if (rated.Count > 0)
         {
-            list.Add(Header("By rating"));
+            list.Add(Header(L.T("By rating")));
             foreach (var g in rated)
             {
                 int stars = g.Key;
@@ -74,7 +74,7 @@ public class CatalogViewModel
             .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
         if (tags.Count > 0)
         {
-            list.Add(Header("Tags"));
+            list.Add(Header(L.T("Tags")));
             foreach (var g in tags)
             {
                 string tag = g.Key;
@@ -83,7 +83,7 @@ public class CatalogViewModel
             }
         }
 
-        list.Add(Header("Albums"));
+        list.Add(Header(L.T("Albums")));
         foreach (var album in albums.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             var a = album;
@@ -94,7 +94,7 @@ public class CatalogViewModel
         var years = images.GroupBy(i => i.Modified.Year).OrderByDescending(g => g.Key).ToList();
         if (years.Count > 0)
         {
-            list.Add(Header("By year"));
+            list.Add(Header(L.T("By year")));
             foreach (var g in years)
             {
                 int year = g.Key;
@@ -105,7 +105,7 @@ public class CatalogViewModel
         var formats = images.GroupBy(i => i.Format).OrderByDescending(g => g.Count()).ToList();
         if (formats.Count > 0)
         {
-            list.Add(Header("By format"));
+            list.Add(Header(L.T("By format")));
             foreach (var g in formats)
             {
                 string format = g.Key;

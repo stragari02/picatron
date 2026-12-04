@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -21,7 +21,6 @@ public partial class DateRangePicker : UserControl
     public DateTime? From { get => GetValue(FromProperty); set => SetValue(FromProperty, value); }
     public DateTime? To { get => GetValue(ToProperty); set => SetValue(ToProperty, value); }
 
-    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
     private DateTime _month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private bool _waitingEnd;               // there's a start and the end is missing
     private readonly Button[] _days = new Button[42];
@@ -30,7 +29,7 @@ public partial class DateRangePicker : UserControl
     {
         AvaloniaXamlLoader.Load(this);
         var weekDays = this.FindControl<Avalonia.Controls.Primitives.UniformGrid>("WeekDays")!;
-        foreach (var d in new[] { "M", "T", "W", "T", "F", "S", "S" })
+        foreach (var d in (L.Code == "es" ? new[] { "L", "M", "X", "J", "V", "S", "D" } : new[] { "M", "T", "W", "T", "F", "S", "S" }))
         {
             var label = new TextBlock
             {
@@ -135,17 +134,17 @@ public partial class DateRangePicker : UserControl
         var text = this.FindControl<TextBlock>("TriggerText")!;
         text.Text = (From, To) switch
         {
-            (null, null) => "Any date",
+            (null, null) => L.T("Any date"),
             ({ } f, { } t) when f == t => Short(f),
             ({ } f, { } t) => $"{Short(f)} – {Short(t)}",
-            ({ } f, null) => "From " + Short(f),
-            (null, { } t) => "Until " + Short(t),
+            ({ } f, null) => L.T("From ") + Short(f),
+            (null, { } t) => L.T("Until ") + Short(t),
         };
         trigger.Classes.Set("active", From is not null || To is not null);
 
         // Month
-        var title = English.DateTimeFormat.GetMonthName(_month.Month);
-        this.FindControl<TextBlock>("MonthTitle")!.Text = char.ToUpper(title[0], English) + title[1..] + " " + _month.Year;
+        var title = L.Culture.DateTimeFormat.GetMonthName(_month.Month);
+        this.FindControl<TextBlock>("MonthTitle")!.Text = char.ToUpper(title[0], L.Culture) + title[1..] + " " + _month.Year;
         int offset = ((int)_month.DayOfWeek + 6) % 7;     // Monday first
         var first = _month.AddDays(-offset);
         var today = DateTime.Today;
@@ -153,7 +152,7 @@ public partial class DateRangePicker : UserControl
         {
             var d = first.AddDays(i);
             var b = _days[i];
-            b.Content = d.Day.ToString(English);
+            b.Content = d.Day.ToString(L.Culture);
             b.Tag = d;
             b.Classes.Set("out", d.Month != _month.Month);
             b.Classes.Set("today", d == today);
@@ -166,12 +165,12 @@ public partial class DateRangePicker : UserControl
         }
 
         string hint;
-        if (_waitingEnd) hint = "Pick the end day";
-        else if (From is null && To is null) hint = "Click a day for the start and another for the end";
+        if (_waitingEnd) hint = L.T("Pick the end day");
+        else if (From is null && To is null) hint = L.T("Click a day for the start and another for the end");
         else hint = text.Text ?? string.Empty;
         this.FindControl<TextBlock>("Hint")!.Text = hint;
     }
 
     private static string Short(DateTime d) =>
-        d.Year == DateTime.Today.Year ? d.ToString("MMM d", English) : d.ToString("MMM d, yyyy", English);
+        d.Year == DateTime.Today.Year ? d.ToString(L.T("MMM d"), L.Culture) : d.ToString(L.T("MMM d, yyyy"), L.Culture);
 }

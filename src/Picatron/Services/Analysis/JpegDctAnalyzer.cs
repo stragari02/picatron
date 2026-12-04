@@ -79,7 +79,7 @@ internal static class JpegDctAnalyzer
             if (h.MaxCode[len] >= 0 && code <= h.MaxCode[len] && code >= h.MinCode[len])
                 return h.Values[h.ValPtr[len] + code - h.MinCode[len]];
         }
-        throw new InvalidDataException("Invalid Huffman code");
+        throw new InvalidDataException(L.T("Invalid Huffman code"));
     }
 
     /// <summary>JPEG sign extension (F.12): values below half the range are negative.</summary>
@@ -105,9 +105,9 @@ internal static class JpegDctAnalyzer
             switch (m)
             {
                 case 0xC2 or 0xC6 or 0xCA or 0xCE:
-                    return new DctReport(false, "Progressive JPEG: the coefficient analysis only supports sequential (baseline) JPEG.", 0, 0, 0, empty);
+                    return new DctReport(false, L.T("Progressive JPEG: the coefficient analysis only supports sequential (baseline) JPEG."), 0, 0, 0, empty);
                 case >= 0xC9 and <= 0xCF and not 0xCC:
-                    return new DctReport(false, "JPEG with arithmetic coding: not supported.", 0, 0, 0, empty);
+                    return new DctReport(false, L.T("JPEG with arithmetic coding: not supported."), 0, 0, 0, empty);
                 case 0xC0 or 0xC1:
                     int n = b[data + 5];
                     for (int i = 0; i < n; i++)
@@ -136,7 +136,7 @@ internal static class JpegDctAnalyzer
             }
             pos += 2 + len;
         }
-        return new DctReport(false, "The start of the image data wasn't found.", 0, 0, 0, empty);
+        return new DctReport(false, L.T("The start of the image data wasn't found."), 0, 0, 0, empty);
     }
 
     private static DctReport DecodeScan(byte[] b, long data, int len, List<(int Id, int H, int V)> comps,
@@ -150,7 +150,7 @@ internal static class JpegDctAnalyzer
             int id = b[data + 1 + i * 2], t = b[data + 2 + i * 2];
             int index = comps.FindIndex(c => c.Id == id);
             if (index < 0 || dc[t >> 4 & 3] is not { } d || ac[t & 3] is not { } a)
-                return new DctReport(false, "Incomplete Huffman tables.", 0, 0, 0, hist);
+                return new DctReport(false, L.T("Incomplete Huffman tables."), 0, 0, 0, hist);
             scan.Add((index, d, a));
         }
         int hmax = comps.Max(c => c.H), vmax = comps.Max(c => c.V);
@@ -163,7 +163,7 @@ internal static class JpegDctAnalyzer
             if (b[p + 1] is 0xC0 or 0xC1) { height = b[p + 5] << 8 | b[p + 6]; width = b[p + 7] << 8 | b[p + 8]; break; }
             p += 2 + l;
         }
-        if (width == 0) return new DctReport(false, "Dimensions not found.", 0, 0, 0, hist);
+        if (width == 0) return new DctReport(false, L.T("Dimensions not found."), 0, 0, 0, hist);
 
         int mcusX = (width + 8 * hmax - 1) / (8 * hmax), mcusY = (height + 8 * vmax - 1) / (8 * vmax);
         if (ns == 1) { var c = comps[scan[0].Index]; mcusX = (width * c.H / hmax + 7) / 8; mcusY = (height * c.V / vmax + 7) / 8; }
@@ -217,14 +217,14 @@ internal static class JpegDctAnalyzer
         }
         catch (InvalidDataException)
         {
-            if (blocks < 100) return new DctReport(false, "The coefficients couldn't be decoded (damaged data or non-standard format).", blocks, nonZero, 0, hist);
+            if (blocks < 100) return new DctReport(false, L.T("The coefficients couldn't be decoded (damaged data or non-standard format)."), blocks, nonZero, 0, hist);
         }
         catch (IndexOutOfRangeException)
         {
-            if (blocks < 100) return new DctReport(false, "Truncated compressed data.", blocks, nonZero, 0, hist);
+            if (blocks < 100) return new DctReport(false, L.T("Truncated compressed data."), blocks, nonZero, 0, hist);
         }
         done:
-        return new DctReport(true, blocks > maxBlocks ? "Analyzed the first 400,000 blocks." : $"{blocks:N0} 8×8 blocks analyzed.",
+        return new DctReport(true, blocks > maxBlocks ? L.T("Analyzed the first 400,000 blocks.") : L.F($"{blocks:N0} 8×8 blocks analyzed."),
             blocks, nonZero, JstegChiSquare(hist), hist);
     }
 

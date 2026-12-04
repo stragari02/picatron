@@ -1,0 +1,48 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace Picatron.Tests;
+
+public static class LocalizationTests
+{
+    private static Dictionary<string, string> Spanish()
+    {
+        using var stream = typeof(L).Assembly.GetManifestResourceStream("Picatron.i18n.es.json");
+        Assert.True(stream is not null, "es.json is embedded in the app");
+        return JsonSerializer.Deserialize<Dictionary<string, string>>(stream!)!;
+    }
+
+    private static string[] Holes(string format) =>
+        Regex.Matches(format, @"(?<!\{)\{(\d+)([,:][^}]*)?\}").Select(m => m.Value).Order().ToArray();
+
+    [Test]
+    public static void SpanishKeepsEveryPlaceholder()
+    {
+        var bad = Spanish()
+            .Where(kv => !Holes(kv.Key).SequenceEqual(Holes(kv.Value)))
+            .Select(kv => kv.Key)
+            .ToList();
+        Assert.True(bad.Count == 0, "translations with different placeholders: " + string.Join(" | ", bad.Take(5)));
+    }
+
+    [Test]
+    public static void LanguageSwitchesTextsAndFormats()
+    {
+        try
+        {
+            L.Use("es");
+            Assert.Equal("Ajustes", L.T("Settings"), "fixed text");
+            int n = 1234;
+            Assert.Equal("1.234 imágenes", L.F($"{n:N0} images"), "interpolated text, with Spanish number format");
+            Assert.Equal("Not a known text", L.T("Not a known text"), "unknown texts stay in English");
+
+            L.Use("en");
+            Assert.Equal("Settings", L.T("Settings"), "English is the default");
+            Assert.Equal("1,234 images", L.F($"{n:N0} images"), "English number format");
+
+            L.Use("xx");
+            Assert.Equal("en", L.Code, "an unknown language falls back to English");
+        }
+        finally { L.Use("en"); }
+    }
+}

@@ -31,6 +31,11 @@
     <AvaloniaResource Include="Assets\FontAwesome\*.otf" />
     <AvaloniaResource Include="Assets\picatron.ico" />
     <None Include="Assets\FontAwesome\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Pacifico (titles; SIL OFL 1.1; see Assets/Pacifico/OFL.txt) -->
+    <AvaloniaResource Include="Assets\Pacifico\*.ttf" />
+    <None Include="Assets\Pacifico\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- UI translations, keyed by the English text (see L.cs) -->
+    <EmbeddedResource Include="Assets\i18n\*.json" LogicalName="Picatron.i18n.%(Filename).json" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.3.13" />

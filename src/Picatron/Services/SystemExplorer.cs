@@ -33,7 +33,7 @@ public static class SystemExplorer
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Couldn't open the file explorer: {ex.Message}");
+            Debug.WriteLine(L.F($"Couldn't open the file explorer: {ex.Message}"));
         }
     }
 }

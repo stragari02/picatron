@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 
 namespace Picatron.Services.Analysis;
@@ -11,31 +11,31 @@ internal static class ExifReader
 {
     private static readonly Dictionary<int, string> MainTags = new()
     {
-        [0x010E] = "Description", [0x010F] = "Make", [0x0110] = "Model", [0x0112] = "Orientation",
-        [0x011A] = "X resolution", [0x011B] = "Y resolution", [0x0128] = "Resolution unit",
-        [0x0131] = "Software", [0x0132] = "Modification date", [0x013B] = "Artist", [0x013C] = "Host computer",
-        [0x0213] = "YCbCr positioning", [0x8298] = "Copyright",
-        [0x829A] = "Exposure time", [0x829D] = "F-number", [0x8822] = "Exposure program",
-        [0x8827] = "ISO", [0x9000] = "EXIF version", [0x9003] = "Original date", [0x9004] = "Digitized date",
-        [0x9010] = "Time zone", [0x9011] = "Time zone (original)", [0x9201] = "Shutter speed",
-        [0x9202] = "Aperture", [0x9204] = "Exposure compensation", [0x9207] = "Metering mode",
-        [0x9209] = "Flash", [0x920A] = "Focal length", [0x927C] = "MakerNote", [0x9286] = "User comment",
-        [0x9290] = "Subseconds", [0xA000] = "FlashPix version", [0xA001] = "Color space",
-        [0xA002] = "Width (px)", [0xA003] = "Height (px)", [0xA402] = "Exposure mode", [0xA403] = "White balance",
-        [0xA405] = "35 mm equivalent focal length", [0xA406] = "Scene type", [0xA420] = "Unique image ID",
-        [0xA430] = "Camera owner", [0xA431] = "Serial number", [0xA432] = "Lens (specification)",
-        [0xA433] = "Lens make", [0xA434] = "Lens model",
-        [0x9C9B] = "Title (Windows)", [0x9C9C] = "Comment (Windows)", [0x9C9D] = "Author (Windows)",
-        [0x9C9E] = "Keywords (Windows)", [0x9C9F] = "Subject (Windows)",
-        [0x0201] = "Thumbnail: offset", [0x0202] = "Thumbnail: length", [0x0103] = "Compression",
-        [0x0100] = "Width", [0x0101] = "Height", [0x4746] = "Rating", [0x02BC] = "XMP",
+        [0x010E] = L.T("Description"), [0x010F] = L.T("Make"), [0x0110] = L.T("Model"), [0x0112] = L.T("Orientation"),
+        [0x011A] = L.T("X resolution"), [0x011B] = L.T("Y resolution"), [0x0128] = L.T("Resolution unit"),
+        [0x0131] = "Software", [0x0132] = L.T("Modification date"), [0x013B] = L.T("Artist"), [0x013C] = L.T("Host computer"),
+        [0x0213] = L.T("YCbCr positioning"), [0x8298] = "Copyright",
+        [0x829A] = L.T("Exposure time"), [0x829D] = L.T("F-number"), [0x8822] = L.T("Exposure program"),
+        [0x8827] = "ISO", [0x9000] = L.T("EXIF version"), [0x9003] = L.T("Original date"), [0x9004] = L.T("Digitized date"),
+        [0x9010] = L.T("Time zone"), [0x9011] = L.T("Time zone (original)"), [0x9201] = L.T("Shutter speed"),
+        [0x9202] = L.T("Aperture"), [0x9204] = L.T("Exposure compensation"), [0x9207] = L.T("Metering mode"),
+        [0x9209] = "Flash", [0x920A] = L.T("Focal length"), [0x927C] = "MakerNote", [0x9286] = L.T("User comment"),
+        [0x9290] = L.T("Subseconds"), [0xA000] = L.T("FlashPix version"), [0xA001] = L.T("Color space"),
+        [0xA002] = L.T("Width (px)"), [0xA003] = L.T("Height (px)"), [0xA402] = L.T("Exposure mode"), [0xA403] = L.T("White balance"),
+        [0xA405] = L.T("35 mm equivalent focal length"), [0xA406] = L.T("Scene type"), [0xA420] = L.T("Unique image ID"),
+        [0xA430] = L.T("Camera owner"), [0xA431] = L.T("Serial number"), [0xA432] = L.T("Lens (specification)"),
+        [0xA433] = L.T("Lens make"), [0xA434] = L.T("Lens model"),
+        [0x9C9B] = L.T("Title (Windows)"), [0x9C9C] = L.T("Comment (Windows)"), [0x9C9D] = L.T("Author (Windows)"),
+        [0x9C9E] = L.T("Keywords (Windows)"), [0x9C9F] = L.T("Subject (Windows)"),
+        [0x0201] = L.T("Thumbnail: offset"), [0x0202] = L.T("Thumbnail: length"), [0x0103] = L.T("Compression"),
+        [0x0100] = L.T("Width"), [0x0101] = L.T("Height"), [0x4746] = L.T("Rating"), [0x02BC] = "XMP",
     };
 
     private static readonly Dictionary<int, string> GpsTags = new()
     {
-        [0] = "GPS version", [1] = "Latitude ref.", [2] = "Latitude", [3] = "Longitude ref.", [4] = "Longitude",
-        [5] = "Altitude ref.", [6] = "Altitude", [7] = "GPS time (UTC)", [12] = "Speed unit", [13] = "Speed",
-        [16] = "Direction ref.", [17] = "Image direction", [18] = "Datum", [29] = "GPS date",
+        [0] = L.T("GPS version"), [1] = L.T("Latitude ref."), [2] = L.T("Latitude"), [3] = L.T("Longitude ref."), [4] = L.T("Longitude"),
+        [5] = L.T("Altitude ref."), [6] = L.T("Altitude"), [7] = L.T("GPS time (UTC)"), [12] = L.T("Speed unit"), [13] = L.T("Speed"),
+        [16] = L.T("Direction ref."), [17] = L.T("Image direction"), [18] = "Datum", [29] = L.T("GPS date"),
     };
 
     private sealed class Ctx
@@ -71,7 +71,7 @@ internal static class ExifReader
         if (Bytes.Matches(b, start, "Exif\0\0"u8)) { start += 6; length -= 6; }
         if (length < 8 || !Bytes.Has(b, start, length))
         {
-            result.Findings.Add(new Finding(Severity.Warning, "Incomplete EXIF block", "The EXIF block is shorter than its header."));
+            result.Findings.Add(new Finding(Severity.Warning, L.T("Incomplete EXIF block"), L.T("The EXIF block is shorter than its header.")));
             return;
         }
 
@@ -79,15 +79,15 @@ internal static class ExifReader
         bool be = b[start] == 'M' && b[start + 1] == 'M';
         if (!le && !be)
         {
-            result.Findings.Add(new Finding(Severity.Warning, "Invalid EXIF header", "It doesn't start with «II» or «MM» (TIFF byte order)."));
+            result.Findings.Add(new Finding(Severity.Warning, L.T("Invalid EXIF header"), L.T("It doesn't start with «II» or «MM» (TIFF byte order).")));
             return;
         }
 
         var ctx = new Ctx { B = b, Start = start, Length = length, LittleEndian = le };
-        result.Metadata.Add(new MetadataEntry("EXIF", "Byte order", le ? "Little-endian (Intel)" : "Big-endian (Motorola)"));
+        result.Metadata.Add(new MetadataEntry("EXIF", L.T("Byte order"), le ? "Little-endian (Intel)" : "Big-endian (Motorola)"));
         uint ifd0 = ctx.U32(4);
-        long next = ReadIfd(ctx, ifd0, "EXIF · Image", MainTags, 0);
-        if (next > 0) ReadIfd(ctx, next, "EXIF · Thumbnail", MainTags, 0);
+        long next = ReadIfd(ctx, ifd0, L.T("EXIF · Image"), MainTags, 0);
+        if (next > 0) ReadIfd(ctx, next, L.T("EXIF · Thumbnail"), MainTags, 0);
 
         if (ctx.Gps.TryGetValue(2, out var lat) && ctx.Gps.TryGetValue(4, out var lon) && lat.Length >= 3 && lon.Length >= 3)
         {
@@ -96,9 +96,9 @@ internal static class ExifReader
             if (ctx.GpsRefs.GetValueOrDefault(1, "N").StartsWith('S')) la = -la;
             if (ctx.GpsRefs.GetValueOrDefault(3, "E").StartsWith('W')) lo = -lo;
             var coords = string.Create(CultureInfo.InvariantCulture, $"{la:F6}, {lo:F6}");
-            ctx.Out.Add(new MetadataEntry("EXIF · GPS", "Coordinates (decimal)", coords));
-            ctx.Findings.Add(new Finding(Severity.Warning, "Contains GPS location",
-                $"The image reveals where it was taken: {coords}. Whoever receives it can see that location."));
+            ctx.Out.Add(new MetadataEntry("EXIF · GPS", L.T("Coordinates (decimal)"), coords));
+            ctx.Findings.Add(new Finding(Severity.Warning, L.T("Contains GPS location"),
+                L.F($"The image reveals where it was taken: {coords}. Whoever receives it can see that location.")));
         }
 
         result.Metadata.AddRange(ctx.Out);
@@ -111,7 +111,7 @@ internal static class ExifReader
         int count = ctx.U16(offset);
         if (count > 1000)
         {
-            ctx.Findings.Add(new Finding(Severity.Warning, "Anomalous EXIF directory", $"{group} declares {count} entries."));
+            ctx.Findings.Add(new Finding(Severity.Warning, L.T("Anomalous EXIF directory"), L.F($"{group} declares {count} entries.")));
             count = 1000;
         }
 
@@ -132,26 +132,26 @@ internal static class ExifReader
             {
                 var (subGroup, subNames) = tag switch
                 {
-                    0x8769 => ("EXIF · Camera", MainTags),
+                    0x8769 => (L.T("EXIF · Camera"), MainTags),
                     0x8825 => ("EXIF · GPS", GpsTags),
-                    _ => ("EXIF · Interoperability", MainTags),
+                    _ => (L.T("EXIF · Interoperability"), MainTags),
                 };
                 ReadIfd(ctx, ctx.U32(e + 8), subGroup, subNames, depth + 1);
                 continue;
             }
 
-            string name = names.TryGetValue(tag, out var known) ? known : $"Tag 0x{tag:X4}";
+            string name = names.TryGetValue(tag, out var known) ? known : L.F($"Tag 0x{tag:X4}");
             if (!ctx.In(data, size))
             {
-                ctx.Out.Add(new MetadataEntry(group, name, "(points outside the EXIF block)"));
-                ctx.Findings.Add(new Finding(Severity.Warning, "EXIF tag out of range",
-                    $"{group} · {name}: the value points outside the EXIF block (possibly a tampered or damaged file)."));
+                ctx.Out.Add(new MetadataEntry(group, name, L.T("(points outside the EXIF block)")));
+                ctx.Findings.Add(new Finding(Severity.Warning, L.T("EXIF tag out of range"),
+                    L.F($"{group} · {name}: the value points outside the EXIF block (possibly a tampered or damaged file).")));
                 continue;
             }
 
             string value = Format(ctx, tag, type, n, data, size, names == GpsTags);
             ctx.Out.Add(new MetadataEntry(group, name, value));
-            if (tag == 0x927C) ctx.Out[^1] = new MetadataEntry(group, name, $"{Bytes.Size(size)} of maker data");
+            if (tag == 0x927C) ctx.Out[^1] = new MetadataEntry(group, name, L.F($"{Bytes.Size(size)} of maker data"));
         }
 
         return ctx.U32(offset + 2 + count * 12L);
@@ -213,12 +213,12 @@ internal static class ExifReader
         if (tag == 0x0112 && numbers.Count == 1 && !gps)
             return numbers[0] switch
             {
-                1 => "Normal", 3 => "Rotated 180°", 6 => "Rotated 90° (clockwise)", 8 => "Rotated 90° (counterclockwise)",
-                2 => "Mirrored horizontally", 4 => "Mirrored vertically", 5 or 7 => "Mirror + rotation", _ => values[0],
+                1 => "Normal", 3 => L.T("Rotated 180°"), 6 => L.T("Rotated 90° (clockwise)"), 8 => L.T("Rotated 90° (counterclockwise)"),
+                2 => L.T("Mirrored horizontally"), 4 => L.T("Mirrored vertically"), 5 or 7 => L.T("Mirror + rotation"), _ => values[0],
             };
 
         var joined = string.Join(", ", values);
-        return n > shown ? $"{joined}, … ({n} values)" : joined;
+        return n > shown ? L.F($"{joined}, … ({n} values)") : joined;
     }
 
     private static double Ratio(double num, double den) => den == 0 ? 0 : num / den;

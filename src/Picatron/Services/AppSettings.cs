@@ -35,6 +35,12 @@ public class AppSettings
     public string ThemeId { get; set; } = "luna";
     public int VideoVolume { get; set; } = 80;
 
+    /// <summary>UI language: "en" (default) or "es". Applied on restart.</summary>
+    public string Language { get; set; } = "en";
+
+    /// <summary>The selection bar lets the photos show through (opaque again on hover).</summary>
+    public bool TranslucentSelectionBar { get; set; }
+
     public static AppSettings Load()
     {
         try

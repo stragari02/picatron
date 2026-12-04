@@ -16,7 +16,7 @@ public partial class MainWindowViewModel
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Picatron", "undo");
 
     public bool CanUndo => _undo.Count > 0 && !IsBusy;
-    public string UndoTip => _undo.Count > 0 ? $"Undo: {_undo[^1].Description} (Ctrl+Z)" : "Nothing to undo";
+    public string UndoTip => _undo.Count > 0 ? L.F($"Undo: {_undo[^1].Description} (Ctrl+Z)") : L.T("Nothing to undo");
 
     /// <summary>Backups from the previous session are no longer useful: deleted at startup.</summary>
     public static void ClearUndoFolder()
@@ -49,7 +49,7 @@ public partial class MainWindowViewModel
         var entry = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
         NotifyUndo();
-        await RunBusy($"Undoing: {entry.Description}…", async () =>
+        await RunBusy(L.F($"Undoing: {entry.Description}…"), async () =>
         {
             Status = await entry.Revert();
             DeleteBackups(entry);
@@ -90,7 +90,7 @@ public partial class MainWindowViewModel
                 return n;
             });
             ApplyFileChanges(backups.Select(b => ItemByPath(b.Path)).Where(i => i is not null).Select(i => (i!, (string?)i!.Path)), reselect: true);
-            return $"Undone: {Count(ok)} restored.";
+            return L.F($"Undone: {Count(ok)} restored.");
         }, backups.Select(b => b.Backup).ToList());
     }
 
@@ -127,7 +127,7 @@ public partial class MainWindowViewModel
                 return done;
             });
             ApplyFileChanges(back.Select(m => (ItemByPath(m.Now), m.Back)).Where(x => x.Item1 is not null).Select(x => (x.Item1!, (string?)x.Back)), reselect: true);
-            return $"Undone: {Count(back.Count)} returned to their place.";
+            return L.F($"Undone: {Count(back.Count)} returned to their place.");
         });
     }
 
@@ -140,7 +140,7 @@ public partial class MainWindowViewModel
             _albums.AddRange(snapshot);
             SaveAlbums();
             RebuildCatalogs(reapplyFilter: true);
-            return Task.FromResult("Undone: albums as they were.");
+            return Task.FromResult(L.T("Undone: albums as they were."));
         });
     }
 

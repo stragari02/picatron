@@ -60,11 +60,11 @@ public partial class MainWindow
             if (_libVlc is null)
             {
                 // Usually it's already ready (prepared at startup); if not, wait without freezing the window.
-                if (!Services.VideoEngine.IsReady) VideoTime.Text = "Loading…";
+                if (!Services.VideoEngine.IsReady) VideoTime.Text = L.T("Loading…");
                 _libVlc = await Services.VideoEngine.Get();
                 if (_libVlc is null)
                 {
-                    if (Vm is { } v) v.Status = "Couldn't load the video player (LibVLC).";
+                    if (Vm is { } v) v.Status = L.T("Couldn't load the video player (LibVLC).");
                     return;
                 }
                 if (!ReferenceEquals(_playing, item)) return;   // meanwhile the user moved to another image
@@ -83,7 +83,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            if (Vm is { } v) v.Status = $"Couldn't play the video: {ex.Message}";
+            if (Vm is { } v) v.Status = L.F($"Couldn't play the video: {ex.Message}");
         }
     }
 

@@ -1,5 +1,6 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Picatron"
         xmlns:vm="using:Picatron.ViewModels"
         xmlns:c="using:Picatron.Controls"
         xmlns:s="using:Picatron.Services"
@@ -48,7 +49,7 @@
               </Panel>
             </Border>
             <Border Background="#3A2A2A" IsVisible="{Binding Failed}">
-              <TextBlock Text="Couldn't read" Foreground="#C08080" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <TextBlock Text="{l:Tr 'Couldn\'t read'}" Foreground="#C08080" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <Image Source="{Binding Thumbnail}" Stretch="Uniform"
                    RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -74,7 +75,7 @@
               <Border Background="#B0000000" CornerRadius="9" Padding="7,2" IsVisible="{Binding IsVideo}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <PathIcon Data="{StaticResource I.Video}" Width="12" Height="12" Foreground="White" />
-                  <TextBlock Text="video" Foreground="White" FontSize="11" VerticalAlignment="Center" />
+                  <TextBlock Text="{l:Tr 'video'}" Foreground="White" FontSize="11" VerticalAlignment="Center" />
                 </StackPanel>
               </Border>
               <!-- Selection mark -->
@@ -164,6 +165,14 @@
       <Setter Property="CornerRadius" Value="18" />
       <Setter Property="Padding" Value="8" />
       <Setter Property="BoxShadow" Value="0 14 40 0 #70000000" />
+    </Style>
+    <!-- Translucent variant (Settings): the photos show through; opaque again under the pointer -->
+    <Style Selector="Border.dockbar.glass">
+      <Setter Property="Background" Value="{DynamicResource T.DialogGlass}" />
+      <Setter Property="BoxShadow" Value="0 10 30 0 #48000000" />
+    </Style>
+    <Style Selector="Border.dockbar.glass:pointerover">
+      <Setter Property="Background" Value="{DynamicResource T.Dialog}" />
     </Style>
     <Style Selector="Border.count-chip">
       <Setter Property="Background" Value="{DynamicResource T.Accent}" />
@@ -577,12 +586,12 @@
       <Grid ColumnDefinitions="Auto,*,Auto,140" Margin="14,0,0,0">
         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
           <c:LogoMark Width="28" Height="28" />
-          <TextBlock Text="Picatron" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Text="Picatron" Classes="brand" FontSize="21" VerticalAlignment="Center" />
         </StackPanel>
         <!-- Centered search -->
         <TextBox Grid.Column="1" x:Name="SearchBox" Text="{Binding SearchText}" MaxWidth="520" Margin="24,0"
                  HorizontalAlignment="Stretch" VerticalAlignment="Center" Classes="search"
-                 Watermark="Search by name, folder or tag   (Ctrl+F)" AutomationProperties.Name="Search">
+                 Watermark="{l:Tr 'Search by name, folder or tag   (Ctrl+F)'}" AutomationProperties.Name="Search">
           <TextBox.InnerLeftContent>
             <PathIcon Data="{StaticResource I.Analyze}" Width="15" Height="15" Margin="10,0,2,0" Foreground="{DynamicResource T.TextTer}" />
           </TextBox.InnerLeftContent>
@@ -594,25 +603,25 @@
           </Button>
           <Border Classes="divider" Margin="6,0" />
           <PathIcon Data="{StaticResource I.Grid}" Width="15" Height="15" Foreground="{DynamicResource T.TextSec}" Margin="2,0,6,0"
-                    ToolTip.Tip="Thumbnail size" />
+                    ToolTip.Tip="{l:Tr 'Thumbnail size'}" />
           <Slider Width="110" Minimum="0" Maximum="{Binding MaxSizeLevel}" Value="{Binding SizeLevel}"
                   TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
                   ToolTip.Tip="{Binding SizeName}" AutomationProperties.Name="Thumbnail size" />
           <Border Classes="divider" Margin="10,0,6,0" />
           <Button Classes="icon flat" Command="{Binding OpenRootInExplorerCommand}"
-                  ToolTip.Tip="Open the current folder in Explorer" AutomationProperties.Name="Open in Explorer">
+                  ToolTip.Tip="{l:Tr 'Open the current folder in Explorer'}" AutomationProperties.Name="Open in Explorer">
             <PathIcon Data="{StaticResource I.FolderOpen}" />
           </Button>
-          <Button Classes="icon flat" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh: check the folders again"
+          <Button Classes="icon flat" Command="{Binding RefreshCommand}" ToolTip.Tip="{l:Tr 'Refresh: check the folders again'}"
                   AutomationProperties.Name="Refresh">
             <PathIcon Data="{StaticResource I.Refresh}" />
           </Button>
           <ToggleButton Classes="icon flat" IsChecked="{Binding DevMode}"
-                        ToolTip.Tip="Dev mode: the analysis also looks for hidden messages, odd metadata and embedded programs"
+                        ToolTip.Tip="{l:Tr 'Dev mode: the analysis also looks for hidden messages, odd metadata and embedded programs'}"
                         AutomationProperties.Name="Dev mode">
             <PathIcon Data="{StaticResource I.Code}" />
           </ToggleButton>
-          <Button Classes="icon flat" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Settings and themes" AutomationProperties.Name="Settings">
+          <Button Classes="icon flat" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{l:Tr 'Settings and themes'}" AutomationProperties.Name="Settings">
             <PathIcon Data="{StaticResource I.Settings}" />
           </Button>
         </StackPanel>
@@ -631,7 +640,7 @@
           <Border Classes="divider" Height="14" Margin="0" IsVisible="{Binding HasSelection}" />
           <StackPanel Orientation="Horizontal" Spacing="6" x:Name="MadeFor">
             <PathIcon Data="{StaticResource I.Heart}" Width="10" Height="10" Foreground="{DynamicResource T.Accent}" />
-            <TextBlock Text="Made for Stragari" Foreground="{DynamicResource T.TextTer}" FontSize="12" VerticalAlignment="Center" />
+            <TextBlock Text="{l:Tr 'Made for Stragari'}" Foreground="{DynamicResource T.TextTer}" FontSize="12" VerticalAlignment="Center" />
           </StackPanel>
         </StackPanel>
       </Grid>
@@ -645,24 +654,24 @@
           <Border Margin="12,12,12,4" Padding="3" CornerRadius="12" Background="{DynamicResource T.Inset}">
             <UniformGrid Columns="3">
               <RadioButton Classes="seg" GroupName="Sidebar" x:Name="TabFolders" IsChecked="True"
-                           ToolTip.Tip="Drives and folders" AutomationProperties.Name="Folders">
+                           ToolTip.Tip="{l:Tr 'Drives and folders'}" AutomationProperties.Name="Folders">
                 <StackPanel Spacing="3">
                   <PathIcon Data="{StaticResource I.Folder}" />
-                  <TextBlock Text="Folders" />
+                  <TextBlock Text="{l:Tr 'Folders'}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="seg" GroupName="Sidebar" x:Name="TabCatalogs"
-                           ToolTip.Tip="Catalogs and albums" AutomationProperties.Name="Catalogs">
+                           ToolTip.Tip="{l:Tr 'Catalogs and albums'}" AutomationProperties.Name="Catalogs">
                 <StackPanel Spacing="3">
                   <PathIcon Data="{StaticResource I.Album}" />
-                  <TextBlock Text="Catalogs" />
+                  <TextBlock Text="{l:Tr 'Catalogs'}" />
                 </StackPanel>
               </RadioButton>
               <RadioButton Classes="seg" GroupName="Sidebar" x:Name="TabInfo"
-                           ToolTip.Tip="Image information" AutomationProperties.Name="Information">
+                           ToolTip.Tip="{l:Tr 'Image information'}" AutomationProperties.Name="Information">
                 <StackPanel Spacing="3">
                   <PathIcon Data="{StaticResource I.Info}" />
-                  <TextBlock Text="Info" />
+                  <TextBlock Text="{l:Tr 'Info'}" />
                 </StackPanel>
               </RadioButton>
             </UniformGrid>
@@ -670,7 +679,7 @@
 
           <!-- ── Folders ── -->
           <DockPanel Grid.Row="1" IsVisible="{Binding #TabFolders.IsChecked}" Margin="6,6,6,8">
-            <TextBlock DockPanel.Dock="Top" Classes="caps" Text="Drives and folders" Margin="12,6,12,6" />
+            <TextBlock DockPanel.Dock="Top" Classes="caps" Text="{l:Tr 'Drives and folders'}" Margin="12,6,12,6" />
             <TreeView ItemsSource="{Binding FolderRoots}" SelectedItem="{Binding SelectedFolder}" x:Name="FolderTreeView"
                       DragDrop.AllowDrop="True" Classes="side">
               <TreeView.Styles>
@@ -699,13 +708,13 @@
           <!-- ── Catalogs ── -->
           <DockPanel Grid.Row="1" IsVisible="{Binding #TabCatalogs.IsChecked}" Margin="6,6,6,8">
             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="12,0,4,4">
-              <TextBlock Classes="caps" Text="Library" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Classes="icon flat small" Command="{Binding BeginCreateAlbumCommand}" ToolTip.Tip="Create album"
+              <TextBlock Classes="caps" Text="{l:Tr 'Library'}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="icon flat small" Command="{Binding BeginCreateAlbumCommand}" ToolTip.Tip="{l:Tr 'Create album'}"
                       AutomationProperties.Name="Create album">
                 <PathIcon Data="{StaticResource I.Add}" />
               </Button>
               <Button Grid.Column="2" Classes="icon flat small danger" Command="{Binding BeginDeleteAlbumCommand}"
-                      ToolTip.Tip="Delete album (select one from the list; the images aren't deleted)"
+                      ToolTip.Tip="{l:Tr 'Delete album (select one from the list; the images aren\'t deleted)'}"
                       AutomationProperties.Name="Delete album">
                 <PathIcon Data="{StaticResource I.Delete}" />
               </Button>
@@ -714,7 +723,7 @@
             <!-- Create: album name -->
             <Border DockPanel.Dock="Top" IsVisible="{Binding IsCreatingAlbum}" Classes="sidecard" Margin="6,0,6,8">
               <StackPanel Spacing="8">
-                <TextBox x:Name="AlbumNameBox" Text="{Binding NewAlbumName}" Watermark="Album name">
+                <TextBox x:Name="AlbumNameBox" Text="{Binding NewAlbumName}" Watermark="{l:Tr 'Album name'}">
                   <TextBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding CreateAlbumCommand}" />
                     <KeyBinding Gesture="Escape" Command="{Binding CancelAlbumEditCommand}" />
@@ -723,8 +732,8 @@
                 <TextBlock Text="{Binding AlbumError}" Foreground="#E08A8A" FontSize="12" TextWrapping="Wrap"
                            IsVisible="{Binding AlbumError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Content="Create" Classes="accent" Command="{Binding CreateAlbumCommand}" />
-                  <Button Content="Cancel" Command="{Binding CancelAlbumEditCommand}" />
+                  <Button Content="{l:Tr 'Create'}" Classes="accent" Command="{Binding CreateAlbumCommand}" />
+                  <Button Content="{l:Tr 'Cancel'}" Command="{Binding CancelAlbumEditCommand}" />
                 </StackPanel>
               </StackPanel>
             </Border>
@@ -734,8 +743,8 @@
               <StackPanel Spacing="8">
                 <TextBlock Text="{Binding DeleteAlbumPrompt}" TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Content="Delete" Background="#9B3B3B" Foreground="White" Command="{Binding DeleteAlbumCommand}" />
-                  <Button Content="Cancel" Command="{Binding CancelAlbumEditCommand}" />
+                  <Button Content="{l:Tr 'Delete'}" Background="#9B3B3B" Foreground="White" Command="{Binding DeleteAlbumCommand}" />
+                  <Button Content="{l:Tr 'Cancel'}" Command="{Binding CancelAlbumEditCommand}" />
                 </StackPanel>
               </StackPanel>
             </Border>
@@ -769,7 +778,7 @@
             <Panel>
               <StackPanel IsVisible="{Binding !HasCurrent}" Spacing="10" Margin="0,40,0,0" HorizontalAlignment="Center">
                 <PathIcon Data="{StaticResource I.Image}" Width="34" Height="34" Foreground="{DynamicResource T.TextOff}" />
-                <TextBlock Text="Click an image to see its information." Foreground="{DynamicResource T.TextTer}"
+                <TextBlock Text="{l:Tr 'Click an image to see its information.'}" Foreground="{DynamicResource T.TextTer}"
                            TextWrapping="Wrap" TextAlignment="Center" MaxWidth="200" />
               </StackPanel>
               <StackPanel IsVisible="{Binding HasCurrent}" Spacing="12">
@@ -794,28 +803,28 @@
                 <!-- Rating and favorite (applied to the whole selection) -->
                 <Border Classes="sidecard" Padding="8,4">
                   <StackPanel Orientation="Horizontal">
-                    <Button Classes="star" ToolTip.Tip="1 star (key 1)" Command="{Binding SetRatingCommand}" CommandParameter="1"
+                    <Button Classes="star" ToolTip.Tip="{l:Tr '1 star (key 1)'}" Command="{Binding SetRatingCommand}" CommandParameter="1"
                             Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=1}">
                       <PathIcon Data="{StaticResource I.Star}" />
                     </Button>
-                    <Button Classes="star" ToolTip.Tip="2 stars (key 2)" Command="{Binding SetRatingCommand}" CommandParameter="2"
+                    <Button Classes="star" ToolTip.Tip="{l:Tr '2 stars (key 2)'}" Command="{Binding SetRatingCommand}" CommandParameter="2"
                             Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=2}">
                       <PathIcon Data="{StaticResource I.Star}" />
                     </Button>
-                    <Button Classes="star" ToolTip.Tip="3 stars (key 3)" Command="{Binding SetRatingCommand}" CommandParameter="3"
+                    <Button Classes="star" ToolTip.Tip="{l:Tr '3 stars (key 3)'}" Command="{Binding SetRatingCommand}" CommandParameter="3"
                             Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=3}">
                       <PathIcon Data="{StaticResource I.Star}" />
                     </Button>
-                    <Button Classes="star" ToolTip.Tip="4 stars (key 4)" Command="{Binding SetRatingCommand}" CommandParameter="4"
+                    <Button Classes="star" ToolTip.Tip="{l:Tr '4 stars (key 4)'}" Command="{Binding SetRatingCommand}" CommandParameter="4"
                             Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=4}">
                       <PathIcon Data="{StaticResource I.Star}" />
                     </Button>
-                    <Button Classes="star" ToolTip.Tip="5 stars (key 5)" Command="{Binding SetRatingCommand}" CommandParameter="5"
+                    <Button Classes="star" ToolTip.Tip="{l:Tr '5 stars (key 5)'}" Command="{Binding SetRatingCommand}" CommandParameter="5"
                             Foreground="{Binding Current.Rating, Converter={StaticResource StarBrush}, ConverterParameter=5}">
                       <PathIcon Data="{StaticResource I.Star}" />
                     </Button>
                     <Border Classes="divider" Height="18" Margin="8,0" />
-                    <Button Classes="star" ToolTip.Tip="Favorite (key F)" Command="{Binding ToggleFavoriteCommand}"
+                    <Button Classes="star" ToolTip.Tip="{l:Tr 'Favorite (key F)'}" Command="{Binding ToggleFavoriteCommand}"
                             Foreground="{Binding Current.IsFavorite, Converter={StaticResource FavoriteBrush}}">
                       <PathIcon Data="{StaticResource I.Heart}" />
                     </Button>
@@ -839,20 +848,20 @@
                         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                       </Style>
                     </Grid.Styles>
-                    <TextBlock Classes="key" Text="Format" />
+                    <TextBlock Classes="key" Text="{l:Tr 'Format'}" />
                     <TextBlock Classes="val" Grid.Column="1" Text="{Binding Current.Format}" />
-                    <TextBlock Classes="key" Grid.Row="1" Text="Size" />
+                    <TextBlock Classes="key" Grid.Row="1" Text="{l:Tr 'Size'}" />
                     <TextBlock Classes="val" Grid.Row="1" Grid.Column="1" Text="{Binding Current.SizeText}" />
-                    <TextBlock Classes="key" Grid.Row="2" Text="Dimensions" />
+                    <TextBlock Classes="key" Grid.Row="2" Text="{l:Tr 'Dimensions'}" />
                     <TextBlock Classes="val" Grid.Row="2" Grid.Column="1" Text="{Binding Current.Dimensions, FallbackValue='…', TargetNullValue='…'}" />
-                    <TextBlock Classes="key" Grid.Row="3" Text="Modified" />
+                    <TextBlock Classes="key" Grid.Row="3" Text="{l:Tr 'Modified'}" />
                     <TextBlock Classes="val" Grid.Row="3" Grid.Column="1" Text="{Binding Current.Modified, StringFormat='{}{0:d MMM yyyy, HH:mm}'}" />
                   </Grid>
                 </Border>
 
                 <!-- Tags -->
                 <StackPanel Spacing="6">
-                  <TextBlock Classes="caps" Text="Tags" />
+                  <TextBlock Classes="caps" Text="{l:Tr 'Tags'}" />
                   <ItemsControl ItemsSource="{Binding Current.Tags}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -863,7 +872,7 @@
                           <StackPanel Orientation="Horizontal" Spacing="4">
                             <PathIcon Data="{StaticResource I.Tag}" Width="10" Height="10" Foreground="{DynamicResource T.Accent}" />
                             <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" />
-                            <Button Padding="5,3" Background="Transparent" ToolTip.Tip="Remove tag"
+                            <Button Padding="5,3" Background="Transparent" ToolTip.Tip="{l:Tr 'Remove tag'}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveTagCommand}"
                                     CommandParameter="{Binding}">
                               <PathIcon Data="{StaticResource I.Close}" Width="8" Height="8" />
@@ -873,7 +882,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBox Text="{Binding NewTag}" Watermark="Add a tag and press Enter" FontSize="12">
+                  <TextBox Text="{Binding NewTag}" Watermark="{l:Tr 'Add a tag and press Enter'}" FontSize="12">
                     <TextBox.KeyBindings>
                       <KeyBinding Gesture="Enter" Command="{Binding AddTagCommand}" />
                     </TextBox.KeyBindings>
@@ -881,16 +890,16 @@
                 </StackPanel>
 
                 <UniformGrid Columns="2" Margin="0,2,0,0">
-                  <Button Classes="side-action" Command="{Binding OpenCurrentCommand}" ToolTip.Tip="Open in the viewer (Enter)" Margin="0,0,4,0">
+                  <Button Classes="side-action" Command="{Binding OpenCurrentCommand}" ToolTip.Tip="{l:Tr 'Open in the viewer (Enter)'}" Margin="0,0,4,0">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <PathIcon Data="{StaticResource I.OpenImage}" />
-                      <TextBlock Text="Open" />
+                      <TextBlock Text="{l:Tr 'Open'}" />
                     </StackPanel>
                   </Button>
-                  <Button Classes="side-action" Command="{Binding RevealCurrentCommand}" ToolTip.Tip="Show in folder" Margin="4,0,0,0">
+                  <Button Classes="side-action" Command="{Binding RevealCurrentCommand}" ToolTip.Tip="{l:Tr 'Show in folder'}" Margin="4,0,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <PathIcon Data="{StaticResource I.FolderOpen}" />
-                      <TextBlock Text="Folder" />
+                      <TextBlock Text="{l:Tr 'Folder'}" />
                     </StackPanel>
                   </Button>
                 </UniformGrid>
@@ -933,7 +942,7 @@
             <ComboBox Classes="chip" ItemsSource="{Binding SizeFilterOptions}" SelectedIndex="{Binding SizeFilter}" Width="168" />
             <ComboBox Classes="chip" ItemsSource="{Binding ShapeFilterOptions}" SelectedIndex="{Binding ShapeFilter}" Width="170" />
             <Button Classes="icon flat" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilters}"
-                    ToolTip.Tip="Clear filters" AutomationProperties.Name="Clear filters">
+                    ToolTip.Tip="{l:Tr 'Clear filters'}" AutomationProperties.Name="Clear filters">
               <PathIcon Data="{StaticResource I.Close}" />
             </Button>
           </WrapPanel>
@@ -941,11 +950,11 @@
         <Border Grid.Column="1" Classes="pill" Padding="6" VerticalAlignment="Top" Margin="12,0,0,0">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <PathIcon Data="{StaticResource I.Sort}" Width="14" Height="14" Foreground="{DynamicResource T.TextSec}"
-                      Margin="8,0,2,0" ToolTip.Tip="Sort" />
+                      Margin="8,0,2,0" ToolTip.Tip="{l:Tr 'Sort'}" />
             <ComboBox Classes="chip" ItemsSource="{Binding SortOptions}" SelectedIndex="{Binding SortIndex}" MinWidth="210"
-                      ToolTip.Tip="Sort" AutomationProperties.Name="Sort" />
+                      ToolTip.Tip="{l:Tr 'Sort'}" AutomationProperties.Name="Sort" />
             <ToggleButton Classes="icon flat" IsChecked="{Binding GroupByMonth}" IsEnabled="{Binding CanGroup}"
-                          ToolTip.Tip="Group: headers by month (when sorting by date) or by folder"
+                          ToolTip.Tip="{l:Tr 'Group: headers by month (when sorting by date) or by folder'}"
                           AutomationProperties.Name="Group">
               <PathIcon Data="{StaticResource I.Group}" />
             </ToggleButton>
@@ -960,11 +969,11 @@
           <TextBlock Text="{Binding DuplicatesSummary}" VerticalAlignment="Center" Foreground="#F2C94C" TextWrapping="Wrap" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <Button Classes="icon" Command="{Binding SelectDuplicateCopiesCommand}"
-                    ToolTip.Tip="Select the extra copies (all except the highest resolution one in each group)"
+                    ToolTip.Tip="{l:Tr 'Select the extra copies (all except the highest resolution one in each group)'}"
                     AutomationProperties.Name="Select extra copies">
               <PathIcon Data="{StaticResource I.SelectAll}" />
             </Button>
-            <Button Classes="icon" Command="{Binding ExitDuplicatesCommand}" ToolTip.Tip="Exit duplicates"
+            <Button Classes="icon" Command="{Binding ExitDuplicatesCommand}" ToolTip.Tip="{l:Tr 'Exit duplicates'}"
                     AutomationProperties.Name="Exit duplicates">
               <PathIcon Data="{StaticResource I.Exit}" />
             </Button>
@@ -981,18 +990,18 @@
         <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource T.AccentSoft}" HorizontalAlignment="Center">
           <PathIcon Data="{StaticResource I.Search}" Width="24" Height="24" Foreground="{DynamicResource T.Accent}" />
         </Border>
-        <TextBlock Text="Nothing here" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
-        <TextBlock Text="No images match this filter." Foreground="{DynamicResource T.TextTer}"
+        <TextBlock Text="{l:Tr 'Nothing here'}" Classes="brand" FontSize="22" HorizontalAlignment="Center" />
+        <TextBlock Text="{l:Tr 'No images match this filter.'}" Foreground="{DynamicResource T.TextTer}"
                    HorizontalAlignment="Center" />
         <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding ClearFiltersCommand}"
-                IsVisible="{Binding HasActiveFilters}" Content="Clear filters" />
+                IsVisible="{Binding HasActiveFilters}" Content="{l:Tr 'Clear filters'}" />
       </StackPanel>
 
       <!-- Selection dock: floats at the bottom, centered, and slides in -->
       <Viewbox Grid.Row="2" Classes="dock" StretchDirection="DownOnly" Stretch="Uniform" IsVisible="{Binding HasSelection}"
                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,18">
       <Viewbox.RenderTransform><TranslateTransform /></Viewbox.RenderTransform>
-      <Border Classes="selbar dockbar" x:Name="SelectionBar">
+      <Border Classes="selbar dockbar" x:Name="SelectionBar" Classes.glass="{Binding TranslucentSelectionBar}">
         <StackPanel Orientation="Horizontal" Spacing="4">
           <StackPanel.Styles>
             <Style Selector="StackPanel > Border.divider">
@@ -1007,82 +1016,82 @@
           </Border>
           <Border Classes="divider" />
             <!-- Transform -->
-            <Button Classes="icon" ToolTip.Tip="Rotate 90° left" AutomationProperties.Name="Rotate left"
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Rotate 90° left'}" AutomationProperties.Name="Rotate left"
                     Command="{Binding AskRotateCommand}" CommandParameter="left">
               <PathIcon Data="{StaticResource I.RotateLeft}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="Rotate 90° right" AutomationProperties.Name="Rotate right"
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Rotate 90° right'}" AutomationProperties.Name="Rotate right"
                     Command="{Binding AskRotateCommand}" CommandParameter="right">
               <PathIcon Data="{StaticResource I.RotateRight}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="Create resized copies" AutomationProperties.Name="Resize"
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Create resized copies'}" AutomationProperties.Name="Resize"
                     Command="{Binding OpenResizeCommand}">
               <PathIcon Data="{StaticResource I.Resize}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="Edit: crop and adjust (one image)" AutomationProperties.Name="Edit"
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Edit: crop and adjust (one image)'}" AutomationProperties.Name="Edit"
                     Command="{Binding OpenEditorCommand}">
               <PathIcon Data="{StaticResource I.Edit}" />
             </Button>
             <Border Classes="divider" />
             <!-- Organize -->
-            <Button Classes="icon" ToolTip.Tip="Rename (F2)" AutomationProperties.Name="Rename" Command="{Binding OpenRenameCommand}">
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Rename (F2)'}" AutomationProperties.Name="Rename" Command="{Binding OpenRenameCommand}">
               <PathIcon Data="{StaticResource I.Rename}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="Move to a folder" AutomationProperties.Name="Move to folder" Command="{Binding MoveToFolderCommand}">
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Move to a folder'}" AutomationProperties.Name="Move to folder" Command="{Binding MoveToFolderCommand}">
               <PathIcon Data="{StaticResource I.Move}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="Album: add, create or remove" AutomationProperties.Name="Album" Click="OnAlbumMenuClick">
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Album: add, create or remove'}" AutomationProperties.Name="Album" Click="OnAlbumMenuClick">
               <PathIcon Data="{StaticResource I.Album}" />
             </Button>
             <Border Classes="divider" />
             <!-- View and analyze -->
-            <Button Classes="icon" ToolTip.Tip="Compare two images side by side (select exactly 2)" AutomationProperties.Name="Compare"
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Compare two images side by side (select exactly 2)'}" AutomationProperties.Name="Compare"
                     Command="{Binding CompareCommand}">
               <PathIcon Data="{StaticResource I.Compare}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="Slideshow" AutomationProperties.Name="Slideshow" Command="{Binding StartSlideshowCommand}">
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Slideshow'}" AutomationProperties.Name="Slideshow" Command="{Binding StartSlideshowCommand}">
               <PathIcon Data="{StaticResource I.Play}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="Analyze: header and metadata; with dev mode, hidden data too" AutomationProperties.Name="Analyze"
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'Analyze: header and metadata; with dev mode, hidden data too'}" AutomationProperties.Name="Analyze"
                     Command="{Binding AnalyzeCommand}">
               <PathIcon Data="{StaticResource I.Analyze}" />
             </Button>
-            <Button Classes="icon" ToolTip.Tip="More options" AutomationProperties.Name="More options">
+            <Button Classes="icon" ToolTip.Tip="{l:Tr 'More options'}" AutomationProperties.Name="More options">
               <PathIcon Data="{StaticResource I.More}" />
               <Button.Flyout>
                 <MenuFlyout>
-                  <MenuItem Header="Copy (Ctrl+C)" Command="{Binding CopyToClipboardCommand}">
+                  <MenuItem Header="{l:Tr 'Copy (Ctrl+C)'}" Command="{Binding CopyToClipboardCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Copy}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="Export to folder or ZIP…" Command="{Binding OpenExportCommand}">
+                  <MenuItem Header="{l:Tr 'Export to folder or ZIP…'}" Command="{Binding OpenExportCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Export}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="Print…" Command="{Binding PrintCommand}">
+                  <MenuItem Header="{l:Tr 'Print…'}" Command="{Binding PrintCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Print}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="Clean metadata (privacy)…" Command="{Binding AskStripCommand}">
+                  <MenuItem Header="{l:Tr 'Clean metadata (privacy)…'}" Command="{Binding AskStripCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Shield}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="Find duplicates" Command="{Binding FindDuplicatesCommand}">
+                  <MenuItem Header="{l:Tr 'Find duplicates'}" Command="{Binding FindDuplicatesCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Duplicates}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
-                  <MenuItem Header="View on map" Command="{Binding ShowOnMapCommand}">
+                  <MenuItem Header="{l:Tr 'View on map'}" Command="{Binding ShowOnMapCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Map}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
                 </MenuFlyout>
               </Button.Flyout>
             </Button>
             <Border Classes="divider" />
-            <Button Classes="icon danger" ToolTip.Tip="Eliminar: enviar a la papelera (Supr)" AutomationProperties.Name="Delete"
+            <Button Classes="icon danger" ToolTip.Tip="{l:Tr 'Delete: send to the recycle bin (Del)'}" AutomationProperties.Name="Delete"
                     Command="{Binding AskDeleteCommand}">
               <PathIcon Data="{StaticResource I.Delete}" />
             </Button>
           <Border Classes="divider" />
-          <Button Classes="icon flat" ToolTip.Tip="Select all (Ctrl+A)" AutomationProperties.Name="Select all"
+          <Button Classes="icon flat" ToolTip.Tip="{l:Tr 'Select all (Ctrl+A)'}" AutomationProperties.Name="Select all"
                   Command="{Binding SelectAllCommand}">
             <PathIcon Data="{StaticResource I.SelectAll}" />
           </Button>
-          <Button Classes="icon flat" ToolTip.Tip="Clear selection (Esc)" AutomationProperties.Name="Clear selection"
+          <Button Classes="icon flat" ToolTip.Tip="{l:Tr 'Clear selection (Esc)'}" AutomationProperties.Name="Clear selection"
                   Command="{Binding ClearSelectionCommand}">
             <PathIcon Data="{StaticResource I.Close}" />
           </Button>
@@ -1150,11 +1159,11 @@
       <vlc:VideoView Grid.Row="1" x:Name="VideoView" Margin="88,20,88,24" IsVisible="False" />
 
       <Button Grid.Row="1" Classes="hud nav" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0"
-              Command="{Binding PreviousCommand}" AutomationProperties.Name="Previous image" ToolTip.Tip="Previous (←)">
+              Command="{Binding PreviousCommand}" AutomationProperties.Name="Previous image" ToolTip.Tip="{l:Tr 'Previous (←)'}">
         <PathIcon Data="{StaticResource I.ChevronLeft}" />
       </Button>
       <Button Grid.Row="1" Classes="hud nav" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="14,0"
-              Command="{Binding NextCommand}" AutomationProperties.Name="Next image" ToolTip.Tip="Next (→)">
+              Command="{Binding NextCommand}" AutomationProperties.Name="Next image" ToolTip.Tip="{l:Tr 'Next (→)'}">
         <PathIcon Data="{StaticResource I.ChevronRight}" />
       </Button>
 
@@ -1175,22 +1184,22 @@
         <Border Grid.Column="1" Classes="glass" Padding="5">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <ToggleButton Classes="hud" IsChecked="{Binding IsSlideshow}"
-                          ToolTip.Tip="Slideshow: advance the images automatically (Space)" AutomationProperties.Name="Slideshow">
+                          ToolTip.Tip="{l:Tr 'Slideshow: advance the images automatically (Space)'}" AutomationProperties.Name="Slideshow">
               <PathIcon Data="{StaticResource I.Play}" />
             </ToggleButton>
             <ToggleButton Classes="hud" IsChecked="{Binding IsViewerInfoOpen}"
-                          ToolTip.Tip="Photo details (I)" AutomationProperties.Name="Photo details">
+                          ToolTip.Tip="{l:Tr 'Photo details (I)'}" AutomationProperties.Name="Photo details">
               <PathIcon Data="{StaticResource I.Info}" />
             </ToggleButton>
-            <Button Classes="hud" Command="{Binding RevealSelectedCommand}" ToolTip.Tip="Show in folder"
+            <Button Classes="hud" Command="{Binding RevealSelectedCommand}" ToolTip.Tip="{l:Tr 'Show in folder'}"
                     AutomationProperties.Name="Show in folder">
               <PathIcon Data="{StaticResource I.FolderOpen}" />
             </Button>
-            <Button Classes="hud" ToolTip.Tip="Full screen (F11)" Click="OnFullscreenClick" AutomationProperties.Name="Full screen">
+            <Button Classes="hud" ToolTip.Tip="{l:Tr 'Full screen (F11)'}" Click="OnFullscreenClick" AutomationProperties.Name="Full screen">
               <PathIcon Data="{StaticResource I.Fullscreen}" />
             </Button>
             <Border Width="1" Height="20" Background="#26FFFFFF" Margin="4,0" />
-            <Button Classes="hud close" ToolTip.Tip="Close (Esc)" Command="{Binding CloseViewerCommand}" AutomationProperties.Name="Close viewer">
+            <Button Classes="hud close" ToolTip.Tip="{l:Tr 'Close (Esc)'}" Command="{Binding CloseViewerCommand}" AutomationProperties.Name="Close viewer">
               <PathIcon Data="{StaticResource I.Close}" />
             </Button>
           </StackPanel>
@@ -1201,7 +1210,7 @@
       <Border Grid.Row="2" x:Name="VideoControls" IsVisible="False" Classes="glass" Margin="88,0,88,8" Padding="10,6">
         <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
           <Button Classes="hud" x:Name="VideoPlayPause" Click="OnVideoPlayPause"
-                  ToolTip.Tip="Play / pause (Space)" AutomationProperties.Name="Play or pause">
+                  ToolTip.Tip="{l:Tr 'Play / pause (Space)'}" AutomationProperties.Name="Play or pause">
             <PathIcon x:Name="VideoPlayIcon" Data="{StaticResource I.Pause}" />
           </Button>
           <TextBlock Grid.Column="1" x:Name="VideoTime" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
@@ -1210,13 +1219,13 @@
                   AutomationProperties.Name="Video position" />
           <TextBlock Grid.Column="3" x:Name="VideoLength" Text="0:00" FontSize="12" Margin="8,0" VerticalAlignment="Center"
                      Foreground="#C8FFFFFF" FontFeatures="tnum" />
-          <Button Grid.Column="4" Classes="hud" Click="OnVideoMute" ToolTip.Tip="Mute (M)" AutomationProperties.Name="Mute">
+          <Button Grid.Column="4" Classes="hud" Click="OnVideoMute" ToolTip.Tip="{l:Tr 'Mute (M)'}" AutomationProperties.Name="Mute">
             <PathIcon x:Name="VideoVolumeIcon" Data="{StaticResource I.Volume}" />
           </Button>
           <Slider Grid.Column="5" x:Name="VideoVolume" Width="100" Minimum="0" Maximum="100" VerticalAlignment="Center"
                   AutomationProperties.Name="Volume" />
           <Button Grid.Column="6" Classes="hud" Command="{Binding PlaySelectedCommand}" Margin="6,0,0,0"
-                  ToolTip.Tip="Open with the system player" AutomationProperties.Name="Open with the system player">
+                  ToolTip.Tip="{l:Tr 'Open with the system player'}" AutomationProperties.Name="Open with the system player">
             <PathIcon Data="{StaticResource I.OpenImage}" />
           </Button>
         </Grid>
@@ -1250,15 +1259,15 @@
         </Viewbox>
         <Border Grid.Column="1" Classes="glass" Padding="5" HorizontalAlignment="Right" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="2">
-            <Button Classes="hud" Click="OnZoomOut" ToolTip.Tip="Zoom out (wheel)" AutomationProperties.Name="Zoom out">
+            <Button Classes="hud" Click="OnZoomOut" ToolTip.Tip="{l:Tr 'Zoom out (wheel)'}" AutomationProperties.Name="Zoom out">
               <PathIcon Data="{StaticResource I.ZoomOut}" />
             </Button>
-            <TextBlock x:Name="ZoomText" Text="Fit" MinWidth="56" TextAlignment="Center" VerticalAlignment="Center"
+            <TextBlock x:Name="ZoomText" Text="{l:Tr 'Fit'}" MinWidth="56" TextAlignment="Center" VerticalAlignment="Center"
                        FontSize="12" FontFeatures="tnum" Foreground="#D8FFFFFF" />
-            <Button Classes="hud" Click="OnZoomIn" ToolTip.Tip="Zoom in (wheel)" AutomationProperties.Name="Zoom in">
+            <Button Classes="hud" Click="OnZoomIn" ToolTip.Tip="{l:Tr 'Zoom in (wheel)'}" AutomationProperties.Name="Zoom in">
               <PathIcon Data="{StaticResource I.ZoomIn}" />
             </Button>
-            <Button Classes="hud" Click="OnZoomFit" ToolTip.Tip="Fit to window (0)" AutomationProperties.Name="Fit">
+            <Button Classes="hud" Click="OnZoomFit" ToolTip.Tip="{l:Tr 'Fit to window (0)'}" AutomationProperties.Name="Fit">
               <PathIcon Data="{StaticResource I.Fit}" />
             </Button>
           </StackPanel>
@@ -1271,7 +1280,7 @@
         <DockPanel>
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
             <PathIcon Data="{StaticResource I.Info}" Width="13" Height="13" Foreground="{DynamicResource T.Accent}" />
-            <TextBlock Text="PHOTO DETAILS" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.2" Foreground="#B0FFFFFF" />
+            <TextBlock Text="{l:Tr 'PHOTO DETAILS'}" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.2" Foreground="#B0FFFFFF" />
           </StackPanel>
           <ScrollViewer>
             <ItemsControl ItemsSource="{Binding ViewerInfoRows}">
@@ -1303,26 +1312,26 @@
       </Panel>
       <Border Grid.Column="1" Background="{DynamicResource T.Panel}" Padding="18">
         <StackPanel Spacing="10">
-          <TextBlock Text="Edit" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="{l:Tr 'Edit'}" Classes="brand" FontSize="21" />
           <TextBlock Text="{Binding EditorItem.Name}" Foreground="{DynamicResource T.TextSec}" TextTrimming="CharacterEllipsis" />
-          <TextBlock Classes="label" Text="Brightness" />
+          <TextBlock Classes="label" Text="{l:Tr 'Brightness'}" />
           <Slider Minimum="-100" Maximum="100" Value="{Binding EditBrightness}" />
-          <TextBlock Classes="label" Text="Contrast" />
+          <TextBlock Classes="label" Text="{l:Tr 'Contrast'}" />
           <Slider Minimum="-100" Maximum="100" Value="{Binding EditContrast}" />
-          <TextBlock Classes="label" Text="Saturation" />
+          <TextBlock Classes="label" Text="{l:Tr 'Saturation'}" />
           <Slider Minimum="-100" Maximum="100" Value="{Binding EditSaturation}" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="✨ Auto" Command="{Binding AutoAdjustCommand}" ToolTip.Tip="Stretches the range of highlights and shadows" />
-            <Button Content="Reset" Command="{Binding ResetEditsCommand}" />
+            <Button Content="{l:Tr '✨ Auto'}" Command="{Binding AutoAdjustCommand}" ToolTip.Tip="{l:Tr 'Stretches the range of highlights and shadows'}" />
+            <Button Content="{l:Tr 'Reset'}" Command="{Binding ResetEditsCommand}" />
           </StackPanel>
-          <TextBlock Classes="label" Text="Crop: drag over the image" />
+          <TextBlock Classes="label" Text="{l:Tr 'Crop: drag over the image'}" />
           <ComboBox ItemsSource="{Binding CropAspects}" SelectedIndex="{Binding CropAspectIndex}" HorizontalAlignment="Stretch" />
-          <Button Content="Remove crop" Command="{Binding ClearCropCommand}" />
-          <TextBlock Text="Saved as a new copy («name (edited)»); the original doesn't change."
+          <Button Content="{l:Tr 'Remove crop'}" Command="{Binding ClearCropCommand}" />
+          <TextBlock Text="{l:Tr 'Saved as a new copy («name (edited)»); the original doesn\'t change.'}"
                      Foreground="{DynamicResource T.TextTer}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button Content="Cancel" Command="{Binding CloseEditorCommand}" />
-            <Button Content="Save copy" Classes="accent" Command="{Binding SaveEditCommand}" />
+            <Button Content="{l:Tr 'Cancel'}" Command="{Binding CloseEditorCommand}" />
+            <Button Content="{l:Tr 'Save copy'}" Classes="accent" Command="{Binding SaveEditCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -1331,10 +1340,10 @@
     <!-- Compare two images: synchronized zoom and pan -->
     <Grid Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsCompareOpen}" Background="{DynamicResource T.Overlay}"
           RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*" PointerWheelChanged="OnCompareWheel">
-      <TextBlock Grid.ColumnSpan="2" Text="Compare · wheel to zoom both, drag to pan them"
+      <TextBlock Grid.ColumnSpan="2" Text="{l:Tr 'Compare · wheel to zoom both, drag to pan them'}"
                  Foreground="{DynamicResource T.TextSec}" Margin="20,16" />
       <Button Grid.Column="1" Classes="round icon" HorizontalAlignment="Right" Margin="12" Command="{Binding CloseCompareCommand}"
-              AutomationProperties.Name="Close comparison" ToolTip.Tip="Close (Esc)">
+              AutomationProperties.Name="Close comparison" ToolTip.Tip="{l:Tr 'Close (Esc)'}">
         <PathIcon Data="{StaticResource I.Close}" />
       </Button>
       <Border Grid.Row="1" Grid.Column="0" ClipToBounds="True" Margin="16,0,8,0" Background="Transparent"

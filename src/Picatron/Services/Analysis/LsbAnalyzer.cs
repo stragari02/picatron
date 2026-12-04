@@ -20,24 +20,24 @@ internal static class LsbAnalyzer
         var empty = Array.Empty<(string, double, double)>();
         if (r.IsLossy)
             return new LsbReport(false,
-                "Doesn't apply to the pixels: it's a lossy format. Compression alters the low bits, so " +
-                "JPEG steganography is done in the DCT coefficients; that analysis appears further below.",
+                L.T("Doesn't apply to the pixels: it's a lossy format. Compression alters the low bits, so ") +
+                L.T("JPEG steganography is done in the DCT coefficients; that analysis appears further below."),
                 0, 0, empty, Array.Empty<LsbVariant>());
 
         using var codec = SKCodec.Create(path);
         if (codec is null)
-            return new LsbReport(false, "The image couldn't be decoded.", 0, 0, empty, Array.Empty<LsbVariant>());
+            return new LsbReport(false, L.T("The image couldn't be decoded."), 0, 0, empty, Array.Empty<LsbVariant>());
 
         int w = codec.Info.Width, h = codec.Info.Height;
         if ((long)w * h > MaxPixels)
-            return new LsbReport(false, $"Image too large for the analysis ({w}×{h}).", w, h, empty, Array.Empty<LsbVariant>());
+            return new LsbReport(false, L.F($"Image too large for the analysis ({w}×{h})."), w, h, empty, Array.Empty<LsbVariant>());
 
         // Not premultiplied: premultiplied alpha would change the RGB values of semi-transparent pixels.
         var info = new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         using var bitmap = new SKBitmap(info);
         var result = codec.GetPixels(info, bitmap.GetPixels());
         if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
-            return new LsbReport(false, $"The image couldn't be decoded ({result}).", w, h, empty, Array.Empty<LsbVariant>());
+            return new LsbReport(false, L.F($"The image couldn't be decoded ({result})."), w, h, empty, Array.Empty<LsbVariant>());
 
         var px = bitmap.GetPixelSpan(); // no copy: it can take hundreds of MB
         ct.ThrowIfCancellationRequested();
@@ -49,10 +49,10 @@ internal static class LsbAnalyzer
         var variants = new List<LsbVariant>
         {
             Extract("RGB", px, [0, 1, 2], msbFirst: true),
-            Extract("RGB (low bit first)", px, [0, 1, 2], msbFirst: false),
-            Extract("R only", px, [0], msbFirst: true),
-            Extract("G only", px, [1], msbFirst: true),
-            Extract("B only", px, [2], msbFirst: true),
+            Extract(L.T("RGB (low bit first)"), px, [0, 1, 2], msbFirst: false),
+            Extract(L.T("R only"), px, [0], msbFirst: true),
+            Extract(L.T("G only"), px, [1], msbFirst: true),
+            Extract(L.T("B only"), px, [2], msbFirst: true),
             Extract("BGR", px, [2, 1, 0], msbFirst: true),
         };
         if (hasAlpha) variants.Add(Extract("RGBA", px, [0, 1, 2, 3], msbFirst: true));
@@ -66,8 +66,8 @@ internal static class LsbAnalyzer
 
         AddFindings(r, variants, chi);
         var note = r.Format == "GIF"
-            ? "GIF uses a palette: messages usually go in the color indices or the palette, not just in the RGB pixels."
-            : "The first 64 KB that can be extracted from the low bits are analyzed, walking the pixels by rows.";
+            ? L.T("GIF uses a palette: messages usually go in the color indices or the palette, not just in the RGB pixels.")
+            : L.T("The first 64 KB that can be extracted from the low bits are analyzed, walking the pixels by rows.");
         return new LsbReport(true, note, w, h, chi, variants);
     }
 
@@ -132,7 +132,7 @@ internal static class LsbAnalyzer
     {
         if (d.Length < 8) return null;
         if (d.StartsWith("PK\u0003\u0004"u8)) return "ZIP";
-        if (d.StartsWith("MZ"u8)) return "Windows executable (MZ)";
+        if (d.StartsWith("MZ"u8)) return L.T("Windows executable (MZ)");
         if (d.StartsWith("%PDF"u8)) return "PDF";
         if (d.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47 })) return "PNG";
         if (d.StartsWith(new byte[] { 0xFF, 0xD8, 0xFF })) return "JPEG";
@@ -224,24 +224,24 @@ internal static class LsbAnalyzer
         foreach (var v in variants)
         {
             if (v.Signature is { } sig)
-                r.Findings.Add(new Finding(Severity.Danger, "File hidden in the low bits (LSB)",
-                    $"The LSBs ({v.Name}) start with the signature of a {sig}."));
+                r.Findings.Add(new Finding(Severity.Danger, L.T("File hidden in the low bits (LSB)"),
+                    L.F($"The LSBs ({v.Name}) start with the signature of a {sig}.")));
             if (v.LengthPrefixedText is { } text)
-                r.Findings.Add(new Finding(Severity.Danger, "Hidden message in the low bits (LSB)",
-                    $"Variant {v.Name}, length-prefixed: «{Shorten(text)}»"));
+                r.Findings.Add(new Finding(Severity.Danger, L.T("Hidden message in the low bits (LSB)"),
+                    L.F($"Variant {v.Name}, length-prefixed: «{Shorten(text)}»")));
             else if (v.Strings.FirstOrDefault(s => s.Length >= 16) is { } s)
-                r.Findings.Add(new Finding(Severity.Danger, "Readable text in the low bits (LSB)",
-                    $"Variant {v.Name}: «{Shorten(s)}»"));
+                r.Findings.Add(new Finding(Severity.Danger, L.T("Readable text in the low bits (LSB)"),
+                    L.F($"Variant {v.Name}: «{Shorten(s)}»")));
             else if (v.PrintableRatio > 0.85)
-                r.Findings.Add(new Finding(Severity.Warning, "Low bits that look like text",
-                    $"Variant {v.Name}: {v.PrintableRatio:P0} of the first extracted bytes are printable characters."));
+                r.Findings.Add(new Finding(Severity.Warning, L.T("Low bits that look like text"),
+                    L.F($"Variant {v.Name}: {v.PrintableRatio:P0} of the first extracted bytes are printable characters.")));
         }
 
         int suspicious = chi.Count(c => c.PStart > 0.95);
         if (suspicious >= 2)
-            r.Findings.Add(new Finding(Severity.Warning, "Statistical sign of LSB (chi-square)",
-                $"In {suspicious} channels, the start of the image has almost equal value pairs (p > 0.95). " +
-                "That's what happens when data is embedded in the LSBs. It's a sign, not proof: some images trigger it with nothing inside."));
+            r.Findings.Add(new Finding(Severity.Warning, L.T("Statistical sign of LSB (chi-square)"),
+                L.F($"In {suspicious} channels, the start of the image has almost equal value pairs (p > 0.95). ") +
+                L.T("That's what happens when data is embedded in the LSBs. It's a sign, not proof: some images trigger it with nothing inside.")));
     }
 
     private static string Shorten(string s) => s.Length <= 100 ? s : s[..100] + "…";

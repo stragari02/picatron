@@ -91,7 +91,7 @@ public partial class ImageItemViewModel : ObservableObject
     {
         if (Dimensions is not null) return;
         var size = await Task.Run(() => ThumbnailLoader.ReadSize(Path));
-        Dimensions = size is { } s ? $"{s.Width} × {s.Height} px" : "Unknown";
+        Dimensions = size is { } s ? $"{s.Width} × {s.Height} px" : L.T("Unknown");
     }
 
     [ObservableProperty]

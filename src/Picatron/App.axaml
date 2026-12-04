@@ -2,7 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Picatron.App"
              RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <!-- Pacifico (SIL OFL 1.1; see Assets/Pacifico/OFL.txt): brand font for window titles and headings -->
+    <FontFamily x:Key="BrandFont">avares://Picatron/Assets/Pacifico#Pacifico</FontFamily>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
+    <Style Selector="TextBlock.brand">
+      <Setter Property="FontFamily" Value="{StaticResource BrandFont}" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
   </Application.Styles>
 </Application>

@@ -48,6 +48,11 @@ public partial class MainWindow : Window
                 Gallery.InvalidateLayout();
             };
             RestoreWindowState(vm.Settings);
+            vm.RestartRequested += () =>
+            {
+                _restart = true;
+                Close();
+            };
         };
         Closing += (_, _) =>
         {
@@ -59,7 +64,15 @@ public partial class MainWindow : Window
             DisposeVideo();
             vm.Shutdown();
         };
+        // After closing (index and preferences already saved), a new Picatron opens: e.g. to change the language.
+        Closed += (_, _) =>
+        {
+            if (_restart && Environment.ProcessPath is { } exe)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false });
+        };
     }
+
+    private bool _restart;
 
     private void RestoreWindowState(Services.AppSettings s)
     {
@@ -203,27 +216,27 @@ public partial class MainWindow : Window
         var menu = new ContextMenu();
         if (n == 1)
         {
-            menu.Items.Add(WithIcon(Item("Open", async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
-            menu.Items.Add(WithIcon(Item("Show in folder", () => Services.SystemExplorer.Reveal(item.Path)), "I.FolderOpen"));
+            menu.Items.Add(WithIcon(Item(L.T("Open"), async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
+            menu.Items.Add(WithIcon(Item(L.T("Show in folder"), () => Services.SystemExplorer.Reveal(item.Path)), "I.FolderOpen"));
             menu.Items.Add(new Separator());
         }
-        menu.Items.Add(WithIcon(Item("Rotate left", () => vm.AskRotateCommand.Execute("left")), "I.RotateLeft"));
-        menu.Items.Add(WithIcon(Item("Rotate right", () => vm.AskRotateCommand.Execute("right")), "I.RotateRight"));
-        menu.Items.Add(WithIcon(Item("Create resized copies…", () => vm.OpenResizeCommand.Execute(null)), "I.Resize"));
-        if (n == 1) menu.Items.Add(WithIcon(Item("Edit…", () => vm.OpenEditorCommand.Execute(null)), "I.Edit"));
-        menu.Items.Add(WithIcon(Item(n == 1 ? "Rename…" : "Batch rename…", () => vm.OpenRenameCommand.Execute(null)), "I.Rename"));
-        menu.Items.Add(WithIcon(Item("Move to folder…", () => vm.MoveToFolderCommand.Execute(null)), "I.Move"));
-        var album = WithIcon(new MenuItem { Header = "Album" }, "I.Album");
+        menu.Items.Add(WithIcon(Item(L.T("Rotate left"), () => vm.AskRotateCommand.Execute("left")), "I.RotateLeft"));
+        menu.Items.Add(WithIcon(Item(L.T("Rotate right"), () => vm.AskRotateCommand.Execute("right")), "I.RotateRight"));
+        menu.Items.Add(WithIcon(Item(L.T("Create resized copies…"), () => vm.OpenResizeCommand.Execute(null)), "I.Resize"));
+        if (n == 1) menu.Items.Add(WithIcon(Item(L.T("Edit…"), () => vm.OpenEditorCommand.Execute(null)), "I.Edit"));
+        menu.Items.Add(WithIcon(Item(n == 1 ? L.T("Rename…") : L.T("Batch rename…"), () => vm.OpenRenameCommand.Execute(null)), "I.Rename"));
+        menu.Items.Add(WithIcon(Item(L.T("Move to folder…"), () => vm.MoveToFolderCommand.Execute(null)), "I.Move"));
+        var album = WithIcon(new MenuItem { Header = L.T("Album") }, "I.Album");
         foreach (var entry in AlbumMenuItems(vm)) album.Items.Add(entry);
         menu.Items.Add(album);
-        menu.Items.Add(WithIcon(Item(vm.DevMode ? "Analyze (dev mode)" : "Analyze", () => vm.AnalyzeCommand.Execute(null)), "I.Analyze"));
+        menu.Items.Add(WithIcon(Item(vm.DevMode ? L.T("Analyze (dev mode)") : L.T("Analyze"), () => vm.AnalyzeCommand.Execute(null)), "I.Analyze"));
         menu.Items.Add(new Separator());
-        menu.Items.Add(WithIcon(Item("Copy", async () => await vm.CopyToClipboardCommand.ExecuteAsync(null)), "I.Copy"));
-        menu.Items.Add(WithIcon(Item("Export…", () => vm.OpenExportCommand.Execute(null)), "I.Export"));
-        menu.Items.Add(WithIcon(Item("Print…", () => vm.PrintCommand.Execute(null)), "I.Print"));
-        menu.Items.Add(WithIcon(Item("Clean metadata…", () => vm.AskStripCommand.Execute(null)), "I.Shield"));
+        menu.Items.Add(WithIcon(Item(L.T("Copy"), async () => await vm.CopyToClipboardCommand.ExecuteAsync(null)), "I.Copy"));
+        menu.Items.Add(WithIcon(Item(L.T("Export…"), () => vm.OpenExportCommand.Execute(null)), "I.Export"));
+        menu.Items.Add(WithIcon(Item(L.T("Print…"), () => vm.PrintCommand.Execute(null)), "I.Print"));
+        menu.Items.Add(WithIcon(Item(L.T("Clean metadata…"), () => vm.AskStripCommand.Execute(null)), "I.Shield"));
         menu.Items.Add(new Separator());
-        menu.Items.Add(WithIcon(Item(n == 1 ? "Delete" : $"Delete {n} images", () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
+        menu.Items.Add(WithIcon(Item(n == 1 ? L.T("Delete") : L.F($"Delete {n} images"), () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
         menu.Open(card);
         e.Handled = true;
     }
@@ -243,14 +256,14 @@ public partial class MainWindow : Window
         foreach (var album in vm.Albums.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             bool all = selected.All(i => album.Contains(i.Path));
-            var entry = Item(all ? $"✓ Add to «{album.Name}»" : $"Add to «{album.Name}»", () => vm.AddSelectionToAlbum(album));
+            var entry = Item(all ? L.F($"✓ Add to «{album.Name}»") : L.F($"Add to «{album.Name}»"), () => vm.AddSelectionToAlbum(album));
             entry.IsEnabled = !all;
             yield return entry;
         }
         if (vm.Albums.Count > 0) yield return new Separator();
-        yield return Item("New album from the selection…", () => vm.OpenNewAlbumForSelectionCommand.Execute(null));
+        yield return Item(L.T("New album from the selection…"), () => vm.OpenNewAlbumForSelectionCommand.Execute(null));
         if (vm.SelectedCatalog?.Album is { } current && selected.Any(i => current.Contains(i.Path)))
-            yield return Item($"Remove from «{current.Name}»", () => vm.RemoveSelectionFromAlbum(current));
+            yield return Item(L.F($"Remove from «{current.Name}»"), () => vm.RemoveSelectionFromAlbum(current));
     }
 
     /// <summary>Gives a menu entry the same icon as its button (Font Awesome «I.…» resource).</summary>
@@ -404,7 +417,7 @@ public partial class MainWindow : Window
             return g;
         }
         bool identity = _zoom <= 1.001 && _pan == default;
-        ZoomText.Text = _zoom <= 1.001 ? "Fit" : $"{_zoom * 100:0} %";
+        ZoomText.Text = _zoom <= 1.001 ? L.T("Fit") : $"{_zoom * 100:0} %";
         ViewerBrackets.IsVisible = identity;
         ViewerFrame.RenderTransform = identity ? null : Make();
         CompareLeftImage.RenderTransform = identity ? null : Make();

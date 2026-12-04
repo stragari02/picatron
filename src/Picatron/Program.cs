@@ -6,8 +6,12 @@ namespace Picatron;
 internal static class Program
 {
     [STAThread]
-    public static void Main(string[] args) =>
+    public static void Main(string[] args)
+    {
+        // The language goes first: every text (static ones too) is read in it.
+        L.Use(AppSettings.Load().Language);
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
 
     public static AppBuilder BuildAvaloniaApp()
     {

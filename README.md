@@ -42,11 +42,13 @@ Picatron works on your files exactly where they live: no import step, no account
 ## Key Features
 
 **Finding and browsing**
-- Indexes every drive (or only the folders you choose) and skips system, program and dev folders (`Windows`, `AppData`, `node_modules`…).
+- Indexes every drive (or only the folders you choose) and skips system, program and dev folders (`Windows`, `AppData`, `node_modules`…). Your **Pictures and Desktop** folders are loaded first and always visible in the tree.
+- **Plug and browse:** USB sticks, memory cards and portable disks connected while Picatron is open appear in the tree and are indexed on the spot; when unplugged they leave the gallery, and their ratings, tags and albums are kept for next time.
 - **Instant reopen:** a binary index on disk lets the gallery show immediately; only the differences are checked in the background.
 - **Stays in sync:** files copied, renamed or deleted by other programs show up without a manual refresh.
 - Virtualized mosaic gallery that stays smooth with 20,000+ images, plus a monthly timeline, search, filters (date, size, shape) and smart catalogs (recent, screenshots, by year, by format).
 - HEIC, AVIF, TIFF, camera RAW and video thumbnails through the Windows shell; built-in video playback with LibVLC.
+- **English and Spanish** UI (Settings → Language), four color themes and an optional translucent selection bar.
 
 **Organizing**
 - Ratings, favorites, tags and albums. Your notes follow an image when it's renamed or moved.
@@ -108,7 +110,7 @@ flowchart LR
 
 **Data flow at startup**
 1. The splash window shows while `IndexCache` loads `index.bin`, so the gallery opens with the last known state.
-2. `ImageScanner` walks the drives on a background thread and applies only additions, removals and modified files. On the very first run it scans the user's Pictures folder before anything else, so the gallery has content within a second or two.
+2. `ImageScanner` walks the drives on a background thread and applies only additions, removals and modified files. On the very first run it scans the user's Pictures and Desktop folders before anything else, so the gallery has content within a second or two.
 3. `LibraryWatcher` takes over from there. It batches file system events and falls back to a full re-check when Windows reports a buffer overflow.
 4. Thumbnails are decoded on demand, only for cards near the viewport, and released again when they scroll far away.
 
@@ -193,7 +195,7 @@ cd picatron
 dotnet run --project src/Picatron
 ```
 
-No `.env` file, API keys or external services are needed: everything runs locally. On first launch Picatron indexes your Pictures folder first, then the rest of your drives. Settings let you limit indexing to specific folders.
+No `.env` file, API keys or external services are needed: everything runs locally. On first launch Picatron indexes your Pictures and Desktop folders first, then the rest of your drives; drives connected later are picked up automatically. Settings let you limit indexing to specific folders.
 
 **Optional environment variable**
 
@@ -228,7 +230,9 @@ picatron/
 │   │                      #   steganalysis, embedded-content scanner
 │   ├── ViewModels/        # MVVM state; MainWindowViewModel is split into partial classes per area
 │   ├── Views/             # Avalonia XAML: main window, viewer HUD, dialogs, analysis window, splash
-│   └── Assets/            # Font Awesome icon fonts, app icon
+│   ├── Assets/            # Font Awesome icons, Pacifico title font, app icon,
+│   │                      #   i18n/ translations keyed by the English text
+│   └── L.cs               # UI language: L.T("text"), L.F($"{n} images"), {l:Tr 'text'} in XAML
 ├── tests/Picatron.Tests/  # Dependency-free test runner that generates its own test images
 ├── build/                 # Portable ZIP publishing script
 ├── scripts/               # Self-contained multi-platform publishing script
@@ -240,7 +244,7 @@ picatron/
 
 ## Testing & Quality Assurance
 
-**Unit and integration tests:** 16 tests, all passing.
+**Unit and integration tests:** 18 tests, all passing.
 
 ```bash
 dotnet run --project tests/Picatron.Tests
@@ -272,7 +276,7 @@ The custom rules flag `async void` outside event handlers, unbounded `File.ReadA
 1. **CI on GitHub Actions:** build, run tests and Semgrep on every push; attach the portable ZIP to tagged releases automatically.
 2. **Bring the UI test harness into the repo:** turn it into a headless Avalonia test project so UI regressions are caught in CI.
 3. **Cross-platform format support:** decode HEIC and RAW with libheif or LibRaw on macOS and Linux instead of relying on Windows codecs.
-4. **Localization and installer:** move UI strings to resource files (the UI is English-only today), and add an MSIX or Velopack installer with auto-updates.
+4. **More languages and an installer:** the UI already switches between English and Spanish from `Assets/i18n`; next are more languages and an MSIX or Velopack installer with auto-updates.
 
 **Known limitations**
 - HEIC, RAW and video thumbnails depend on the codecs installed on Windows.
@@ -291,6 +295,7 @@ For commercial licensing or any other permission, contact the author.
 
 Third-party components keep their own licenses:
 - Font Awesome Free icons: SIL OFL 1.1 (see `src/Picatron/Assets/FontAwesome/LICENSE.txt`).
+- Pacifico font: SIL OFL 1.1 (see `src/Picatron/Assets/Pacifico/OFL.txt`).
 - LibVLC: LGPL 2.1+.
 
 Feedback, bug reports and ideas are welcome (pull requests are not accepted). Open an issue or reach out:

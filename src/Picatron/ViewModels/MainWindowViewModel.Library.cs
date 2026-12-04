@@ -47,7 +47,7 @@ public partial class MainWindowViewModel
         // Clicking the same star a single image already has removes the rating.
         if (targets.Count == 1 && targets[0].Rating == value) value = 0;
         foreach (var t in targets) { t.Rating = value; StoreNotes(t); }
-        NotesChanged(value == 0 ? $"Rating removed from {Count(targets.Count)}." : $"{new string('★', value)} for {Count(targets.Count)}.");
+        NotesChanged(value == 0 ? L.F($"Rating removed from {Count(targets.Count)}.") : L.F($"{new string('★', value)} for {Count(targets.Count)}."));
     }
 
     [RelayCommand]
@@ -57,12 +57,12 @@ public partial class MainWindowViewModel
         if (targets.Count == 0) return;
         bool value = !targets.All(t => t.IsFavorite);
         foreach (var t in targets) { t.IsFavorite = value; StoreNotes(t); }
-        NotesChanged(value ? $"{Count(targets.Count)} marked as favorite." : $"{Count(targets.Count)} removed from favorites.");
+        NotesChanged(value ? L.F($"{Count(targets.Count)} marked as favorite.") : L.F($"{Count(targets.Count)} removed from favorites."));
     }
 
     [ObservableProperty] private string _newTag = string.Empty;
 
-    public string CurrentTagsText => Current?.Tags is { Count: > 0 } t ? string.Join(", ", t) : "No tags";
+    public string CurrentTagsText => Current?.Tags is { Count: > 0 } t ? string.Join(", ", t) : L.T("No tags");
 
     [RelayCommand]
     private void AddTag()
@@ -79,7 +79,7 @@ public partial class MainWindowViewModel
             StoreNotes(t);
         }
         NewTag = string.Empty;
-        NotesChanged($"Tag(s) «{string.Join(", ", tags)}» added to {Count(targets.Count)}.");
+        NotesChanged(L.F($"Tag(s) «{string.Join(", ", tags)}» added to {Count(targets.Count)}."));
     }
 
     [RelayCommand]
@@ -92,7 +92,7 @@ public partial class MainWindowViewModel
             t.Tags = list.Count > 0 ? list : null;
             StoreNotes(t);
         }
-        NotesChanged($"Tag «{tag}» removed.");
+        NotesChanged(L.F($"Tag «{tag}» removed."));
     }
 
     /// <summary>On rename, move or delete: notes follow the image (or are removed).</summary>

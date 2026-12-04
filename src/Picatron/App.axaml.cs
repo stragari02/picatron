@@ -41,7 +41,7 @@ public partial class App : Application
                     if (e.PropertyName == nameof(MainWindowViewModel.Status)) splash.SetStatus(vm.Status);
                 }
                 vm.PropertyChanged += OnStatus;
-                splash.SetStatus("Reading the image index…");
+                splash.SetStatus(L.T("Reading the image index…"));
                 _ = vm.LoadAsync();
 
                 // At most 10 s: if the first drive is slow (a disk waking up), the gallery opens anyway

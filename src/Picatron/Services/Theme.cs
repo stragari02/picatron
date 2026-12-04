@@ -53,32 +53,32 @@ public static class Theme
 
     public static IReadOnlyList<Palette> All { get; } = new[]
     {
-        new Palette("luna", "Plum Moon",
-            "Moon pink and lavender over a violet night.",
+        new Palette("luna", L.T("Plum Moon"),
+            L.T("Moon pink and lavender over a violet night."),
             Hs("#F5D5E0", "#6667AB", "#7B337E", "#420D4B", "#210635"),
             Hs("#332558", "#2E0F4A", "#250839", "#210635"),
             H("#F5D5E0"), H("#CDB9D8"), H("#A08FBA"), H("#6E5F86"),
             H("#F5D5E0"), H("#210635"), H("#B9BAEB"),
             H("#420D4B"), H("#6667AB"), H("#2A0A3F"), Hs("#6667AB", "#7B337E", "#420D4B")),
 
-        new Palette("fiordo", "Fjord Mist",
-            "Steel, slate and icy water at dawn.",
+        new Palette("fiordo", L.T("Fjord Mist"),
+            L.T("Steel, slate and icy water at dawn."),
             Hs("#5B646B", "#ABAFB5", "#677E8A", "#2C4A52", "#122E34", "#0E1D21"),
             Hs("#22414A", "#183439", "#122A30", "#0E1D21"),
             H("#E6E9EC"), H("#B9BEC4"), H("#8796A0"), H("#566269"),
             H("#ABAFB5"), H("#0E1D21"), H("#A9C3CF"),
             H("#2C4A52"), H("#677E8A"), H("#13282D"), Hs("#ABAFB5", "#677E8A", "#2C4A52")),
 
-        new Palette("ambar", "Amber Sprout",
-            "A golden leaf over deep jade waters.",
+        new Palette("ambar", L.T("Amber Sprout"),
+            L.T("A golden leaf over deep jade waters."),
             Hs("#DAA112", "#809276", "#666E51", "#10383A", "#768886"),
             Hs("#1D5558", "#154245", "#10383A", "#0A2628"),
             H("#F1ECDA"), H("#C6D0BB"), H("#97A694"), H("#5F6F63"),
             H("#DAA112"), H("#10383A"), H("#EBC04A"),
             H("#2C5151"), H("#809276"), H("#0F3436"), Hs("#EBC04A", "#DAA112", "#666E51")),
 
-        new Palette("grulla", "Paper Crane",
-            "Paper cranes under a sand-colored moon, in an indigo night.",
+        new Palette("grulla", L.T("Paper Crane"),
+            L.T("Paper cranes under a sand-colored moon, in an indigo night."),
             Hs("#071739", "#4B6382", "#A4B5C4", "#CDD5DB", "#A68868", "#E3C39D"),
             Hs("#2B4469", "#162B52", "#0D1F45", "#071739"),
             H("#DDE3E8"), H("#A4B5C4"), H("#8296AB"), H("#4E6585"),
@@ -117,6 +117,7 @@ public static class Theme
         B("T.Card", Mix(p.Card, night, 0.45));
         B("T.Chip", A(p.Border, 0x38));
         B("T.Dialog", Mix(p.Surface, p.Card, 0.25));
+        B("T.DialogGlass", A(Mix(p.Surface, p.Card, 0.25), 0x80));
         B("T.Inset", A(Mix(night, Colors.Black, 0.35), 0xE6));
         B("T.Overlay", A(Mix(night, Colors.Black, 0.45), 0xF2));
         B("T.Divider", A(p.Text, 0x22));

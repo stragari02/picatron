@@ -30,15 +30,16 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<ImageItemViewModel> _images = new();
 
     public string PicturesFolder { get; } = ImageScanner.GetPicturesFolder();
-    [ObservableProperty] private string _status = "Looking for images…";
+    public string DesktopFolder { get; } = ImageScanner.GetDesktopFolder();
+    [ObservableProperty] private string _status = L.T("Looking for images…");
 
     // Gallery sizes (column width in px), from smallest to largest.
     private static readonly (string Name, double Width)[] Sizes =
     {
-        ("Small", 150),
+        (L.T("Small"), 150),
         ("Pinterest", 236),
-        ("Medium", 320),
-        ("Large", 520),
+        (L.T("Medium"), 320),
+        (L.T("Large"), 520),
     };
 
     public int MaxSizeLevel => Sizes.Length - 1;
@@ -143,28 +144,28 @@ public partial class MainWindowViewModel : ObservableObject
     private void UpdateStatus()
     {
         OnPropertyChanged(nameof(IsGalleryEmpty));
-        var scanning = _scanningDrive is { } d ? $" · indexing {d}…" : string.Empty;
+        var scanning = _scanningDrive is { } d ? L.F($" · indexing {d}…") : string.Empty;
         if (_all.Count == 0)
         {
-            Status = _scanningDrive is null ? "No images found" : $"Indexing {_scanningDrive}…";
+            Status = _scanningDrive is null ? L.T("No images found") : L.F($"Indexing {_scanningDrive}…");
             return;
         }
 
         if (SelectedCatalog is { IsAlbum: true } album)
         {
             Status = _matchCount == 0
-                ? $"The album «{album.Name}» is empty: right-click an image → Add to album"
-                : $"{_matchCount:N0} images · album «{album.Name}»{scanning}";
+                ? L.F($"The album «{album.Name}» is empty: right-click an image → Add to album")
+                : L.F($"{_matchCount:N0} images · album «{album.Name}»{scanning}");
             return;
         }
 
-        var parts = new List<string> { SelectedFolder?.Name ?? "all drives" };
+        var parts = new List<string> { SelectedFolder?.Name ?? L.T("all drives") };
         if (SelectedCatalog is { IsAll: false, IsHeader: false } c) parts.Add(c.Name);
-        if (HasActiveFilters) parts.Add(string.IsNullOrWhiteSpace(SearchText) ? "with filters" : $"«{SearchText.Trim()}»");
+        if (HasActiveFilters) parts.Add(string.IsNullOrWhiteSpace(SearchText) ? L.T("with filters") : $"«{SearchText.Trim()}»");
         var where = string.Join(" · ", parts);
         Status = _matchCount > Images.Count
-            ? $"Showing {Images.Count:N0} of {_matchCount:N0} images · {where} — choose a subfolder to see the rest{scanning}"
-            : $"{_matchCount:N0} images · {where}{scanning}";
+            ? L.F($"Showing {Images.Count:N0} of {_matchCount:N0} images · {where} — choose a subfolder to see the rest{scanning}")
+            : L.F($"{_matchCount:N0} images · {where}{scanning}");
     }
 
     /// <summary>Rebuilds the catalog list (counters, albums) keeping the selection.</summary>
@@ -210,7 +211,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private bool _isConfirmingDelete;
 
     public string DeleteAlbumPrompt => SelectedCatalog?.Album is { } a
-        ? $"Delete the album «{a.Name}»? The images aren't deleted from disk."
+        ? L.F($"Delete the album «{a.Name}»? The images aren't deleted from disk.")
         : string.Empty;
 
     [RelayCommand]
@@ -228,21 +229,21 @@ public partial class MainWindowViewModel : ObservableObject
         var name = NewAlbumName.Trim();
         if (name.Length == 0)
         {
-            AlbumError = "Enter a name.";
+            AlbumError = L.T("Enter a name.");
             return;
         }
         if (_albums.Any(a => a.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase)))
         {
-            AlbumError = "An album with that name already exists.";
+            AlbumError = L.T("An album with that name already exists.");
             return;
         }
         var snapshot = SnapshotAlbums();
         _albums.Add(new Album { Name = name });
         if (!SaveAlbums()) { _albums.RemoveAt(_albums.Count - 1); return; }
-        PushAlbumUndo($"create the album «{name}»", snapshot);
+        PushAlbumUndo(L.F($"create the album «{name}»"), snapshot);
         IsCreatingAlbum = false;
         RebuildCatalogs();
-        Status = $"Album «{name}» created. Right-click an image → Add to album.";
+        Status = L.F($"Album «{name}» created. Right-click an image → Add to album.");
     }
 
     [RelayCommand]
@@ -271,9 +272,9 @@ public partial class MainWindowViewModel : ObservableObject
         int index = _albums.IndexOf(album);
         _albums.Remove(album);
         if (!SaveAlbums()) { _albums.Insert(index, album); return; }
-        PushAlbumUndo($"delete the album «{album.Name}»", snapshot);
+        PushAlbumUndo(L.F($"delete the album «{album.Name}»"), snapshot);
         RebuildCatalogs(CatalogViewModel.AllKey, reapplyFilter: true);
-        Status = $"Album «{album.Name}» deleted.";
+        Status = L.F($"Album «{album.Name}» deleted.");
     }
 
     private bool SaveAlbums()
@@ -285,7 +286,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Status = $"Couldn't save the albums: {ex.Message}";
+            Status = L.F($"Couldn't save the albums: {ex.Message}");
             return false;
         }
     }

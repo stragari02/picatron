@@ -22,6 +22,25 @@ public partial class MainWindowViewModel
     [ObservableProperty] private string _settingsExcluded = string.Empty;
     [ObservableProperty] private int _settingsRenderIndex; // 0 = CPU, 1 = GPU
     [ObservableProperty] private bool _settingsIncludeVideos;
+    [ObservableProperty] private LanguageOption? _settingsLanguage;
+
+    public IReadOnlyList<LanguageOption> Languages => L.Languages;
+
+    /// <summary>Asks the window to close and open Picatron again (to change the language).</summary>
+    public event Action? RestartRequested;
+
+    /// <summary>Selection bar that lets the photos show through. Applied instantly and saved.</summary>
+    public bool TranslucentSelectionBar
+    {
+        get => Settings.TranslucentSelectionBar;
+        set
+        {
+            if (value == Settings.TranslucentSelectionBar) return;
+            Settings.TranslucentSelectionBar = value;
+            Settings.Save();
+            OnPropertyChanged();
+        }
+    }
 
     // ── Themes ──
 
@@ -49,6 +68,7 @@ public partial class MainWindowViewModel
         SettingsExcluded = string.Join(Environment.NewLine, Settings.ExcludedFolders);
         SettingsRenderIndex = Settings.UseGpu ? 1 : 0;
         SettingsIncludeVideos = Settings.IncludeVideos;
+        SettingsLanguage = L.Languages.FirstOrDefault(l => l.Code == L.Code) ?? L.Languages[0];
         DialogError = null;
         Dialog = DialogKind.Settings;
     }
@@ -57,7 +77,7 @@ public partial class MainWindowViewModel
     private async Task AddIndexedFolder()
     {
         if (PickFolder is null) return;
-        if (await PickFolder("Folder to index") is { } folder && !SettingsFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+        if (await PickFolder(L.T("Folder to index")) is { } folder && !SettingsFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
         {
             SettingsFolders.Add(folder);
             SettingsAllDrives = false;
@@ -76,7 +96,7 @@ public partial class MainWindowViewModel
     {
         if (!SettingsAllDrives && SettingsFolders.Count == 0)
         {
-            DialogError = "Add at least one folder or choose «All drives».";
+            DialogError = L.T("Add at least one folder or choose «All drives».");
             return;
         }
         var folders = SettingsAllDrives ? new List<string>() : SettingsFolders.ToList();
@@ -91,11 +111,20 @@ public partial class MainWindowViewModel
         Settings.IndexedFolders = folders;
         Settings.ExcludedFolders = excluded;
         Settings.UseGpu = SettingsRenderIndex == 1;
+        bool languageChanged = SettingsLanguage is { } language && language.Code != L.Code;
+        if (SettingsLanguage is not null) Settings.Language = SettingsLanguage.Code;
         Settings.Save();
         Dialog = DialogKind.None;
 
+        // Every text is read once in the chosen language: Picatron opens again (index and preferences are saved).
+        if (languageChanged && RestartRequested is not null)
+        {
+            RestartRequested();
+            return;
+        }
+
         if (scopeChanged) await LoadAsync();
-        if (gpuChanged) Status = "The rendering mode will change the next time you open Picatron.";
+        if (gpuChanged) Status = L.T("The rendering mode will change the next time you open Picatron.");
     }
 
     [RelayCommand]
@@ -103,7 +132,7 @@ public partial class MainWindowViewModel
     {
         Dialog = DialogKind.None;
         IndexCache.Delete();
-        Status = "Index cleared: indexing again…";
+        Status = L.T("Index cleared: indexing again…");
         await LoadAsync();
     }
 }

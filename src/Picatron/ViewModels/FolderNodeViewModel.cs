@@ -66,7 +66,7 @@ public class FolderTree
         string label;
         try { label = drive.VolumeLabel; } catch { label = string.Empty; }
         var letter = drive.Name.TrimEnd(System.IO.Path.DirectorySeparatorChar);
-        var name = string.IsNullOrWhiteSpace(label) ? $"Local Disk ({letter})" : $"{label} ({letter})";
+        var name = string.IsNullOrWhiteSpace(label) ? L.F($"Local Disk ({letter})") : $"{label} ({letter})";
         var node = new FolderNodeViewModel(drive.RootDirectory.FullName, name, null, isDrive: true);
         _nodes[node.Path] = node;
         Roots.Add(node);
@@ -74,6 +74,17 @@ public class FolderTree
     }
 
     public FolderNodeViewModel? Find(string path) => _nodes.GetValueOrDefault(Normalize(path));
+
+    /// <summary>Takes a drive (or root folder) and everything under it out of the tree.</summary>
+    public void RemoveRoot(string path)
+    {
+        if (Find(path) is not { } node) return;
+        Roots.Remove(node);
+        var prefix = node.Path.EndsWith(System.IO.Path.DirectorySeparatorChar) ? node.Path : node.Path + System.IO.Path.DirectorySeparatorChar;
+        foreach (var key in _nodes.Keys.Where(k => k.Equals(node.Path, StringComparison.OrdinalIgnoreCase)
+                                                  || k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToList())
+            _nodes.Remove(key);
+    }
 
     /// <summary>Creates (if needed) the folder's node and those of its parent folders.</summary>
     public FolderNodeViewModel Ensure(string path)

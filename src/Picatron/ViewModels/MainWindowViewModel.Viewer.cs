@@ -53,7 +53,7 @@ public partial class MainWindowViewModel
         if (Selected is not { } item) return;
         IsSlideshow = false;
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(item.Path) { UseShellExecute = true }); }
-        catch (Exception ex) { Status = $"Couldn't open the video: {ex.Message}"; }
+        catch (Exception ex) { Status = L.F($"Couldn't open the video: {ex.Message}"); }
     }
 
     // ── Viewer EXIF info panel ──
@@ -82,17 +82,17 @@ public partial class MainWindowViewModel
         if (Selected != item) return;
         var rows = new List<InspectorRow>
         {
-            new("File", item.Name),
-            new("Folder", item.Folder),
-            new("Size", item.SizeText),
+            new(L.T("File"), item.Name),
+            new(L.T("Folder"), item.Folder),
+            new(L.T("Size"), item.SizeText),
         };
-        if (ThumbnailLoader.ReadSize(item.Path) is { } size) rows.Add(new("Dimensions", $"{size.Width} × {size.Height} px"));
-        rows.Add(new("Format", r.Format));
-        rows.Add(new("Modified", item.Modified.ToString("MMM d, yyyy, HH:mm", English)));
+        if (ThumbnailLoader.ReadSize(item.Path) is { } size) rows.Add(new(L.T("Dimensions"), $"{size.Width} × {size.Height} px"));
+        rows.Add(new(L.T("Format"), r.Format));
+        rows.Add(new(L.T("Modified"), item.Modified.ToString(L.T("MMM d, yyyy, HH:mm"), L.Culture)));
         foreach (var tag in InfoTags)
-            if (r.Metadata.FirstOrDefault(m => m.Name == tag) is { } m && !string.IsNullOrWhiteSpace(m.Value))
-                rows.Add(new(tag == "Coordinates (decimal)" ? "GPS location" : tag, Pretty(tag, m.Value)));
-        if (rows.Count == 6) rows.Add(new("EXIF", "This image has no camera data."));
+            if (r.Metadata.FirstOrDefault(m => m.Name == L.T(tag)) is { } m && !string.IsNullOrWhiteSpace(m.Value))
+                rows.Add(new(tag == L.T("Coordinates (decimal)") ? L.T("GPS location") : L.T(tag), Pretty(tag, m.Value)));
+        if (rows.Count == 6) rows.Add(new("EXIF", L.T("This image has no camera data.")));
         ViewerInfoRows = rows;
     }
 
@@ -106,8 +106,8 @@ public partial class MainWindowViewModel
             "Exposure time" when n >= 1 => $"{n:0.#} s",
             "F-number" when n > 0 => $"f/{n:0.##}",
             "Focal length" when n > 0 => $"{n:0.##} mm",
-            "Flash" when n >= 0 => ((int)n & 1) == 1 ? "Fired" : "Did not fire",
-            "Original date" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) => d.ToString("MMM d, yyyy, HH:mm:ss", English),
+            "Flash" when n >= 0 => ((int)n & 1) == 1 ? L.T("Fired") : L.T("Did not fire"),
+            "Original date" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) => d.ToString(L.T("MMM d, yyyy, HH:mm:ss"), L.Culture),
             _ => value.Length > 200 ? value[..200] + "…" : value,
         };
     }
@@ -141,9 +141,9 @@ public partial class MainWindowViewModel
         {
             if (Selected is not { } s) return string.Empty;
             var parts = new List<string>();
-            if (!string.IsNullOrEmpty(s.Dimensions) && s.Dimensions != "Unknown") parts.Add(s.Dimensions);
+            if (!string.IsNullOrEmpty(s.Dimensions) && s.Dimensions != L.T("Unknown")) parts.Add(s.Dimensions);
             parts.Add(s.SizeText);
-            parts.Add(s.Modified.ToString("MMM d, yyyy · HH:mm", English));
+            parts.Add(s.Modified.ToString(L.T("MMM d, yyyy · HH:mm"), L.Culture));
             return string.Join("   ·   ", parts);
         }
     }

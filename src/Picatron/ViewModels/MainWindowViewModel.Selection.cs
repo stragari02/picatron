@@ -38,7 +38,7 @@ public partial class MainWindowViewModel
         get
         {
             long bytes = _selection.Sum(i => i.Size);
-            var what = _selection.Count == 1 ? "1 image selected" : $"{_selection.Count:N0} images selected";
+            var what = _selection.Count == 1 ? L.T("1 image selected") : L.F($"{_selection.Count:N0} images selected");
             return $"{what} · {Bytes.Size(bytes)}";
         }
     }

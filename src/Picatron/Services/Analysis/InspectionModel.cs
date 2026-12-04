@@ -31,7 +31,7 @@ public record LsbReport(
 public sealed class InspectionResult
 {
     public required string Path { get; init; }
-    public string Format { get; set; } = "Unknown";
+    public string Format { get; set; } = L.T("Unknown");
     public string ExtensionFormat { get; set; } = string.Empty;
     public long FileSize { get; set; }
 
