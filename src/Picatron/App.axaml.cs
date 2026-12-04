@@ -62,7 +62,8 @@ public partial class App : Application
                     Dispatcher.UIThread.Post(() =>
                     {
                         var ms = (DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMilliseconds;
-                        try { File.AppendAllText(log, $"{ms:F0}{Environment.NewLine}"); } catch { }
+                        try { File.AppendAllText(log, $"{ms:F0}{Environment.NewLine}"); }
+                        catch (Exception) { /* solo es diagnóstico: si no se puede escribir, se ignora */ }
                     }, DispatcherPriority.Background);
                 // El motor de vídeo se prepara en segundo plano para que el primer vídeo abra al instante.
                 await Task.Delay(1500);

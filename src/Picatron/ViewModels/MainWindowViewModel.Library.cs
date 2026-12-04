@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Picatron.Services;
 
@@ -21,7 +21,12 @@ public partial class MainWindowViewModel
     private void StoreNotes(ImageItemViewModel item) =>
         _library.Set(item.Path, new ImageNotes { Rating = item.Rating, Favorite = item.IsFavorite, Tags = item.Tags?.ToList() ?? new() });
 
-    private List<ImageItemViewModel> Targets() => _selection.Count > 0 ? SelectedItems : Current is { } c ? [c] : [];
+    /// <summary>Sobre qué actúan valoración, favorito y etiquetas: la selección o, si no hay, la imagen actual.</summary>
+    private List<ImageItemViewModel> Targets()
+    {
+        if (_selection.Count > 0) return GetSelectedItems();
+        return Current is { } c ? [c] : [];
+    }
 
     /// <summary>Tras cambiar notas: guarda, actualiza catálogos y, si filtran por ellas, la galería.</summary>
     private void NotesChanged(string message)

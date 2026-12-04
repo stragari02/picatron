@@ -36,9 +36,14 @@ public partial class FolderNodeViewModel : ObservableObject
 
     [ObservableProperty] private bool _isExpanded;
 
-    public string CountText => IsScanning
-        ? (ImageCount > 0 ? $"{ImageCount:N0}…" : "…")
-        : ImageCount.ToString("N0");
+    public string CountText
+    {
+        get
+        {
+            if (!IsScanning) return ImageCount.ToString("N0");
+            return ImageCount > 0 ? $"{ImageCount:N0}…" : "…";
+        }
+    }
 
     /// <summary>Inserta un hijo manteniendo el orden alfabético.</summary>
     public void InsertChild(FolderNodeViewModel child)

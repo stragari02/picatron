@@ -42,6 +42,8 @@ public partial class MainWindowViewModel
 
     public async Task LoadAsync()
     {
+        // El anterior no se libera a propósito: tareas en segundo plano (dimensiones, vigilancia de carpetas) aún
+        // consultan su token tras cancelarlo. Sin temporizadores no retiene recursos nativos y lo recoge el GC.
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -244,7 +246,7 @@ public partial class MainWindowViewModel
             }
             SaveIndex();
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* se recargó la biblioteca: el nuevo recorrido las completará */ }
     }
 
     public void SaveIndex()

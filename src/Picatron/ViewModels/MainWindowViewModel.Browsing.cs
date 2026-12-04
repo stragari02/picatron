@@ -54,12 +54,20 @@ public partial class MainWindowViewModel
     private static readonly CultureInfo Spanish = CultureInfo.GetCultureInfo("es-ES");
 
     /// <summary>Texto del encabezado de grupo de una imagen, o null si no se agrupa.</summary>
-    public Func<object, string?>? GroupKey => IsDuplicatesMode ? DuplicateGroupName : !GroupByMonth ? null : SortIndex switch
+    public Func<object, string?>? GroupKey
     {
-        0 or 1 => o => MonthName(((ImageItemViewModel)o).Modified),
-        4 => o => ((ImageItemViewModel)o).Folder,
-        _ => null,
-    };
+        get
+        {
+            if (IsDuplicatesMode) return DuplicateGroupName;
+            if (!GroupByMonth) return null;
+            return SortIndex switch
+            {
+                0 or 1 => o => MonthName(((ImageItemViewModel)o).Modified),
+                4 => o => ((ImageItemViewModel)o).Folder,
+                _ => null,
+            };
+        }
+    }
 
     private static string MonthName(DateTime d)
     {

@@ -142,18 +142,25 @@ public partial class InspectionEntryViewModel : ObservableObject
 
         EmbeddedRows = r.Embedded.Select(h => new InspectorRow(
             h.Offset < 0 ? "" : $"0x{h.Offset:X}",
-            h.Kind + (h.Offset < 0 ? "" : h.AfterEnd ? " · después del final" : " · dentro de la imagen"),
+            h.Kind + EmbeddedWhere(h.Offset, h.AfterEnd),
             SeverityColor(h.Severity), SeverityIcon(h.Severity))).ToList();
-        EmbeddedSummary = r.EndOfImage < 0
-            ? "No se pudo determinar dónde termina la imagen."
-            : r.TrailingBytes > 0
-                ? $"La imagen termina en 0x{r.EndOfImage:X}; quedan {Bytes.Size(r.TrailingBytes)} después (entropía {r.TrailingEntropy:F2} bits/byte)."
-                : $"La imagen termina en 0x{r.EndOfImage:X}, justo al final del archivo: no hay datos añadidos.";
+        if (r.EndOfImage < 0)
+            EmbeddedSummary = "No se pudo determinar dónde termina la imagen.";
+        else if (r.TrailingBytes > 0)
+            EmbeddedSummary = $"La imagen termina en 0x{r.EndOfImage:X}; quedan {Bytes.Size(r.TrailingBytes)} después (entropía {r.TrailingEntropy:F2} bits/byte).";
+        else
+            EmbeddedSummary = $"La imagen termina en 0x{r.EndOfImage:X}, justo al final del archivo: no hay datos añadidos.";
         if (EmbeddedRows.Count == 0)
             EmbeddedRows.Add(new InspectorRow("", "No se encontraron firmas de ejecutables, comprimidos, documentos ni scripts.", "#6FCF97", "✓"));
 
         Result = r;
         OnPropertyChanged(string.Empty); // refresca todas las pestañas
+    }
+
+    private static string EmbeddedWhere(long offset, bool afterEnd)
+    {
+        if (offset < 0) return "";
+        return afterEnd ? " · después del final" : " · dentro de la imagen";
     }
 
     private static string SeverityColor(Severity s) => s switch
@@ -184,15 +191,26 @@ public partial class InspectorViewModel : ObservableObject
     public void Start(IReadOnlyList<ImageItemViewModel> items, bool devMode)
     {
         _cts?.Cancel();
-        _cts = new CancellationTokenSource();
-        var ct = _cts.Token;
+        var cts = _cts = new CancellationTokenSource();
         _items = items.ToList();
         DevMode = devMode;
         Entries = new ObservableCollection<InspectionEntryViewModel>(_items.Select(i => new InspectionEntryViewModel(i) { DevMode = devMode }));
         SelectedEntry = Entries.FirstOrDefault();
         OnPropertyChanged(nameof(Title));
         IsOpen = true;
-        _ = RunAsync(Entries.ToList(), devMode, ct);
+        _ = RunAndDisposeAsync(Entries.ToList(), devMode, cts);
+    }
+
+    /// <summary>El análisis es dueño de su CancellationTokenSource: lo libera al terminar (o al cancelarse).</summary>
+    private async Task RunAndDisposeAsync(List<InspectionEntryViewModel> entries, bool devMode, CancellationTokenSource cts)
+    {
+        try { await RunAsync(entries, devMode, cts.Token); }
+        finally
+        {
+            // Se vuelve al hilo de la interfaz tras cada await, así que no compite con Start/Close.
+            if (_cts == cts) _cts = null;
+            cts.Dispose();
+        }
     }
 
     /// <summary>Al cambiar el modo dev con la ventana abierta, se repite el análisis (el LSB solo se calcula en modo dev).</summary>
@@ -286,6 +304,7 @@ public partial class InspectorViewModel : ObservableObject
     private void Close()
     {
         _cts?.Cancel();
+        _cts = null;
         IsOpen = false;
         Entries = new ObservableCollection<InspectionEntryViewModel>();
         SelectedEntry = null;

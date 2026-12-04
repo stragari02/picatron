@@ -109,13 +109,20 @@ public partial class MainWindowViewModel
                 {
                     if (!File.Exists(to)) continue;
                     var tmp = Path.Combine(Path.GetDirectoryName(to)!, $".picatron-{Guid.NewGuid():N}{Path.GetExtension(to)}");
-                    try { File.Move(to, tmp); temps.Add((tmp, from, to)); } catch { }
+                    try { File.Move(to, tmp); temps.Add((tmp, from, to)); }
+                    catch (Exception) { /* bloqueado o sin permiso: ese archivo se queda como está y no cuenta como deshecho */ }
                 }
                 foreach (var (tmp, from, to) in temps)
                 {
                     var target = FileOperations.UniquePath(from);
                     try { Directory.CreateDirectory(Path.GetDirectoryName(target)!); File.Move(tmp, target); done.Add((to, target)); }
-                    catch { try { File.Move(tmp, to); } catch { } }
+                    catch (Exception)
+                    {
+                        // No se pudo llevar a su nombre anterior: se intenta dejarlo donde estaba; si tampoco se puede,
+                        // queda con el nombre temporal (oculto por empezar con punto) y el archivo no se pierde.
+                        try { File.Move(tmp, to); }
+                        catch (Exception) { /* ver arriba */ }
+                    }
                 }
                 return done;
             });

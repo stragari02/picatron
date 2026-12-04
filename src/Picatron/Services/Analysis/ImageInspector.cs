@@ -561,7 +561,8 @@ public static partial class ImageInspector
 
             long rowSize = ((bpp * (long)Math.Abs(w) + 31) / 32) * 4;
             long pixels = compression is 0 or 3 ? rowSize * Math.Abs(h) : imageSize;
-            long palette = bpp <= 8 ? 4L * (colors > 0 ? colors : 1u << bpp) : 0;
+            long paletteColors = colors > 0 ? colors : 1u << bpp;
+            long palette = bpp <= 8 ? 4L * paletteColors : 0;
             long expectedStart = 14 + dib + palette + (compression == 3 && dib == 40 ? 12 : 0);
             r.EndOfImage = Math.Max(pixelOffset + pixels, declared);
             if (palette > 0) r.AddStructure(14 + dib, palette, "Paleta");
@@ -647,7 +648,13 @@ public static partial class ImageInspector
             pos = data + size + (size & 1);
         }
         if (frames > 0) r.Header.Add(new HeaderField("Fotogramas", frames.ToString()));
-        r.Header.Add(new HeaderField("Compresión", lossless && !lossy ? "Sin pérdida (VP8L)" : lossy ? "Con pérdida (VP8)" : "?"));
+        string compression = (lossless, lossy) switch
+        {
+            (true, false) => "Sin pérdida (VP8L)",
+            (_, true) => "Con pérdida (VP8)",
+            _ => "?",
+        };
+        r.Header.Add(new HeaderField("Compresión", compression));
         r.IsLossy = lossy;
         if (8 + riffSize > b.Length)
             r.Findings.Add(new Finding(Severity.Warning, "WebP truncado", $"El RIFF declara {8 + riffSize:N0} bytes y el archivo tiene {b.Length:N0}."));
@@ -691,7 +698,10 @@ public static partial class ImageInspector
                 $"{Bytes.Size(r.TrailingBytes)} de ceros después del final. Suele ser inofensivo."));
             return;
         }
-        string kind = printable > 0.9 ? "parecen texto" : r.TrailingEntropy > 7.5 ? "parecen comprimidos o cifrados" : "binarios";
+        string kind;
+        if (printable > 0.9) kind = "parecen texto";
+        else if (r.TrailingEntropy > 7.5) kind = "parecen comprimidos o cifrados";
+        else kind = "binarios";
         r.Findings.Add(new Finding(Severity.Warning, "Hay datos después del final de la imagen",
             $"{Bytes.Size(r.TrailingBytes)} a partir de 0x{start:X} ({kind}, entropía {r.TrailingEntropy:F2} bits/byte). " +
             "Los visores los ignoran, por eso es un escondite habitual de archivos y mensajes."));

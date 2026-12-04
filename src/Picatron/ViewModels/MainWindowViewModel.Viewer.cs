@@ -1,4 +1,4 @@
-using Avalonia.Media.Imaging;
+﻿using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -37,7 +37,7 @@ public partial class MainWindowViewModel
     {
         if (!IsViewerOpen)
         {
-            var first = SelectedItems.FirstOrDefault() ?? Current ?? Images.FirstOrDefault();
+            var first = FirstSelected() ?? Current ?? Images.FirstOrDefault();
             if (first is null) return;
             await Open(first);
         }
@@ -107,7 +107,7 @@ public partial class MainWindowViewModel
             "Número f" when n > 0 => $"f/{n:0.##}",
             "Distancia focal" when n > 0 => $"{n:0.##} mm",
             "Flash" when n >= 0 => ((int)n & 1) == 1 ? "Disparó" : "No disparó",
-            "Fecha original" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", null, System.Globalization.DateTimeStyles.None, out var d) => d.ToString("d MMM yyyy, HH:mm:ss", Es),
+            "Fecha original" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) => d.ToString("d MMM yyyy, HH:mm:ss", Es),
             _ => value.Length > 200 ? value[..200] + "…" : value,
         };
     }
@@ -201,7 +201,7 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanCompare))]
     private async Task Compare()
     {
-        var pair = SelectedItems;
+        var pair = GetSelectedItems();
         CompareLeft = pair[0];
         CompareRight = pair[1];
         CompareLeftImage = pair[0].Thumbnail;

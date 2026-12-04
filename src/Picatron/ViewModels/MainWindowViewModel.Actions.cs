@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Picatron.Services;
@@ -90,7 +90,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private async Task ConfirmDelete()
     {
-        var items = SelectedItems;
+        var items = GetSelectedItems();
         Dialog = DialogKind.None;
         await RunBusy($"Enviando {Count(items.Count)} a la papelera…", async () =>
         {
@@ -112,7 +112,7 @@ public partial class MainWindowViewModel
     {
         get
         {
-            var items = SelectedItems;
+            var items = GetSelectedItems();
             int unsupported = items.Count(i => !FileOperations.CanReencode(i.Path));
             var dir = _rotateClockwise ? "a la derecha" : "a la izquierda";
             var text = $"Girar {Count(items.Count - unsupported)} 90° {dir}. Las JPG y PNG se giran sin perder calidad " +
@@ -133,7 +133,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private async Task ConfirmRotate()
     {
-        var items = SelectedItems.Where(i => FileOperations.CanReencode(i.Path)).ToList();
+        var items = GetSelectedItems().Where(i => FileOperations.CanReencode(i.Path)).ToList();
         bool clockwise = _rotateClockwise;
         Dialog = DialogKind.None;
         await RunBusy($"Girando {Count(items.Count)}…", async () =>
@@ -253,7 +253,7 @@ public partial class MainWindowViewModel
             DialogError = "Escribe un patrón de nombre.";
             return;
         }
-        var items = SelectedItems;
+        var items = GetSelectedItems();
         var mode = ResizeByPercent ? FileOperations.ResizeMode.Percent : FileOperations.ResizeMode.LongestSide;
         var pattern = ResizePattern;
         var folder = ResizeFolder;
@@ -323,7 +323,7 @@ public partial class MainWindowViewModel
         get
         {
             if (!TryRenameParams(out var b, out var s, out var d)) return "Escribe un nombre base, un número inicial y de 1 a 9 dígitos.";
-            var items = SelectedItems;
+            var items = GetSelectedItems();
             var examples = items.Take(3).Select((item, i) => $"«{item.Name}» → «{NewName(item, b, s + i, d)}»");
             return string.Join("\n", examples) + (items.Count > 3 ? $"\n… y {items.Count - 3} más" : "");
         }
@@ -346,7 +346,7 @@ public partial class MainWindowViewModel
             DialogError = "Revisa el nombre, el número inicial y los dígitos.";
             return;
         }
-        var items = SelectedItems;
+        var items = GetSelectedItems();
         var plan = items.Select((item, i) => (Item: item, Target: Path.Combine(item.Folder, NewName(item, baseName, start + i, digits)))).ToList();
 
         // Conflictos: un destino que ya existe y no es una de las imágenes que se renombran.
@@ -397,7 +397,7 @@ public partial class MainWindowViewModel
     private async Task MoveToFolder()
     {
         if (PickFolder is null) return;
-        var items = SelectedItems;
+        var items = GetSelectedItems();
         var folder = await PickFolder($"Mover {Count(items.Count)} a…");
         if (folder is null) return;
 
@@ -488,7 +488,7 @@ public partial class MainWindowViewModel
     private void Analyze()
     {
         Inspector.PickFolder = PickFolder;
-        Inspector.Start(SelectedItems, DevMode);
+        Inspector.Start(GetSelectedItems(), DevMode);
     }
 
     // ── Aplicar cambios de archivos al índice ────────────────────

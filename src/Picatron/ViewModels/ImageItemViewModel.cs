@@ -161,7 +161,8 @@ public partial class ImageItemViewModel : ObservableObject
         }
         catch
         {
-            if (cts.IsCancellationRequested) return;
+            // Quien la canceló ya quitó (o sustituyó) _loadCts, así que nadie más la usa.
+            if (cts.IsCancellationRequested) { cts.Dispose(); return; }
             bmp = null;
         }
 
@@ -171,6 +172,7 @@ public partial class ImageItemViewModel : ObservableObject
             if (_loadCts != cts)
             {
                 bmp?.Dispose();
+                cts.Dispose();
                 return;
             }
             _loadCts = null;

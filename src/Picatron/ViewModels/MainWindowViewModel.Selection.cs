@@ -9,16 +9,24 @@ public partial class MainWindowViewModel
     private readonly List<ImageItemViewModel> _selection = new();
     private ImageItemViewModel? _anchor;
 
-    /// <summary>Imágenes seleccionadas, en el orden en que aparecen en la galería.</summary>
-    public List<ImageItemViewModel> SelectedItems
+    /// <summary>
+    /// Copia de las imágenes seleccionadas, en el orden en que aparecen en la galería. Es una copia nueva en cada
+    /// llamada (las acciones la guardan y pueden cambiar la selección mientras trabajan): llamarla una vez por acción.
+    /// </summary>
+    public List<ImageItemViewModel> GetSelectedItems()
     {
-        get
-        {
-            if (_selection.Count <= 1) return _selection.ToList();
-            var order = new Dictionary<ImageItemViewModel, int>(Images.Count);
-            for (int i = 0; i < Images.Count; i++) order[Images[i]] = i;
-            return _selection.OrderBy(i => order.GetValueOrDefault(i, int.MaxValue)).ToList();
-        }
+        if (_selection.Count <= 1) return _selection.ToList();
+        var order = new Dictionary<ImageItemViewModel, int>(Images.Count);
+        for (int i = 0; i < Images.Count; i++) order[Images[i]] = i;
+        return _selection.OrderBy(i => order.GetValueOrDefault(i, int.MaxValue)).ToList();
+    }
+
+    /// <summary>La primera seleccionada según el orden de la galería, sin copiar ni ordenar toda la selección.</summary>
+    private ImageItemViewModel? FirstSelected()
+    {
+        if (_selection.Count <= 1) return _selection.FirstOrDefault();
+        var set = _selection.ToHashSet();
+        return Images.FirstOrDefault(set.Contains) ?? _selection[0];
     }
 
     public int SelectionCount => _selection.Count;

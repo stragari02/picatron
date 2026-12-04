@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO.Compression;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -89,7 +89,7 @@ public partial class MainWindowViewModel
     private async Task ConfirmExport()
     {
         if (ExportFolder is null) { DialogError = "Elige la carpeta de destino."; return; }
-        var items = SelectedItems;
+        var items = GetSelectedItems();
         var folder = ExportFolder;
         bool zip = ExportAsZip, strip = ExportStripMetadata;
         Dialog = DialogKind.None;
@@ -134,7 +134,7 @@ public partial class MainWindowViewModel
     private void Print()
     {
         if (!OperatingSystem.IsWindows()) { Status = "Imprimir solo está disponible en Windows."; return; }
-        var items = SelectedItems.Take(10).ToList();
+        var items = GetSelectedItems().Take(10).ToList();
         foreach (var item in items)
         {
             // El verbo "print" abre el asistente de impresión de fotos de Windows.
@@ -160,7 +160,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private async Task ConfirmStrip()
     {
-        var items = SelectedItems;
+        var items = GetSelectedItems();
         Dialog = DialogKind.None;
         await RunBusy($"Limpiando metadatos de {Count(items.Count)}…", async () =>
         {
@@ -201,7 +201,7 @@ public partial class MainWindowViewModel
     private async Task CopyToClipboard()
     {
         if (CopyFilesToClipboard is null) return;
-        var paths = SelectedItems.Select(i => i.Path).ToList();
+        var paths = GetSelectedItems().Select(i => i.Path).ToList();
         await CopyFilesToClipboard(paths);
         Status = $"{Count(paths.Count)} copiada(s): pégalas en el Explorador u otra aplicación.";
     }

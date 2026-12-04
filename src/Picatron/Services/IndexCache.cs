@@ -1,4 +1,4 @@
-namespace Picatron.Services;
+﻿namespace Picatron.Services;
 
 /// <summary>Una imagen tal como se guarda en el índice en disco.</summary>
 public record CachedImage(string Path, long Size, long ModifiedTicks, int Width, int Height, ulong Hash);
@@ -61,6 +61,8 @@ public static class IndexCache
 
     public static void Delete()
     {
-        try { File.Delete(FilePath); } catch { }
+        try { File.Delete(FilePath); }
+        catch (IOException) { /* en uso o ya borrado: se reescribe al guardar el índice nuevo */ }
+        catch (UnauthorizedAccessException) { /* sin permiso: igual que arriba */ }
     }
 }

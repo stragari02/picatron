@@ -82,7 +82,12 @@ internal static class JpegDctAnalyzer
         throw new InvalidDataException("Código Huffman no válido");
     }
 
-    private static int Extend(int v, int size) => size == 0 ? 0 : v < 1 << (size - 1) ? v - (1 << size) + 1 : v;
+    /// <summary>Extensión de signo de JPEG (F.12): los valores por debajo de la mitad del rango son negativos.</summary>
+    private static int Extend(int v, int size)
+    {
+        if (size == 0) return 0;
+        return v < 1 << (size - 1) ? v - (1 << size) + 1 : v;
+    }
 
     public static DctReport Analyze(byte[] b)
     {

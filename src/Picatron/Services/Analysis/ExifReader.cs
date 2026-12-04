@@ -51,8 +51,17 @@ internal static class ExifReader
         public readonly Dictionary<int, string> GpsRefs = new();
 
         public bool In(long rel, long count) => rel >= 0 && count >= 0 && rel + count <= Length;
-        public ushort U16(long rel) => In(rel, 2) ? (LittleEndian ? Bytes.LE16(B, Start + rel) : Bytes.BE16(B, Start + rel)) : (ushort)0;
-        public uint U32(long rel) => In(rel, 4) ? (LittleEndian ? Bytes.LE32(B, Start + rel) : Bytes.BE32(B, Start + rel)) : 0;
+        public ushort U16(long rel)
+        {
+            if (!In(rel, 2)) return 0;
+            return LittleEndian ? Bytes.LE16(B, Start + rel) : Bytes.BE16(B, Start + rel);
+        }
+
+        public uint U32(long rel)
+        {
+            if (!In(rel, 4)) return 0;
+            return LittleEndian ? Bytes.LE32(B, Start + rel) : Bytes.BE32(B, Start + rel);
+        }
     }
 
     /// <summary>Lee un bloque TIFF/EXIF que empieza en <paramref name="start"/>.</summary>

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace Picatron.Services;
 
@@ -12,11 +12,13 @@ public static class SystemExplorer
             if (OperatingSystem.IsWindows())
             {
                 var args = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{path}\"";
-                Process.Start(new ProcessStartInfo("explorer.exe", args) { UseShellExecute = true });
+                // Ruta completa: nunca un explorer.exe que alguien haya dejado en la carpeta actual.
+                var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                Process.Start(new ProcessStartInfo(explorer, args) { UseShellExecute = true });
             }
             else if (OperatingSystem.IsMacOS())
             {
-                var psi = new ProcessStartInfo("open");
+                var psi = new ProcessStartInfo("/usr/bin/open");
                 if (File.Exists(path)) psi.ArgumentList.Add("-R");
                 psi.ArgumentList.Add(path);
                 Process.Start(psi);
@@ -24,7 +26,7 @@ public static class SystemExplorer
             else
             {
                 var dir = File.Exists(path) ? Path.GetDirectoryName(path)! : path;
-                var psi = new ProcessStartInfo("xdg-open");
+                var psi = new ProcessStartInfo("/usr/bin/xdg-open");
                 psi.ArgumentList.Add(dir);
                 Process.Start(psi);
             }

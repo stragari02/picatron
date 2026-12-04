@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -142,36 +142,40 @@ public partial class MainWindow : Window
         if (Math.Abs(delta.X) + Math.Abs(delta.Y) < 10) return;
         _dragOrigin = null;
         vm.EnsureSelected(item);
-        var data = new DataObject();
-#pragma warning disable CS0618 // FileNames: formato de lista de rutas que entiende el Explorador de Windows
-        data.Set(DataFormats.FileNames, vm.SelectedItems.Select(i => i.Path).ToList());
-#pragma warning restore CS0618
-        await DragDrop.DoDragDrop(e, data, DragDropEffects.Copy | DragDropEffects.Move);
+        var files = await StorageItemsAsync(vm.GetSelectedItems().Select(i => i.Path));
+        if (files.Count == 0) return;
+        var data = new DataTransfer();
+        foreach (var file in files) data.Add(DataTransferItem.Create(DataFormat.File, file));
+        await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Copy | DragDropEffects.Move);
     }
 
-    private static IReadOnlyList<string> DroppedFiles(IDataObject data)
+    /// <summary>Rutas → elementos de almacenamiento, el formato de archivos que entienden el Explorador y otras apps.</summary>
+    private async Task<List<Avalonia.Platform.Storage.IStorageItem>> StorageItemsAsync(IEnumerable<string> paths)
     {
-#pragma warning disable CS0618
-        if (data.GetFileNames() is { } names) return names.ToList();
-#pragma warning restore CS0618
-        return data.GetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
+        var items = new List<Avalonia.Platform.Storage.IStorageItem>();
+        foreach (var path in paths)
+            if (await StorageProvider.TryGetFileFromPathAsync(path) is { } file) items.Add(file);
+        return items;
     }
+
+    private static IReadOnlyList<string> DroppedFiles(IDataTransfer data) =>
+        data.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
 
     private static FolderNodeViewModel? NodeAt(DragEventArgs e) =>
         (e.Source as Control)?.DataContext as FolderNodeViewModel;
 
     private void OnTreeDragOver(object? sender, DragEventArgs e)
     {
+        bool accepts = NodeAt(e) is { IsDrive: false } && DroppedFiles(e.DataTransfer).Count > 0;
         bool copy = e.KeyModifiers.HasFlag(KeyModifiers.Control);
-        e.DragEffects = NodeAt(e) is { IsDrive: false } && DroppedFiles(e.Data).Count > 0
-            ? (copy ? DragDropEffects.Copy : DragDropEffects.Move)
-            : DragDropEffects.None;
+        if (!accepts) e.DragEffects = DragDropEffects.None;
+        else e.DragEffects = copy ? DragDropEffects.Copy : DragDropEffects.Move;
     }
 
     private async void OnTreeDrop(object? sender, DragEventArgs e)
     {
         if (NodeAt(e) is not { } node || Vm is not { } vm) return;
-        var files = DroppedFiles(e.Data);
+        var files = DroppedFiles(e.DataTransfer);
         if (files.Count == 0) return;
         await vm.DropFilesAsync(files, node.Path, copy: e.KeyModifiers.HasFlag(KeyModifiers.Control));
     }
@@ -179,20 +183,14 @@ public partial class MainWindow : Window
     private async Task CopyFilesAsync(IReadOnlyList<string> paths)
     {
         if (Clipboard is null) return;
-        var data = new DataObject();
-#pragma warning disable CS0618
-        data.Set(DataFormats.FileNames, paths.ToList());
-#pragma warning restore CS0618
-        await Clipboard.SetDataObjectAsync(data);
+        await Avalonia.Input.Platform.ClipboardExtensions.SetFilesAsync(Clipboard, await StorageItemsAsync(paths));
     }
 
     private async Task<IReadOnlyList<string>> ReadClipboardFilesAsync()
     {
         if (Clipboard is null) return [];
-#pragma warning disable CS0618
-        if (await Clipboard.GetDataAsync(DataFormats.FileNames) is IEnumerable<string> names) return names.ToList();
-#pragma warning restore CS0618
-        return [];
+        var files = await Avalonia.Input.Platform.ClipboardExtensions.TryGetFilesAsync(Clipboard);
+        return files?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
     }
 
     // Menú contextual: actúa sobre la selección (si la tarjeta no estaba seleccionada, pasa a ser la única).
@@ -241,7 +239,7 @@ public partial class MainWindow : Window
     /// <summary>Entradas de álbum para la selección: añadir a uno existente, crear uno nuevo, quitar del actual.</summary>
     private static IEnumerable<Control> AlbumMenuItems(MainWindowViewModel vm)
     {
-        var selected = vm.SelectedItems;
+        var selected = vm.GetSelectedItems();
         foreach (var album in vm.Albums.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             bool all = selected.All(i => album.Contains(i.Path));

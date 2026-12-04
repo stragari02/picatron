@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
@@ -25,7 +25,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private async Task FindDuplicates()
     {
-        var scope = SelectionCount >= 2 ? SelectedItems : Images.ToList();
+        var scope = SelectionCount >= 2 ? GetSelectedItems() : Images.ToList();
         if (scope.Count < 2) { Status = "Hacen falta al menos 2 imágenes para buscar duplicados."; return; }
         if (scope.Count > 25_000) { Status = "Demasiadas imágenes: elige una carpeta o una selección más pequeña."; return; }
 
@@ -69,10 +69,12 @@ public partial class MainWindowViewModel
     }
 
     /// <summary>Encabezado de grupo en modo duplicados.</summary>
-    private string? DuplicateGroupName(object o) =>
-        _duplicateGroup is not null && o is ImageItemViewModel i && _duplicateGroup.TryGetValue(i, out var g)
-            ? $"Grupo {g + 1}" + (_duplicateGroups[g].Select(x => x.Hash).Distinct().Count() == 1 ? " · idénticas a la vista" : " · muy parecidas")
-            : null;
+    private string? DuplicateGroupName(object o)
+    {
+        if (_duplicateGroup is null || o is not ImageItemViewModel i || !_duplicateGroup.TryGetValue(i, out var g)) return null;
+        bool identical = _duplicateGroups[g].Select(x => x.Hash).Distinct().Count() == 1;
+        return $"Grupo {g + 1}" + (identical ? " · idénticas a la vista" : " · muy parecidas");
+    }
 
     /// <summary>Selecciona todas las copias menos la mejor de cada grupo (para revisarlas o eliminarlas).</summary>
     [RelayCommand]
@@ -127,7 +129,7 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task OpenEditor()
     {
-        var item = SelectedItems.FirstOrDefault();
+        var item = FirstSelected();
         if (item is null) return;
         CloseEditor();
         EditBrightness = EditContrast = EditSaturation = 0;
@@ -229,7 +231,7 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanAct))]
     private async Task ShowOnMap()
     {
-        var items = SelectedItems.Take(50).ToList();
+        var items = GetSelectedItems().Take(50).ToList();
         var located = await Task.Run(() =>
         {
             foreach (var item in items)

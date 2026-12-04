@@ -165,9 +165,11 @@ public partial class DateRangePicker : UserControl
             b.Classes.Set("inrange", From is { } a && To is { } z && d > a.Date && d < z.Date);
         }
 
-        this.FindControl<TextBlock>("Hint")!.Text = _waitingEnd
-            ? "Elige el día final"
-            : From is null && To is null ? "Clic en un día para el inicio y otro para el fin" : text.Text;
+        string hint;
+        if (_waitingEnd) hint = "Elige el día final";
+        else if (From is null && To is null) hint = "Clic en un día para el inicio y otro para el fin";
+        else hint = text.Text ?? string.Empty;
+        this.FindControl<TextBlock>("Hint")!.Text = hint;
     }
 
     private static string Short(DateTime d) =>
