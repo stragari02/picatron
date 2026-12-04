@@ -5,7 +5,7 @@
 Desktop image viewer and organizer inspired by Picasa, built with **.NET 8** and **Avalonia UI**.
 Designed for Windows; the core also works on macOS and Linux.
 
-![Gallery](docs/galeria.png)
+![Gallery](docs/gallery.png)
 
 ## What it does
 
@@ -40,6 +40,8 @@ Designed for Windows; the core also works on macOS and Linux.
 ### Viewer
 - Wheel zoom and drag to pan, double click 1×/2×, full screen, **slideshow**,
   a photo details panel (camera, exposure, GPS…) and side-by-side **comparison** of two images.
+
+![Viewer](docs/viewer.png)
 
 ### File analysis
 - **Header** (real format from its signature, fields and block structure) and **metadata** (EXIF, PNG texts, XMP…).
