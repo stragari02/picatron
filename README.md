@@ -1,78 +1,78 @@
-<p align="center"><img src="docs/logo/picatron-256.png" width="128" alt="Logo de Picatron" /></p>
+<p align="center"><img src="docs/logo/picatron-256.png" width="128" alt="Picatron logo" /></p>
 
 # Picatron
 
-Visor y organizador de imágenes de escritorio inspirado en Picasa, hecho en **.NET 8** con **Avalonia UI**.
-Pensado para Windows; el núcleo también funciona en macOS y Linux.
+Desktop image viewer and organizer inspired by Picasa, built with **.NET 8** and **Avalonia UI**.
+Designed for Windows; the core also works on macOS and Linux.
 
-![Galería](docs/galeria.png)
+![Gallery](docs/galeria.png)
 
-## Qué hace
+## What it does
 
-### Biblioteca
-- **Indexa las unidades del equipo** (o solo las carpetas que elijas) en segundo plano, saltándose carpetas de
-  sistema, programas y desarrollo (`Windows`, `AppData`, `node_modules`, `bin`, `.git`…; la lista se edita en Ajustes).
-- **Arranque instantáneo**: el índice se guarda en disco y al abrir solo se comprueban las diferencias.
-- **Vigila las carpetas**: lo que se copie, renombre o borre desde fuera aparece solo.
-- **Árbol de unidades** con solo las carpetas que tienen imágenes y su número.
-- **Formatos**: JPG, PNG, GIF, BMP, WebP e ICO; en Windows también **HEIC/HEIF, AVIF, TIFF, RAW** de cámara
-  (DNG, CR2, CR3, NEF, ARW…) y **vídeos** (MP4, MOV, MKV, AVI…), con las miniaturas del sistema
-  (dependen de los códecs instalados, p. ej. «Extensiones de imagen HEIF» de Microsoft Store).
+### Library
+- **Indexes the computer's drives** (or only the folders you choose) in the background, skipping system,
+  program and development folders (`Windows`, `AppData`, `node_modules`, `bin`, `.git`…; the list is editable in Settings).
+- **Instant startup**: the index is saved to disk and only the differences are checked on launch.
+- **Watches folders**: anything copied, renamed or deleted from outside shows up on its own.
+- **Drive tree** with only the folders that contain images, and their counts.
+- **Formats**: JPG, PNG, GIF, BMP, WebP and ICO; on Windows also **HEIC/HEIF, AVIF, TIFF, camera RAW**
+  (DNG, CR2, CR3, NEF, ARW…) and **videos** (MP4, MOV, MKV, AVI…), using the system thumbnails
+  (they depend on the installed codecs, e.g. «HEIF Image Extensions» from the Microsoft Store).
 
-### Galería
-- Mosaico tipo Pinterest **virtualizado**: muestra decenas de miles de imágenes con memoria estable.
-- Cuatro tamaños, **orden** por fecha, nombre (natural), tamaño o carpeta, y **línea de tiempo** por meses.
-- **Búsqueda** por nombre, carpeta o etiqueta y **filtros** por fechas, peso y forma.
-- **Catálogos**: recientes, capturas, favoritas, por valoración, por etiqueta, por año, por formato y **álbumes**.
-- **Valoración** (0–5 ★), **favoritas** y **etiquetas**, que siguen a la imagen si se renombra o mueve.
-- Orientación EXIF respetada: las fotos del móvil se ven derechas.
+### Gallery
+- **Virtualized** Pinterest-style mosaic: shows tens of thousands of images with stable memory.
+- Four sizes, **sorting** by date, name (natural order), size or folder, and a monthly **timeline**.
+- **Search** by name, folder or tag, and **filters** by date, file size and shape.
+- **Catalogs**: recent, screenshots, favorites, by rating, by tag, by year, by format and **albums**.
+- **Ratings** (0–5 ★), **favorites** and **tags**, which follow the image when it's renamed or moved.
+- EXIF orientation respected: phone photos display upright.
 
-### Acciones (sobre una o muchas imágenes)
-- Girar **sin pérdida** (JPEG: solo cambia la etiqueta de orientación), copias redimensionadas, renombrar en lote,
-  mover, copiar/pegar, **arrastrar** a una carpeta del árbol o a otras aplicaciones, exportar a carpeta o ZIP,
-  imprimir, **limpiar metadatos** (GPS, cámara, fechas) y enviar a la papelera.
-- **Deshacer** (Ctrl+Z) para girar, renombrar, mover, copias, ediciones, álbumes y limpieza de metadatos.
-- **Duplicados**: huella perceptual que agrupa copias iguales o casi iguales y propone cuáles sobran.
-- **Editor** no destructivo: recorte con proporciones, brillo, contraste, saturación y ajuste automático;
-  guarda una copia nueva.
-- **Ver en el mapa** (OpenStreetMap) las fotos con ubicación GPS.
+### Actions (on one or many images)
+- **Lossless** rotation (JPEG: only the orientation tag changes), resized copies, batch rename,
+  move, copy/paste, **drag** to a tree folder or to other apps, export to a folder or ZIP,
+  print, **clean metadata** (GPS, camera, dates) and send to the recycle bin.
+- **Undo** (Ctrl+Z) for rotate, rename, move, copies, edits, albums and metadata cleaning.
+- **Duplicates**: a perceptual fingerprint groups identical or nearly identical copies and suggests which ones are extra.
+- Non-destructive **editor**: crop with aspect ratios, brightness, contrast, saturation and auto adjust;
+  saves a new copy.
+- **View on map** (OpenStreetMap) for photos with a GPS location.
 
-### Visor
-- Zoom con la rueda y arrastrar para moverse, doble clic 1×/2×, pantalla completa, **presentación**,
-  panel con los datos de la foto (cámara, exposición, GPS…) y **comparar** dos imágenes lado a lado.
+### Viewer
+- Wheel zoom and drag to pan, double click 1×/2×, full screen, **slideshow**,
+  a photo details panel (camera, exposure, GPS…) and side-by-side **comparison** of two images.
 
-### Análisis de archivos
-- **Cabecera** (formato real por su firma, campos y estructura de bloques) y **metadatos** (EXIF, textos PNG, XMP…).
-- **Modo dev**: hallazgos raros en metadatos, **mensajes ocultos** en los bits bajos (LSB) y en los coeficientes
-  DCT de JPEG (prueba de JSteg), **contenido incrustado** (ejecutables, ZIP, RAR, PDF, scripts, datos tras el final),
-  mapa de **entropía**, **textos** del archivo, SHA-256 e informe en HTML y JSON.
+### File analysis
+- **Header** (real format from its signature, fields and block structure) and **metadata** (EXIF, PNG texts, XMP…).
+- **Dev mode**: odd metadata findings, **hidden messages** in the low bits (LSB) and in JPEG DCT
+  coefficients (JSteg test), **embedded content** (executables, ZIP, RAR, PDF, scripts, data after the end),
+  **entropy** map, file **strings**, SHA-256 and an HTML and JSON report.
 
-## Atajos de teclado
+## Keyboard shortcuts
 
-| Tecla | Acción |
+| Key | Action |
 |---|---|
-| Clic · Ctrl+clic · Mayús+clic | Seleccionar · añadir/quitar · rango |
-| Flechas · Inicio/Fin | Moverse por la galería (Mayús amplía la selección) |
-| Intro · doble clic | Abrir en el visor |
-| Ctrl+A · Esc | Seleccionar todo · quitar selección / cerrar |
-| Ctrl+F | Buscar |
-| Ctrl+Z | Deshacer |
-| Ctrl+C · Ctrl+V | Copiar archivos · pegar en la carpeta elegida |
-| Supr · F2 | Enviar a la papelera · renombrar |
-| 0–5 · F | Valoración · favorita |
-| Visor: ← → · Espacio · I · F11 · 0 | Anterior/siguiente · presentación · datos · pantalla completa · quitar zoom |
+| Click · Ctrl+click · Shift+click | Select · add/remove · range |
+| Arrows · Home/End | Move through the gallery (Shift extends the selection) |
+| Enter · double click | Open in the viewer |
+| Ctrl+A · Esc | Select all · clear selection / close |
+| Ctrl+F | Search |
+| Ctrl+Z | Undo |
+| Ctrl+C · Ctrl+V | Copy files · paste into the chosen folder |
+| Del · F2 | Send to recycle bin · rename |
+| 0–5 · F | Rating · favorite |
+| Viewer: ← → · Space · I · F11 · 0 | Previous/next · slideshow · details · full screen · reset zoom |
 
-## Dónde guarda sus datos
+## Where it stores its data
 
-| Archivo | Contenido |
+| File | Contents |
 |---|---|
-| `%APPDATA%\Picatron\settings.json` | Ajustes y estado de la ventana |
-| `%APPDATA%\Picatron\albums.json` | Álbumes |
-| `%APPDATA%\Picatron\library.json` | Valoraciones, favoritas y etiquetas |
-| `%LOCALAPPDATA%\Picatron\index.bin` | Índice de imágenes (se puede borrar: se reconstruye) |
-| `%LOCALAPPDATA%\Picatron\undo\` | Copias para deshacer (se vacía al arrancar) |
+| `%APPDATA%\Picatron\settings.json` | Settings and window state |
+| `%APPDATA%\Picatron\albums.json` | Albums |
+| `%APPDATA%\Picatron\library.json` | Ratings, favorites and tags |
+| `%LOCALAPPDATA%\Picatron\index.bin` | Image index (can be deleted: it's rebuilt) |
+| `%LOCALAPPDATA%\Picatron\undo\` | Undo backups (emptied at startup) |
 
-## Requisitos y uso
+## Requirements and usage
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 
@@ -80,53 +80,57 @@ Pensado para Windows; el núcleo también funciona en macOS y Linux.
 dotnet run --project src/Picatron
 ```
 
-Por defecto dibuja con la CPU (menos memoria); en Ajustes se puede cambiar a GPU (más fluido).
+It renders with the CPU by default (less memory); Settings lets you switch to the GPU (smoother).
 
-## Pruebas
+## Tests
 
-Sin dependencias externas: un ejecutable de consola que genera imágenes de prueba (con mensajes ocultos,
-archivos incrustados, metadatos sospechosos…) y comprueba el análisis, el giro sin pérdida, la limpieza de
-metadatos, los duplicados y el orden natural.
+No external dependencies: a console executable that generates test images (with hidden messages,
+embedded files, suspicious metadata…) and checks the analysis, lossless rotation, metadata cleaning,
+duplicates and natural sorting.
 
 ```bash
 dotnet run --project tests/Picatron.Tests
 ```
 
-## Publicar
+## Publishing
 
 ```powershell
 ./scripts/publish.ps1                                   # Windows x64
 ./scripts/publish.ps1 -Runtimes win-x64,linux-x64,osx-arm64 -Version 1.0.0
 ```
 
-Genera ejecutables autocontenidos (no necesitan .NET instalado) y un ZIP por sistema en `artifacts/`.
+Builds self-contained executables (no .NET install needed) and one ZIP per system in `artifacts/`.
 
-## Estructura
+`build/publish-portable.ps1` builds the lighter portable ZIP for Windows x64 (requires the .NET 8 desktop runtime)
+in `dist/`.
+
+## Structure
 
 ```
 src/Picatron/
-  Controls/VirtualGallery.cs        Mosaico virtualizado con encabezados de grupo
-  Controls/EntropyChart.cs          Gráfico de entropía del análisis
-  Services/ImageScanner.cs          Recorrido de unidades y formatos
-  Services/IndexCache.cs            Índice en disco
-  Services/LibraryWatcher.cs        Vigilancia de carpetas
-  Services/ThumbnailLoader.cs       Decodificación con orientación EXIF
-  Services/ShellThumbnails.cs       Miniaturas de Windows (HEIC, RAW, vídeo…)
-  Services/FileOperations.cs        Papelera, giro, copias redimensionadas
-  Services/JpegOrientation.cs       Giro sin pérdida de JPEG
-  Services/MetadataTools.cs         Conservar o limpiar metadatos sin tocar píxeles
-  Services/DuplicateFinder.cs       Huella perceptual (dHash)
-  Services/ImageEditor.cs           Recorte y ajustes de color
-  Services/Analysis/                Analizadores de formato, EXIF, LSB, DCT y contenido incrustado
-  ViewModels/MainWindowViewModel.*  Lógica de la ventana, repartida por áreas
-  Views/MainWindow.axaml            Interfaz
-tests/Picatron.Tests/               Pruebas
-scripts/publish.ps1                 Publicación
+  Controls/VirtualGallery.cs        Virtualized mosaic with group headers
+  Controls/EntropyChart.cs          Entropy chart for the analysis
+  Services/ImageScanner.cs          Drive walking and formats
+  Services/IndexCache.cs            On-disk index
+  Services/LibraryWatcher.cs        Folder watching
+  Services/ThumbnailLoader.cs       Decoding with EXIF orientation
+  Services/ShellThumbnails.cs       Windows thumbnails (HEIC, RAW, video…)
+  Services/FileOperations.cs        Recycle bin, rotation, resized copies
+  Services/JpegOrientation.cs       Lossless JPEG rotation
+  Services/MetadataTools.cs         Keep or clean metadata without touching pixels
+  Services/DuplicateFinder.cs       Perceptual fingerprint (dHash)
+  Services/ImageEditor.cs           Crop and color adjustments
+  Services/Analysis/                Format, EXIF, LSB, DCT and embedded content analyzers
+  ViewModels/MainWindowViewModel.*  Window logic, split by area
+  Views/MainWindow.axaml            User interface
+tests/Picatron.Tests/               Tests
+scripts/publish.ps1                 Publishing
+build/publish-portable.ps1          Portable ZIP for Windows
 ```
 
-## Limitaciones conocidas
+## Known limitations
 
-- Las miniaturas de HEIC, RAW y vídeo dependen de los códecs de Windows; en macOS y Linux esos formatos no se muestran.
-- El análisis DCT solo admite JPEG secuencial (no progresivo) y no detecta métodos que conservan el histograma (OutGuess).
-- La interfaz está solo en español.
-- No hay actualización automática ni instalador; `publish.ps1` genera ejecutables portables.
+- HEIC, RAW and video thumbnails depend on Windows codecs; on macOS and Linux those formats aren't shown.
+- The DCT analysis only supports sequential (non-progressive) JPEG and doesn't detect histogram-preserving methods (OutGuess).
+- The interface is in English only.
+- No auto-update or installer; `publish.ps1` builds portable executables.
