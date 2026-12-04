@@ -9,7 +9,7 @@ It indexes every drive on your machine, opens a browsable gallery in about two s
 ![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)
 ![Avalonia](https://img.shields.io/badge/Avalonia-11.3-8B44AC)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
-![License](https://img.shields.io/badge/license-MIT-green)
+![License](https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-orange)
 
 **Download:** _[latest release — link placeholder](#)_ · **Demo video:** _[placeholder](#)_
 
@@ -283,11 +283,15 @@ The custom rules flag `async void` outside event handlers, unbounded `File.ReadA
 
 ## License & Contact
 
-Released under the [MIT License](LICENSE).
+Picatron is **source-available, not open source**. It is licensed under the [PolyForm Strict License 1.0.0](LICENSE):
+- ✅ You may use it for any **noncommercial** purpose: personal use, study, research, hobby projects, or use by charities, schools and public institutions.
+- ❌ You may **not** use it commercially, **modify** it, create derivative works, or **redistribute** it.
+
+For commercial licensing or any other permission, contact the author.
 
 Third-party components keep their own licenses:
 - Font Awesome Free icons: SIL OFL 1.1 (see `src/Picatron/Assets/FontAwesome/LICENSE.txt`).
 - LibVLC: LGPL 2.1+.
 
-Feedback, bug reports and ideas are welcome. Open an issue or reach out:
+Feedback, bug reports and ideas are welcome (pull requests are not accepted). Open an issue or reach out:
 **LinkedIn:** _[your-profile](#)_ · **Portfolio:** _[your-site](#)_
