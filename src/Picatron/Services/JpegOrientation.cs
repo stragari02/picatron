@@ -1,12 +1,12 @@
 ﻿namespace Picatron.Services;
 
 /// <summary>
-/// Giro sin pérdida de JPEG: en vez de volver a comprimir los píxeles, cambia la etiqueta de
-/// orientación EXIF (0x0112), que todos los visores modernos respetan.
+/// Lossless JPEG rotation: instead of recompressing the pixels, changes the EXIF
+/// orientation tag (0x0112), which every modern viewer respects.
 /// </summary>
 public static class JpegOrientation
 {
-    // Orientación resultante al girar 90° (índice = orientación actual, 1..8).
+    // Resulting orientation when rotating 90° (index = current orientation, 1..8).
     private static readonly int[] Clockwise = [0, 6, 7, 8, 5, 2, 3, 4, 1];
     private static readonly int[] CounterClockwise = [0, 8, 5, 6, 7, 4, 1, 2, 3];
 
@@ -14,20 +14,20 @@ public static class JpegOrientation
         (clockwise ? Clockwise : CounterClockwise)[orientation is >= 1 and <= 8 ? orientation : 1];
 
     /// <summary>
-    /// Intenta girar cambiando solo la etiqueta. Devuelve false si el archivo tiene EXIF pero sin
-    /// etiqueta de orientación (añadirla exigiría reescribir el bloque EXIF); entonces se gira por píxeles.
+    /// Tries to rotate by changing only the tag. Returns false if the file has EXIF but no
+    /// orientation tag (adding it would require rewriting the EXIF block); then it's rotated by pixels.
     /// </summary>
     public static bool TryRotate(string path, bool clockwise)
     {
-        var b = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (solo JPEG)
+        var b = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (JPEG only)
         if (b.Length < 4 || b[0] != 0xFF || b[1] != 0xD8) return false;
 
         long pos = 2;
-        long insertAt = 2; // tras SOI, o tras APP0 (JFIF) si existe
+        long insertAt = 2; // after SOI, or after APP0 (JFIF) if present
         while (pos + 4 <= b.Length && b[pos] == 0xFF)
         {
             byte marker = b[pos + 1];
-            if (marker is 0xDA or 0xD9) break; // empiezan los datos: no hay más metadatos
+            if (marker is 0xDA or 0xD9) break; // data starts: no more metadata
             int len = b[pos + 2] << 8 | b[pos + 3];
             if (len < 2 || pos + 2 + len > b.Length) return false;
             long data = pos + 4;
@@ -46,12 +46,12 @@ public static class JpegOrientation
             pos += 2 + len;
         }
 
-        // Sin EXIF: se inserta un bloque mínimo con solo la orientación.
+        // No EXIF: a minimal block with only the orientation is inserted.
         WriteAtomically(path, Insert(b, insertAt, MinimalExif(Rotate(1, clockwise))));
         return true;
     }
 
-    /// <summary>Pone la orientación EXIF de un JPEG en memoria a 1 (normal), si la tiene.</summary>
+    /// <summary>Sets the EXIF orientation of an in-memory JPEG to 1 (normal), if it has one.</summary>
     public static void ResetOrientation(byte[] b)
     {
         if (b.Length < 4 || b[0] != 0xFF || b[1] != 0xD8) return;
@@ -72,7 +72,7 @@ public static class JpegOrientation
         }
     }
 
-    /// <summary>Añade a un JPEG sin EXIF un bloque mínimo con la orientación indicada (tras APP0 si lo hay).</summary>
+    /// <summary>Adds to a JPEG without EXIF a minimal block with the given orientation (after APP0 if present).</summary>
     public static byte[] WithOrientation(byte[] jpegWithoutExif, int orientation)
     {
         long insertAt = 2;
@@ -115,15 +115,15 @@ public static class JpegOrientation
         return false;
     }
 
-    /// <summary>Segmento APP1 "Exif" con un IFD de una sola entrada: Orientation.</summary>
+    /// <summary>APP1 "Exif" segment with a single-entry IFD: Orientation.</summary>
     private static byte[] MinimalExif(int orientation)
     {
         byte[] tiff =
         [
-            (byte)'M', (byte)'M', 0, 42, 0, 0, 0, 8, // cabecera TIFF big-endian, IFD0 en 8
-            0, 1,                                    // 1 entrada
-            0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, (byte)orientation, 0, 0, // Orientation, SHORT, 1 valor
-            0, 0, 0, 0,                              // sin más IFD
+            (byte)'M', (byte)'M', 0, 42, 0, 0, 0, 8, // big-endian TIFF header, IFD0 at 8
+            0, 1,                                    // 1 entry
+            0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, (byte)orientation, 0, 0, // Orientation, SHORT, 1 value
+            0, 0, 0, 0,                              // no more IFDs
         ];
         int len = 2 + 6 + tiff.Length;
         var seg = new byte[2 + len];

@@ -4,12 +4,12 @@ using Avalonia.Controls;
 namespace Picatron.Controls;
 
 /// <summary>
-/// Contenedor que ocupa todo el ancho disponible y una altura = ancho × <see cref="Ratio"/>.
-/// Permite que una tarjeta conserve su tamaño aunque su miniatura se libere de memoria.
+/// Container that takes the full available width and a height = width × <see cref="Ratio"/>.
+/// Lets a card keep its size even when its thumbnail is released from memory.
 /// </summary>
 public class AspectBox : Decorator
 {
-    /// <summary>Alto / ancho.</summary>
+    /// <summary>Height / width.</summary>
     public static readonly StyledProperty<double> RatioProperty =
         AvaloniaProperty.Register<AspectBox, double>(nameof(Ratio), 0.75);
 

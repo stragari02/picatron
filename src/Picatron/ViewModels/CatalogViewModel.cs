@@ -3,8 +3,8 @@
 namespace Picatron.ViewModels;
 
 /// <summary>
-/// Entrada de la lista de catálogos: una colección automática (todas, recientes, por año, por formato),
-/// un álbum del usuario o un título de grupo, que no se puede seleccionar.
+/// Catalog list entry: an automatic collection (all, recent, by year, by format),
+/// a user album or a group title, which can't be selected.
 /// </summary>
 public class CatalogViewModel
 {
@@ -20,7 +20,7 @@ public class CatalogViewModel
         Album = album;
     }
 
-    /// <summary>Identificador estable para volver a seleccionar la misma entrada tras reconstruir la lista.</summary>
+    /// <summary>Stable identifier to reselect the same entry after rebuilding the list.</summary>
     public string Key { get; }
     public string Name { get; }
     public int Count { get; }
@@ -28,7 +28,7 @@ public class CatalogViewModel
     public bool IsHeader { get; }
     public bool IsSelectable => !IsHeader;
     public Album? Album { get; }
-    /// <summary>Recurso del icono de Font Awesome («I.…»).</summary>
+    /// <summary>Font Awesome icon resource («I.…»).</summary>
     public string IconKey { get; }
     public Avalonia.Media.Geometry? Icon => Picatron.Services.Icons.Get(IconKey);
     public bool IsAlbum => Album is not null;
@@ -39,29 +39,29 @@ public class CatalogViewModel
 
     private static CatalogViewModel Header(string name) => new("header:" + name, name, 0, null, isHeader: true);
 
-    /// <summary>Construye la lista de catálogos a partir de todas las imágenes indexadas y los álbumes.</summary>
+    /// <summary>Builds the catalog list from all indexed images and the albums.</summary>
     public static List<CatalogViewModel> Build(IReadOnlyCollection<ImageItemViewModel> images, IEnumerable<Album> albums)
     {
         var list = new List<CatalogViewModel>
         {
-            new(AllKey, "Todas las imágenes", images.Count, _ => true),
+            new(AllKey, "All images", images.Count, _ => true),
         };
 
         var since = DateTime.Now.AddDays(-30);
         Func<ImageItemViewModel, bool> recent = i => i.Modified >= since;
-        list.Add(new("recent", "Últimos 30 días", images.Count(recent), recent, icon: "I.Clock"));
+        list.Add(new("recent", "Last 30 days", images.Count(recent), recent, icon: "I.Clock"));
 
         Func<ImageItemViewModel, bool> screenshots = IsScreenshot;
         int shots = images.Count(screenshots);
-        if (shots > 0) list.Add(new("screenshots", "Capturas de pantalla", shots, screenshots, icon: "I.Desktop"));
+        if (shots > 0) list.Add(new("screenshots", "Screenshots", shots, screenshots, icon: "I.Desktop"));
 
         Func<ImageItemViewModel, bool> favorites = i => i.IsFavorite;
-        list.Add(new("favorites", "Favoritas", images.Count(favorites), favorites, icon: "I.Heart"));
+        list.Add(new("favorites", "Favorites", images.Count(favorites), favorites, icon: "I.Heart"));
 
         var rated = images.Where(i => i.Rating > 0).GroupBy(i => i.Rating).OrderByDescending(g => g.Key).ToList();
         if (rated.Count > 0)
         {
-            list.Add(Header("Por valoración"));
+            list.Add(Header("By rating"));
             foreach (var g in rated)
             {
                 int stars = g.Key;
@@ -74,7 +74,7 @@ public class CatalogViewModel
             .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
         if (tags.Count > 0)
         {
-            list.Add(Header("Etiquetas"));
+            list.Add(Header("Tags"));
             foreach (var g in tags)
             {
                 string tag = g.Key;
@@ -83,7 +83,7 @@ public class CatalogViewModel
             }
         }
 
-        list.Add(Header("Álbumes"));
+        list.Add(Header("Albums"));
         foreach (var album in albums.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             var a = album;
@@ -94,7 +94,7 @@ public class CatalogViewModel
         var years = images.GroupBy(i => i.Modified.Year).OrderByDescending(g => g.Key).ToList();
         if (years.Count > 0)
         {
-            list.Add(Header("Por año"));
+            list.Add(Header("By year"));
             foreach (var g in years)
             {
                 int year = g.Key;
@@ -105,7 +105,7 @@ public class CatalogViewModel
         var formats = images.GroupBy(i => i.Format).OrderByDescending(g => g.Count()).ToList();
         if (formats.Count > 0)
         {
-            list.Add(Header("Por formato"));
+            list.Add(Header("By format"));
             foreach (var g in formats)
             {
                 string format = g.Key;

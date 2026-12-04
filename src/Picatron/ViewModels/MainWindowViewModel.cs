@@ -11,34 +11,34 @@ public partial class MainWindowViewModel : ObservableObject
 {
     private CancellationTokenSource? _cts;
 
-    /// <summary>Todas las imágenes indexadas, sin filtrar.</summary>
+    /// <summary>All indexed images, unfiltered.</summary>
     private readonly List<ImageItemViewModel> _all = new();
 
-    /// <summary>Imágenes que cumplen el filtro actual (pueden ser más de las que se muestran).</summary>
+    /// <summary>Images matching the current filter (may be more than those shown).</summary>
     private int _matchCount;
 
-    /// <summary>Unidad que se está indexando, para la barra de estado.</summary>
+    /// <summary>Drive being indexed, for the status bar.</summary>
     private string? _scanningDrive;
 
-    /// <summary>Evita que los cambios de selección hechos por código vuelvan a filtrar.</summary>
+    /// <summary>Prevents selection changes made by code from filtering again.</summary>
     private bool _suppressFilter;
 
     private readonly List<Album> _albums = AlbumStore.Load();
     public IReadOnlyList<Album> Albums => _albums;
 
-    /// <summary>Imágenes que se muestran en la galería (filtradas por carpeta y catálogo).</summary>
+    /// <summary>Images shown in the gallery (filtered by folder and catalog).</summary>
     [ObservableProperty] private ObservableCollection<ImageItemViewModel> _images = new();
 
     public string PicturesFolder { get; } = ImageScanner.GetPicturesFolder();
-    [ObservableProperty] private string _status = "Buscando imágenes…";
+    [ObservableProperty] private string _status = "Looking for images…";
 
-    // Tamaños de la galería (ancho de columna en px), de menor a mayor.
+    // Gallery sizes (column width in px), from smallest to largest.
     private static readonly (string Name, double Width)[] Sizes =
     {
-        ("Pequeño", 150),
+        ("Small", 150),
         ("Pinterest", 236),
-        ("Mediano", 320),
-        ("Grande", 520),
+        ("Medium", 320),
+        ("Large", 520),
     };
 
     public int MaxSizeLevel => Sizes.Length - 1;
@@ -51,7 +51,7 @@ public partial class MainWindowViewModel : ObservableObject
     public double ColumnWidth => Sizes[SizeIndex].Width;
     public string SizeName => Sizes[SizeIndex].Name;
 
-    // ── Panel lateral: árbol, catálogos, información ─────────────────
+    // ── Side panel: tree, catalogs, info ─────────────────
 
     private FolderTree _tree = new();
 
@@ -66,7 +66,7 @@ public partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(DeleteAlbumPrompt))]
     private CatalogViewModel? _selectedCatalog;
 
-    /// <summary>Imagen seleccionada en la galería; su información aparece en el panel lateral.</summary>
+    /// <summary>Image selected in the gallery; its info appears in the side panel.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCurrent))]
     private ImageItemViewModel? _current;
@@ -76,8 +76,8 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedFolderChanged(FolderNodeViewModel? value)
     {
         if (_suppressFilter) return;
-        // Los catálogos (años, formatos, álbumes…) abarcan toda la biblioteca y sus contadores también:
-        // elegir una carpeta vuelve a «Todas las imágenes» para no mezclar los dos filtros.
+        // Catalogs (years, formats, albums…) span the whole library and so do their counters:
+        // choosing a folder goes back to «All images» so the two filters aren't mixed.
         if (value is not null && SelectedCatalog is { IsAll: false })
             WithoutFilter(() => SelectedCatalog = Catalogs.FirstOrDefault(c => c.IsAll));
         ApplyFilter();
@@ -87,7 +87,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (value is not { IsAlbum: true }) IsConfirmingDelete = false;
         if (_suppressFilter || value is { IsHeader: true }) return;
-        // Un catálogo muestra todas sus imágenes, estén en la carpeta que estén (como dice su contador).
+        // A catalog shows all its images, whatever folder they're in (as its counter says).
         if (value is { IsAll: false } && SelectedFolder is not null)
             WithoutFilter(() => SelectedFolder = null);
         ApplyFilter();
@@ -121,7 +121,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (IsDuplicatesMode)
         {
-            // Cambiar de carpeta, catálogo o filtro sale del modo duplicados.
+            // Changing folder, catalog or filter leaves duplicates mode.
             IsDuplicatesMode = false;
             _duplicateGroup = null;
             _duplicateGroups = new();
@@ -130,7 +130,7 @@ public partial class MainWindowViewModel : ObservableObject
         var visible = Sorted(_all.Where(Matches));
         _matchCount = visible.Count;
         var keep = visible.ToHashSet();
-        // Las tarjetas que desaparecen ya no reciben avisos de desplazamiento: libera sus miniaturas aquí.
+        // Cards that disappear no longer get scroll notifications: release their thumbnails here.
         foreach (var item in Images)
             if (!keep.Contains(item) && item != Current) item.ReleaseThumbnail();
         Images = new ObservableCollection<ImageItemViewModel>(visible);
@@ -143,31 +143,31 @@ public partial class MainWindowViewModel : ObservableObject
     private void UpdateStatus()
     {
         OnPropertyChanged(nameof(IsGalleryEmpty));
-        var scanning = _scanningDrive is { } d ? $" · indexando {d}…" : string.Empty;
+        var scanning = _scanningDrive is { } d ? $" · indexing {d}…" : string.Empty;
         if (_all.Count == 0)
         {
-            Status = _scanningDrive is null ? "No se encontraron imágenes" : $"Indexando {_scanningDrive}…";
+            Status = _scanningDrive is null ? "No images found" : $"Indexing {_scanningDrive}…";
             return;
         }
 
         if (SelectedCatalog is { IsAlbum: true } album)
         {
             Status = _matchCount == 0
-                ? $"El álbum «{album.Name}» está vacío: clic derecho en una imagen → Añadir a álbum"
-                : $"{_matchCount:N0} imágenes · álbum «{album.Name}»{scanning}";
+                ? $"The album «{album.Name}» is empty: right-click an image → Add to album"
+                : $"{_matchCount:N0} images · album «{album.Name}»{scanning}";
             return;
         }
 
-        var parts = new List<string> { SelectedFolder?.Name ?? "todas las unidades" };
+        var parts = new List<string> { SelectedFolder?.Name ?? "all drives" };
         if (SelectedCatalog is { IsAll: false, IsHeader: false } c) parts.Add(c.Name);
-        if (HasActiveFilters) parts.Add(string.IsNullOrWhiteSpace(SearchText) ? "con filtros" : $"«{SearchText.Trim()}»");
+        if (HasActiveFilters) parts.Add(string.IsNullOrWhiteSpace(SearchText) ? "with filters" : $"«{SearchText.Trim()}»");
         var where = string.Join(" · ", parts);
         Status = _matchCount > Images.Count
-            ? $"Mostrando {Images.Count:N0} de {_matchCount:N0} imágenes · {where} — elige una subcarpeta para ver el resto{scanning}"
-            : $"{_matchCount:N0} imágenes · {where}{scanning}";
+            ? $"Showing {Images.Count:N0} of {_matchCount:N0} images · {where} — choose a subfolder to see the rest{scanning}"
+            : $"{_matchCount:N0} images · {where}{scanning}";
     }
 
-    /// <summary>Reconstruye la lista de catálogos (contadores, álbumes) conservando la selección.</summary>
+    /// <summary>Rebuilds the catalog list (counters, albums) keeping the selection.</summary>
     private void RebuildCatalogs(string? selectKey = null, bool reapplyFilter = false)
     {
         var key = selectKey ?? SelectedCatalog?.Key ?? CatalogViewModel.AllKey;
@@ -202,7 +202,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private Task Refresh() => LoadAsync();
 
-    // ── Álbumes ──────────────────────────────────────────────────
+    // ── Albums ──────────────────────────────────────────────────
 
     [ObservableProperty] private bool _isCreatingAlbum;
     [ObservableProperty] private string _newAlbumName = string.Empty;
@@ -210,7 +210,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private bool _isConfirmingDelete;
 
     public string DeleteAlbumPrompt => SelectedCatalog?.Album is { } a
-        ? $"¿Eliminar el álbum «{a.Name}»? Las imágenes no se borran del disco."
+        ? $"Delete the album «{a.Name}»? The images aren't deleted from disk."
         : string.Empty;
 
     [RelayCommand]
@@ -228,21 +228,21 @@ public partial class MainWindowViewModel : ObservableObject
         var name = NewAlbumName.Trim();
         if (name.Length == 0)
         {
-            AlbumError = "Escribe un nombre.";
+            AlbumError = "Enter a name.";
             return;
         }
         if (_albums.Any(a => a.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase)))
         {
-            AlbumError = "Ya existe un álbum con ese nombre.";
+            AlbumError = "An album with that name already exists.";
             return;
         }
         var snapshot = SnapshotAlbums();
         _albums.Add(new Album { Name = name });
         if (!SaveAlbums()) { _albums.RemoveAt(_albums.Count - 1); return; }
-        PushAlbumUndo($"crear el álbum «{name}»", snapshot);
+        PushAlbumUndo($"create the album «{name}»", snapshot);
         IsCreatingAlbum = false;
         RebuildCatalogs();
-        Status = $"Álbum «{name}» creado. Clic derecho en una imagen → Añadir a álbum.";
+        Status = $"Album «{name}» created. Right-click an image → Add to album.";
     }
 
     [RelayCommand]
@@ -271,9 +271,9 @@ public partial class MainWindowViewModel : ObservableObject
         int index = _albums.IndexOf(album);
         _albums.Remove(album);
         if (!SaveAlbums()) { _albums.Insert(index, album); return; }
-        PushAlbumUndo($"eliminar el álbum «{album.Name}»", snapshot);
+        PushAlbumUndo($"delete the album «{album.Name}»", snapshot);
         RebuildCatalogs(CatalogViewModel.AllKey, reapplyFilter: true);
-        Status = $"Álbum «{album.Name}» eliminado.";
+        Status = $"Album «{album.Name}» deleted.";
     }
 
     private bool SaveAlbums()
@@ -285,12 +285,12 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Status = $"No se pudieron guardar los álbumes: {ex.Message}";
+            Status = $"Couldn't save the albums: {ex.Message}";
             return false;
         }
     }
 
-    // ── Visor ampliado ─────────────────────────────────────────────
+    // ── Enlarged viewer ─────────────────────────────────────────────
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsViewerOpen))]
@@ -306,7 +306,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (item is null) return;
         Select(item);
         Selected = item;
-        SetFullImage(item.Thumbnail, owned: false); // muestra la miniatura al instante
+        SetFullImage(item.Thumbnail, owned: false); // shows the thumbnail instantly
         var full = await ThumbnailLoader.LoadFullAsync(item.Path, MaxViewerSide);
         if (Selected == item && full is not null) SetFullImage(full, owned: true);
         else full?.Dispose();
@@ -321,7 +321,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private const int MaxViewerSide = 4096;
 
-    // Imagen del visor que pertenece al visor (no es la miniatura de la galería) y debe liberarse.
+    // Viewer image owned by the viewer (it's not the gallery thumbnail) and must be released.
     private Bitmap? _ownedFullImage;
 
     private void SetFullImage(Bitmap? bitmap, bool owned)
@@ -342,16 +342,16 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if (Selected is null || Images.Count == 0) return Task.CompletedTask;
         int i = PositionInGallery(Selected, out bool exact);
-        // Si la imagen ya no está en la lista (se borró), «siguiente» es la que ocupa ahora su sitio.
+        // If the image is no longer in the list (it was deleted), «next» is the one now in its place.
         int j = exact || delta < 0 ? i + delta : i;
         j = (j % Images.Count + Images.Count) % Images.Count;
         return Open(Images[j]);
     }
 
     /// <summary>
-    /// Posición de una imagen en la galería. Si el objeto fue sustituido (el archivo cambió en disco) se
-    /// busca por ruta; si ya no está, se devuelve dónde le tocaría estar según el orden actual, para que el
-    /// visor siga desde ahí y no salte al principio.
+    /// Position of an image in the gallery. If the object was replaced (the file changed on disk) it's
+    /// looked up by path; if it's gone, returns where it would be in the current order, so the
+    /// viewer continues from there and doesn't jump to the start.
     /// </summary>
     private int PositionInGallery(ImageItemViewModel item, out bool exact)
     {

@@ -1,11 +1,11 @@
 ﻿namespace Picatron.Services;
 
-/// <summary>Una imagen tal como se guarda en el índice en disco.</summary>
+/// <summary>An image as stored in the on-disk index.</summary>
 public record CachedImage(string Path, long Size, long ModifiedTicks, int Width, int Height, ulong Hash);
 
 /// <summary>
-/// Índice de imágenes en %LOCALAPPDATA%\Picatron\index.bin: permite mostrar la galería al instante al
-/// arrancar y comprobar después, en segundo plano, solo lo que cambió. Formato binario por velocidad.
+/// Image index at %LOCALAPPDATA%\Picatron\index.bin: lets the gallery show instantly at
+/// startup and then check, in the background, only what changed. Binary format for speed.
 /// </summary>
 public static class IndexCache
 {
@@ -28,7 +28,7 @@ public static class IndexCache
         }
         catch
         {
-            list.Clear(); // índice dañado: se reconstruye
+            list.Clear(); // damaged index: it's rebuilt
         }
         return list;
     }
@@ -56,13 +56,13 @@ public static class IndexCache
             }
             File.Move(tmp, FilePath, overwrite: true);
         }
-        catch { /* sin índice, el próximo arranque simplemente indexa de nuevo */ }
+        catch { /* without an index, the next startup simply indexes again */ }
     }
 
     public static void Delete()
     {
         try { File.Delete(FilePath); }
-        catch (IOException) { /* en uso o ya borrado: se reescribe al guardar el índice nuevo */ }
-        catch (UnauthorizedAccessException) { /* sin permiso: igual que arriba */ }
+        catch (IOException) { /* in use or already deleted: rewritten when the new index is saved */ }
+        catch (UnauthorizedAccessException) { /* no permission: same as above */ }
     }
 }

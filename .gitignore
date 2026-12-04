@@ -505,7 +505,7 @@ credentials*.json
 nuget.config.local
 .npmrc
 
-# Datos que Picatron guarda en el equipo (por si se copian al repo)
+# Data Picatron stores on the computer (in case it gets copied into the repo)
 settings.json
 albums.json
 library.json
@@ -513,21 +513,21 @@ index.bin
 undo/
 *.picatron-report.*
 
-# Asistentes y herramientas de IA (configuración local)
+# AI assistants and tools (local configuration)
 .claude/
 CLAUDE.local.md
 graphify-out/
 .cursor/
 .aider*
 
-# Salidas de publicación y paquetes
+# Publish output and packages
 *.zip
 *.7z
 *.rar
 dist/
 out/
 
-# Pruebas: imágenes y vídeos generados o personales
+# Tests: generated or personal images and videos
 tests/**/samples/
 tests/**/output/
 *.mp4
@@ -541,7 +541,7 @@ tests/**/output/
 *.nef
 *.arw
 
-# Volcados y diagnósticos
+# Dumps and diagnostics
 *.dmp
 *.trace
 *.nettrace

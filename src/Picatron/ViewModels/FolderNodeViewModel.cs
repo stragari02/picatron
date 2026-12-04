@@ -4,8 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace Picatron.ViewModels;
 
 /// <summary>
-/// Carpeta (o unidad) del árbol. El árbol se construye a partir de las imágenes indexadas:
-/// solo aparecen las carpetas con imágenes y las carpetas que llevan hasta ellas.
+/// Folder (or drive) in the tree. The tree is built from the indexed images:
+/// only folders with images and the folders leading to them appear.
 /// </summary>
 public partial class FolderNodeViewModel : ObservableObject
 {
@@ -24,12 +24,12 @@ public partial class FolderNodeViewModel : ObservableObject
     public bool IsFolder => !IsDrive;
     public ObservableCollection<FolderNodeViewModel> Children { get; } = new();
 
-    /// <summary>Imágenes en esta carpeta y sus subcarpetas.</summary>
+    /// <summary>Images in this folder and its subfolders.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CountText))]
     private int _imageCount;
 
-    /// <summary>Solo para unidades: se está indexando.</summary>
+    /// <summary>Drives only: it's being indexed.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CountText))]
     private bool _isScanning;
@@ -45,7 +45,7 @@ public partial class FolderNodeViewModel : ObservableObject
         }
     }
 
-    /// <summary>Inserta un hijo manteniendo el orden alfabético.</summary>
+    /// <summary>Inserts a child keeping alphabetical order.</summary>
     public void InsertChild(FolderNodeViewModel child)
     {
         int i = 0;
@@ -54,7 +54,7 @@ public partial class FolderNodeViewModel : ObservableObject
     }
 }
 
-/// <summary>Árbol de unidades y carpetas con imágenes, alimentado por el indexador.</summary>
+/// <summary>Tree of drives and folders with images, fed by the indexer.</summary>
 public class FolderTree
 {
     private readonly Dictionary<string, FolderNodeViewModel> _nodes = new(StringComparer.OrdinalIgnoreCase);
@@ -66,7 +66,7 @@ public class FolderTree
         string label;
         try { label = drive.VolumeLabel; } catch { label = string.Empty; }
         var letter = drive.Name.TrimEnd(System.IO.Path.DirectorySeparatorChar);
-        var name = string.IsNullOrWhiteSpace(label) ? $"Disco local ({letter})" : $"{label} ({letter})";
+        var name = string.IsNullOrWhiteSpace(label) ? $"Local Disk ({letter})" : $"{label} ({letter})";
         var node = new FolderNodeViewModel(drive.RootDirectory.FullName, name, null, isDrive: true);
         _nodes[node.Path] = node;
         Roots.Add(node);
@@ -75,7 +75,7 @@ public class FolderTree
 
     public FolderNodeViewModel? Find(string path) => _nodes.GetValueOrDefault(Normalize(path));
 
-    /// <summary>Crea (si hace falta) el nodo de la carpeta y los de sus carpetas superiores.</summary>
+    /// <summary>Creates (if needed) the folder's node and those of its parent folders.</summary>
     public FolderNodeViewModel Ensure(string path)
     {
         path = Normalize(path);
@@ -85,7 +85,7 @@ public class FolderTree
         FolderNodeViewModel node;
         if (parentPath is null)
         {
-            // Raíz de una unidad no registrada (p. ej. una unidad de red): se añade como raíz.
+            // Root of an unregistered drive (e.g. a network drive): added as a root.
             node = new FolderNodeViewModel(path, path, null, isDrive: true);
             Roots.Add(node);
         }
@@ -99,14 +99,14 @@ public class FolderTree
         return node;
     }
 
-    /// <summary>Carpetas que se quedan en el árbol aunque no tengan imágenes (p. ej. la carpeta Imágenes).</summary>
+    /// <summary>Folders that stay in the tree even with no images (e.g. the Pictures folder).</summary>
     private readonly HashSet<string> _pinned = new(StringComparer.OrdinalIgnoreCase);
 
     public void Pin(string path) => _pinned.Add(Normalize(path));
 
     /// <summary>
-    /// Suma (o resta) imágenes a una carpeta y a todas sus superiores. Las carpetas que se quedan sin
-    /// imágenes desaparecen del árbol, salvo las unidades y las fijadas.
+    /// Adds (or subtracts) images to a folder and all its parents. Folders left without
+    /// images disappear from the tree, except drives and pinned ones.
     /// </summary>
     public void AddImages(string folder, int count)
     {
@@ -128,7 +128,7 @@ public class FolderTree
         }
     }
 
-    /// <summary>Expande las carpetas superiores para que el nodo quede visible.</summary>
+    /// <summary>Expands the parent folders so the node becomes visible.</summary>
     public static void Reveal(FolderNodeViewModel node)
     {
         for (var p = node.Parent; p is not null; p = p.Parent) p.IsExpanded = true;
@@ -137,7 +137,7 @@ public class FolderTree
     private static string Normalize(string path)
     {
         var root = System.IO.Path.GetPathRoot(path);
-        // "C:\" se queda igual; "C:\Users\" pasa a "C:\Users".
+        // "C:\" stays the same; "C:\Users\" becomes "C:\Users".
         return path.Length > (root?.Length ?? 0) ? System.IO.Path.TrimEndingDirectorySeparator(path) : path;
     }
 }

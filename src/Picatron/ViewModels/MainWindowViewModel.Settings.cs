@@ -5,7 +5,7 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-// Ajustes: qué indexar, qué omitir y cómo dibujar.
+// Settings: what to index, what to skip and how to render.
 public partial class MainWindowViewModel
 {
     [ObservableProperty]
@@ -23,11 +23,11 @@ public partial class MainWindowViewModel
     [ObservableProperty] private int _settingsRenderIndex; // 0 = CPU, 1 = GPU
     [ObservableProperty] private bool _settingsIncludeVideos;
 
-    // ── Temas ──
+    // ── Themes ──
 
     public IReadOnlyList<Palette> Themes => Theme.All;
 
-    /// <summary>Tema elegido: se aplica al instante en todas las ventanas y se guarda.</summary>
+    /// <summary>Chosen theme: applied instantly to every window and saved.</summary>
     public Palette SelectedTheme
     {
         get => Theme.Current;
@@ -57,7 +57,7 @@ public partial class MainWindowViewModel
     private async Task AddIndexedFolder()
     {
         if (PickFolder is null) return;
-        if (await PickFolder("Carpeta para indexar") is { } folder && !SettingsFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+        if (await PickFolder("Folder to index") is { } folder && !SettingsFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
         {
             SettingsFolders.Add(folder);
             SettingsAllDrives = false;
@@ -76,7 +76,7 @@ public partial class MainWindowViewModel
     {
         if (!SettingsAllDrives && SettingsFolders.Count == 0)
         {
-            DialogError = "Añade al menos una carpeta o elige «Todas las unidades».";
+            DialogError = "Add at least one folder or choose «All drives».";
             return;
         }
         var folders = SettingsAllDrives ? new List<string>() : SettingsFolders.ToList();
@@ -95,7 +95,7 @@ public partial class MainWindowViewModel
         Dialog = DialogKind.None;
 
         if (scopeChanged) await LoadAsync();
-        if (gpuChanged) Status = "El modo de dibujo cambiará la próxima vez que abras Picatron.";
+        if (gpuChanged) Status = "The rendering mode will change the next time you open Picatron.";
     }
 
     [RelayCommand]
@@ -103,7 +103,7 @@ public partial class MainWindowViewModel
     {
         Dialog = DialogKind.None;
         IndexCache.Delete();
-        Status = "Índice borrado: volviendo a indexar…";
+        Status = "Index cleared: indexing again…";
         await LoadAsync();
     }
 }

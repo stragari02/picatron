@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-    Genera ejecutables de Picatron listos para distribuir (no necesitan .NET instalado).
+    Builds Picatron executables ready to distribute (no .NET install needed).
 
 .DESCRIPTION
-    Publica Picatron como ejecutable autocontenido de un solo archivo para cada sistema indicado,
-    en artifacts/<sistema>/, y lo comprime en artifacts/Picatron-<versión>-<sistema>.zip.
-    La primera vez, dotnet descarga de NuGet el runtime de cada sistema (unos 30-70 MB por sistema).
+    Publishes Picatron as a self-contained single-file executable for each given system,
+    in artifacts/<system>/, and zips it into artifacts/Picatron-<version>-<system>.zip.
+    The first time, dotnet downloads each system's runtime from NuGet (about 30-70 MB per system).
 
 .EXAMPLE
-    ./scripts/publish.ps1                      # solo Windows x64
+    ./scripts/publish.ps1                      # Windows x64 only
     ./scripts/publish.ps1 -Runtimes win-x64,linux-x64,osx-arm64 -Version 1.0.0
 #>
 param(
@@ -26,7 +26,7 @@ New-Item -ItemType Directory -Force $artifacts | Out-Null
 foreach ($rid in $Runtimes) {
     $out = Join-Path $artifacts $rid
     if (Test-Path $out) { Remove-Item $out -Recurse -Force }
-    Write-Host "Publicando para $rid…" -ForegroundColor Cyan
+    Write-Host "Publishing for $rid…" -ForegroundColor Cyan
 
     $args = @(
         'publish', $project,
@@ -38,11 +38,11 @@ foreach ($rid in $Runtimes) {
         "-p:Version=$Version",
         '-o', $out
     )
-    # En macOS el resultado es una carpeta con el ejecutable; un solo archivo también funciona.
+    # On macOS the result is a folder with the executable; a single file works too.
     dotnet @args
-    if ($LASTEXITCODE -ne 0) { throw "Falló la publicación para $rid" }
+    if ($LASTEXITCODE -ne 0) { throw "Publishing failed for $rid" }
 
-    # Los símbolos de depuración no hacen falta para usar la aplicación.
+    # Debug symbols aren't needed to use the app.
     Get-ChildItem $out -Filter *.pdb | Remove-Item -Force
 
     $zip = Join-Path $artifacts "Picatron-$Version-$rid.zip"

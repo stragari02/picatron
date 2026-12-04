@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Picatron.Services;
 
-/// <summary>Datos que el usuario añade a una imagen: valoración, favorita y etiquetas.</summary>
+/// <summary>Data the user adds to an image: rating, favorite and tags.</summary>
 public class ImageNotes
 {
     public int Rating { get; set; }
@@ -12,7 +12,7 @@ public class ImageNotes
     public bool IsEmpty => Rating == 0 && !Favorite && Tags.Count == 0;
 }
 
-/// <summary>Biblioteca del usuario en %APPDATA%\Picatron\library.json (ruta de la imagen → notas).</summary>
+/// <summary>User library in %APPDATA%\Picatron\library.json (image path → notes).</summary>
 public class LibraryStore
 {
     private static readonly string FilePath = Path.Combine(
@@ -34,7 +34,7 @@ public class LibraryStore
                 if (data is not null) return new LibraryStore(new(data, StringComparer.OrdinalIgnoreCase));
             }
         }
-        catch { /* archivo dañado: se empieza vacío */ }
+        catch { /* corrupted file: start empty */ }
         return new LibraryStore(new(StringComparer.OrdinalIgnoreCase));
     }
 
@@ -46,7 +46,7 @@ public class LibraryStore
         else _notes[path] = notes;
     }
 
-    /// <summary>La imagen cambió de ruta (renombrada o movida): sus notas la acompañan.</summary>
+    /// <summary>The image changed path (renamed or moved): its notes go with it.</summary>
     public void Move(string from, string to)
     {
         if (_notes.Remove(from, out var n)) _notes[to] = n;
@@ -66,6 +66,6 @@ public class LibraryStore
             File.WriteAllText(tmp, JsonSerializer.Serialize(_notes, Json));
             File.Move(tmp, FilePath, overwrite: true);
         }
-        catch { /* se reintenta en el próximo cambio */ }
+        catch { /* retried on the next change */ }
     }
 }

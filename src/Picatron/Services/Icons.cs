@@ -6,13 +6,13 @@ using SkiaSharp;
 namespace Picatron.Services;
 
 /// <summary>
-/// Iconos de Font Awesome Free 7 (Assets/FontAwesome). Al arrancar se leen los glifos de la fuente y se
-/// registran como geometrías «I.*» en los recursos de la aplicación, así que cualquier PathIcon los usa
-/// con el color y el tamaño que quiera (y se ven nítidos a cualquier escala).
+/// Font Awesome Free 7 icons (Assets/FontAwesome). At startup the font's glyphs are read and
+/// registered as «I.*» geometries in the app resources, so any PathIcon can use them
+/// with whatever color and size it wants (and they look sharp at any scale).
 /// </summary>
 public static class Icons
 {
-    // Clave → código del glifo en fa-solid-900 (si hay varios, se usa el primero que exista).
+    // Key → glyph code in fa-solid-900 (if there are several, the first one that exists is used).
     private static readonly (string Key, int[] Codes)[] Solid =
     [
         ("Undo", [0xf2ea]),            // rotate-left
@@ -77,7 +77,7 @@ public static class Icons
         ("Layers", [0xf5fd]),          // layer-group
     ];
 
-    // Variantes de contorno (fa-regular-400), con el prefijo «I.R.».
+    // Outline variants (fa-regular-400), with the «I.R.» prefix.
     private static readonly (string Key, int[] Codes)[] Regular =
     [
         ("Heart", [0xf004]),
@@ -86,7 +86,7 @@ public static class Icons
         ("Image", [0xf03e]),
     ];
 
-    /// <summary>Claves cuyo glifo no está en la fuente (debería estar vacía).</summary>
+    /// <summary>Keys whose glyph isn't in the font (should be empty).</summary>
     public static List<string> Missing { get; } = new();
 
     public static void Load(Application app)
@@ -95,7 +95,7 @@ public static class Icons
         LoadFont(app, "fa-regular-400.otf", Regular, "I.R.");
     }
 
-    /// <summary>La geometría de un icono por su clave («I.Folder»…), o null si no existe.</summary>
+    /// <summary>An icon's geometry by its key («I.Folder»…), or null if it doesn't exist.</summary>
     public static Geometry? Get(string key) =>
         Application.Current?.TryGetResource(key, null, out var g) == true ? g as Geometry : null;
 
@@ -120,7 +120,7 @@ public static class Icons
             if (glyph == 0) { Missing.Add(prefix + key); continue; }
             using var path = font.GetGlyphPath(glyph);
             if (path is null || path.IsEmpty) { Missing.Add(prefix + key); continue; }
-            // F1 = relleno «no cero», el que usan las fuentes para los huecos de los glifos.
+            // F1 = «nonzero» fill, the one fonts use for glyph holes.
             app.Resources[prefix + key] = StreamGeometry.Parse("F1 " + path.ToSvgPathData());
         }
     }

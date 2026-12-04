@@ -15,8 +15,8 @@ internal static class Program
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
-        // Por defecto se dibuja con la CPU: ~150 MB menos de memoria (el controlador de Direct3D reserva
-        // texturas y búferes propios) a cambio de algo más de CPU al desplazarse. Se cambia en Ajustes.
+        // By default it renders with the CPU: ~150 MB less memory (the Direct3D driver reserves
+        // its own textures and buffers) at the cost of a bit more CPU while scrolling. Changed in Settings.
         if (!AppSettings.Load().UseGpu)
             builder = builder.With(new Win32PlatformOptions { RenderingMode = new[] { Win32RenderingMode.Software } });
         return builder;

@@ -4,7 +4,7 @@ using Avalonia.Media;
 
 namespace Picatron.Controls;
 
-/// <summary>Estrella encendida si la valoración llega al número de la estrella (ConverterParameter).</summary>
+/// <summary>Star lit if the rating reaches the star's number (ConverterParameter).</summary>
 public class StarBrushConverter : IValueConverter
 {
     private static readonly IBrush On = Brush.Parse("#F2C94C");
@@ -16,7 +16,7 @@ public class StarBrushConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>Corazón rojo si es favorita, gris si no.</summary>
+/// <summary>Red heart if it's a favorite, gray if not.</summary>
 public class FavoriteBrushConverter : IValueConverter
 {
     private static readonly IBrush On = Brush.Parse("#FF5C7A");

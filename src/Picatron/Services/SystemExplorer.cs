@@ -4,7 +4,7 @@ namespace Picatron.Services;
 
 public static class SystemExplorer
 {
-    /// <summary>Abre el explorador de archivos del sistema; si se pasa un archivo, lo selecciona cuando es posible.</summary>
+    /// <summary>Opens the system file explorer; if a file is given, selects it when possible.</summary>
     public static void Reveal(string path)
     {
         try
@@ -12,7 +12,7 @@ public static class SystemExplorer
             if (OperatingSystem.IsWindows())
             {
                 var args = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{path}\"";
-                // Ruta completa: nunca un explorer.exe que alguien haya dejado en la carpeta actual.
+                // Full path: never an explorer.exe someone may have left in the current folder.
                 var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
                 Process.Start(new ProcessStartInfo(explorer, args) { UseShellExecute = true });
             }
@@ -33,7 +33,7 @@ public static class SystemExplorer
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo abrir el explorador: {ex.Message}");
+            Debug.WriteLine($"Couldn't open the file explorer: {ex.Message}");
         }
     }
 }

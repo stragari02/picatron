@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Picatron.Services;
 
-/// <summary>Álbum creado por el usuario: un nombre y las rutas de sus imágenes (las imágenes no se copian).</summary>
+/// <summary>User-created album: a name and the paths of its images (images are not copied).</summary>
 public class Album
 {
     public string Name { get; set; } = string.Empty;
@@ -11,7 +11,7 @@ public class Album
     public bool Contains(string path) => Paths.Contains(path);
 }
 
-/// <summary>Guarda los álbumes en %APPDATA%\Picatron\albums.json (o su equivalente en macOS/Linux).</summary>
+/// <summary>Saves albums to %APPDATA%\Picatron\albums.json (or its equivalent on macOS/Linux).</summary>
 public static class AlbumStore
 {
     private static readonly string FilePath = Path.Combine(
@@ -35,7 +35,7 @@ public static class AlbumStore
         }
         catch
         {
-            return new(); // archivo dañado: se empieza sin álbumes, sin cerrar la aplicación
+            return new(); // corrupted file: start with no albums, without closing the app
         }
     }
 
@@ -43,7 +43,7 @@ public static class AlbumStore
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         var stored = albums.Select(a => new StoredAlbum(a.Name, a.Paths.Order().ToList())).ToList();
-        // Escribe en un archivo temporal y lo reemplaza, para no dejar el JSON a medias si algo falla.
+        // Writes to a temporary file and replaces it, so the JSON isn't left half-written if something fails.
         var tmp = FilePath + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(stored, Json));
         File.Move(tmp, FilePath, overwrite: true);

@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Media.Imaging;
@@ -7,10 +7,10 @@ using Avalonia.Platform;
 namespace Picatron.Services;
 
 /// <summary>
-/// Miniaturas de Windows (las mismas que muestra el Explorador) para formatos que SkiaSharp no decodifica:
-/// HEIC/HEIF, AVIF, TIFF, RAW de cámara y vídeos. Dependen de los códecs instalados en el sistema
-/// (p. ej. "Extensiones de imagen HEIF" y "Extensión de imagen RAW" de Microsoft Store).
-/// La interfaz de Windows exige hilos STA, así que se usan hilos propios con una cola de trabajos.
+/// Windows thumbnails (the same ones Explorer shows) for formats SkiaSharp doesn't decode:
+/// HEIC/HEIF, AVIF, TIFF, camera RAW and videos. They depend on the codecs installed on the system
+/// (e.g. "HEIF Image Extensions" and "Raw Image Extension" from the Microsoft Store).
+/// The Windows interface requires STA threads, so dedicated threads with a job queue are used.
 /// </summary>
 public static class ShellThumbnails
 {
@@ -19,7 +19,7 @@ public static class ShellThumbnails
 
     public static bool IsSupported => OperatingSystem.IsWindows();
 
-    /// <summary>Miniatura de hasta <paramref name="size"/> px de lado, o null si Windows no sabe generarla.</summary>
+    /// <summary>Thumbnail of up to <paramref name="size"/> px per side, or null if Windows can't generate it.</summary>
     public static Bitmap? Get(string path, int size)
     {
         if (!IsSupported) return null;
@@ -27,7 +27,7 @@ public static class ShellThumbnails
         {
             for (int i = 0; i < 2; i++)
             {
-                var t = new Thread(Worker) { IsBackground = true, Name = "Miniaturas de Windows" };
+                var t = new Thread(Worker) { IsBackground = true, Name = "Windows thumbnails" };
                 t.SetApartmentState(ApartmentState.STA);
                 t.Start();
             }
@@ -52,7 +52,7 @@ public static class ShellThumbnails
         if (SHCreateItemFromParsingName(path, IntPtr.Zero, ref iid, out var factory) != 0 || factory is null) return null;
         try
         {
-            // Solo miniatura real (no el icono genérico del tipo de archivo).
+            // Only a real thumbnail (not the generic file type icon).
             const int SIIGBF_RESIZETOFIT = 0x0, SIIGBF_THUMBNAILONLY = 0x8;
             if (factory.GetImage(new SIZE { cx = size, cy = size }, SIIGBF_RESIZETOFIT | SIIGBF_THUMBNAILONLY, out var hbitmap) != 0 || hbitmap == IntPtr.Zero)
                 return null;
@@ -68,7 +68,7 @@ public static class ShellThumbnails
         int w = bm.bmWidth, h = bm.bmHeight;
         var header = new BITMAPINFOHEADER
         {
-            biSize = Marshal.SizeOf<BITMAPINFOHEADER>(), biWidth = w, biHeight = -h, // negativo = de arriba abajo
+            biSize = Marshal.SizeOf<BITMAPINFOHEADER>(), biWidth = w, biHeight = -h, // negative = top-down
             biPlanes = 1, biBitCount = 32, biCompression = 0,
         };
         var pixels = new byte[w * h * 4];
@@ -79,7 +79,7 @@ public static class ShellThumbnails
         }
         finally { ReleaseDC(IntPtr.Zero, dc); }
 
-        // Muchas miniaturas opacas vienen con alfa a 0: en ese caso se trata como opaca.
+        // Many opaque thumbnails come with alpha at 0: in that case it's treated as opaque.
         bool anyAlpha = false;
         for (int i = 3; i < pixels.Length; i += 4) if (pixels[i] != 0) { anyAlpha = true; break; }
         if (!anyAlpha) for (int i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
@@ -93,7 +93,7 @@ public static class ShellThumbnails
         finally { handle.Free(); }
     }
 
-    // ── Interoperabilidad con Windows ──
+    // ── Windows interop ──
 
     [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IShellItemImageFactory

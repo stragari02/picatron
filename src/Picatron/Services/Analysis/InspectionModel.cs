@@ -2,22 +2,22 @@ namespace Picatron.Services.Analysis;
 
 public enum Severity { Info, Warning, Danger }
 
-/// <summary>Algo llamativo encontrado al analizar la imagen.</summary>
+/// <summary>Something notable found while analyzing the image.</summary>
 public record Finding(Severity Severity, string Title, string Detail);
 
-/// <summary>Campo de la cabecera del formato (dimensiones, profundidad de color…).</summary>
+/// <summary>Format header field (dimensions, color depth…).</summary>
 public record HeaderField(string Name, string Value);
 
-/// <summary>Bloque del archivo: chunk de PNG, segmento de JPEG, bloque de GIF…</summary>
+/// <summary>File block: PNG chunk, JPEG segment, GIF block…</summary>
 public record StructureEntry(long Offset, long Length, string Type, string Note);
 
-/// <summary>Dato de metadatos (EXIF, texto PNG, comentario, XMP…).</summary>
+/// <summary>Metadata item (EXIF, PNG text, comment, XMP…).</summary>
 public record MetadataEntry(string Group, string Name, string Value);
 
-/// <summary>Firma de otro tipo de archivo encontrada dentro de la imagen.</summary>
+/// <summary>Signature of another file type found inside the image.</summary>
 public record EmbeddedHit(long Offset, string Kind, bool AfterEnd, Severity Severity);
 
-/// <summary>Resultado de extraer los bits menos significativos con una combinación de canales.</summary>
+/// <summary>Result of extracting the least significant bits with a channel combination.</summary>
 public record LsbVariant(string Name, double PrintableRatio, string? Signature, string? LengthPrefixedText, IReadOnlyList<string> Strings);
 
 public record LsbReport(
@@ -31,18 +31,18 @@ public record LsbReport(
 public sealed class InspectionResult
 {
     public required string Path { get; init; }
-    public string Format { get; set; } = "Desconocido";
+    public string Format { get; set; } = "Unknown";
     public string ExtensionFormat { get; set; } = string.Empty;
     public long FileSize { get; set; }
 
-    /// <summary>Byte donde termina la imagen según su formato (-1 si no se pudo determinar).</summary>
+    /// <summary>Byte where the image ends according to its format (-1 if it couldn't be determined).</summary>
     public long EndOfImage { get; set; } = -1;
 
     public long TrailingBytes => EndOfImage >= 0 && EndOfImage < FileSize ? FileSize - EndOfImage : 0;
     public string? TrailingHexDump { get; set; }
     public double TrailingEntropy { get; set; }
 
-    /// <summary>Formato con pérdida (JPEG, WebP con pérdida): el análisis LSB de píxeles no aplica.</summary>
+    /// <summary>Lossy format (JPEG, lossy WebP): pixel LSB analysis doesn't apply.</summary>
     public bool IsLossy { get; set; }
 
     public List<HeaderField> Header { get; } = new();
@@ -54,13 +54,13 @@ public sealed class InspectionResult
     public DctReport? Dct { get; set; }
     public string? Error { get; set; }
 
-    /// <summary>Huella SHA-256 del archivo (para informes y para buscarlo en otras herramientas).</summary>
+    /// <summary>SHA-256 fingerprint of the file (for reports and to look it up in other tools).</summary>
     public string Sha256 { get; set; } = string.Empty;
 
-    /// <summary>Textos legibles dentro del archivo (como el comando «strings»): posición y contenido.</summary>
+    /// <summary>Readable strings inside the file (like the «strings» command): position and content.</summary>
     public List<(long Offset, string Text, string Encoding)> Strings { get; } = new();
 
-    /// <summary>Entropía (0–8 bits/byte) de cada tramo del archivo, de principio a fin.</summary>
+    /// <summary>Entropy (0–8 bits/byte) of each slice of the file, from start to end.</summary>
     public double[] EntropyMap { get; set; } = [];
 
     public Severity Worst => Findings.Count == 0 ? Severity.Info : Findings.Max(f => f.Severity);

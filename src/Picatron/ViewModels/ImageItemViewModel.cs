@@ -14,7 +14,7 @@ public partial class ImageItemViewModel : ObservableObject
     public ImageItemViewModel(FileInfo file)
         : this(file.FullName, file.Length, file.LastWriteTime, 0, 0, 0) { }
 
-    /// <summary>Desde el índice guardado: sin tocar el disco.</summary>
+    /// <summary>From the saved index: without touching the disk.</summary>
     public ImageItemViewModel(CachedImage c)
         : this(c.Path, c.Size, new DateTime(c.ModifiedTicks), c.Width, c.Height, c.Hash) { }
 
@@ -33,14 +33,14 @@ public partial class ImageItemViewModel : ObservableObject
         if (width > 0 && height > 0) AspectRatio = (double)height / width;
     }
 
-    /// <summary>Ancho y alto visibles (ya orientados); 0 mientras no se conocen.</summary>
+    /// <summary>Visible width and height (already oriented); 0 while unknown.</summary>
     public int PixelWidth { get; private set; }
     public int PixelHeight { get; private set; }
 
-    /// <summary>Etiquetas del usuario (se guardan en la biblioteca).</summary>
+    /// <summary>User tags (saved in the library).</summary>
     [ObservableProperty] private IReadOnlyList<string>? _tags;
 
-    /// <summary>Valoración de 0 a 5 estrellas.</summary>
+    /// <summary>Rating from 0 to 5 stars.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RatingText), nameof(HasRating))]
     private int _rating;
@@ -48,10 +48,10 @@ public partial class ImageItemViewModel : ObservableObject
     public string RatingText => new('★', Rating);
     public bool HasRating => Rating > 0;
 
-    /// <summary>Marcada como favorita.</summary>
+    /// <summary>Marked as favorite.</summary>
     [ObservableProperty] private bool _isFavorite;
 
-    /// <summary>Huella perceptual (dHash) para encontrar duplicados; 0 = sin calcular.</summary>
+    /// <summary>Perceptual fingerprint (dHash) to find duplicates; 0 = not computed.</summary>
     public ulong Hash { get; set; }
 
     public void SetPixelSize(int width, int height)
@@ -64,7 +64,7 @@ public partial class ImageItemViewModel : ObservableObject
 
     public CachedImage ToCache() => new(Path, Size, Modified.Ticks, PixelWidth, PixelHeight, Hash);
 
-    /// <summary>¿El archivo en disco sigue siendo el mismo que el indexado?</summary>
+    /// <summary>Is the file on disk still the same as the indexed one?</summary>
     public bool SameAs(FileInfo f) => f.Length == Size && f.LastWriteTime.Ticks == Modified.Ticks;
 
     public string Path { get; }
@@ -81,17 +81,17 @@ public partial class ImageItemViewModel : ObservableObject
         _ => $"{Size / 1024.0:N0} KB",
     };
 
-    /// <summary>Imagen seleccionada en la galería (resaltada y mostrada en el panel de información).</summary>
+    /// <summary>Image selected in the gallery (highlighted and shown in the info panel).</summary>
     [ObservableProperty] private bool _isSelected;
 
-    /// <summary>Dimensiones en píxeles, p. ej. "1920 × 1080". Se leen de la cabecera del archivo al pedirlas.</summary>
+    /// <summary>Dimensions in pixels, e.g. "1920 × 1080". Read from the file header when requested.</summary>
     [ObservableProperty] private string? _dimensions;
 
     public async Task EnsureDimensionsAsync()
     {
         if (Dimensions is not null) return;
         var size = await Task.Run(() => ThumbnailLoader.ReadSize(Path));
-        Dimensions = size is { } s ? $"{s.Width} × {s.Height} px" : "Desconocidas";
+        Dimensions = size is { } s ? $"{s.Width} × {s.Height} px" : "Unknown";
     }
 
     [ObservableProperty]
@@ -102,15 +102,15 @@ public partial class ImageItemViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsLoading))]
     private bool _failed;
 
-    /// <summary>Alto / ancho de la imagen; se recuerda tras la primera carga.</summary>
+    /// <summary>Image height / width; remembered after the first load.</summary>
     [ObservableProperty] private double _aspectRatio = 0.75;
 
     public bool IsLoading => Thumbnail is null && !Failed;
 
     /// <summary>
-    /// Asegura una miniatura de unos <paramref name="width"/> px de ancho: la carga si no está en memoria
-    /// y la vuelve a decodificar si la actual es demasiado pequeña (borrosa) o demasiado grande (desperdicia memoria).
-    /// Llamar desde el hilo de la interfaz.
+    /// Ensures a thumbnail about <paramref name="width"/> px wide: loads it if it's not in memory
+    /// and decodes it again if the current one is too small (blurry) or too large (wastes memory).
+    /// Call from the UI thread.
     /// </summary>
     public void EnsureThumbnail(int width)
     {
@@ -120,7 +120,7 @@ public partial class ImageItemViewModel : ObservableObject
         StartLoad(width);
     }
 
-    /// <summary>Ajusta el tamaño de la miniatura solo si ya está cargada o cargándose.</summary>
+    /// <summary>Adjusts the thumbnail size only if it's already loaded or loading.</summary>
     public void ResizeThumbnail(int width)
     {
         if (Thumbnail is null && _loadCts is null) return;
@@ -137,7 +137,7 @@ public partial class ImageItemViewModel : ObservableObject
         _ = LoadAsync(cts, width);
     }
 
-    /// <summary>Libera la miniatura (y cancela su carga). Llamar desde el hilo de la interfaz.</summary>
+    /// <summary>Releases the thumbnail (and cancels its load). Call from the UI thread.</summary>
     public void ReleaseThumbnail()
     {
         if (_loadCts is { } cts)
@@ -161,14 +161,14 @@ public partial class ImageItemViewModel : ObservableObject
         }
         catch
         {
-            // Quien la canceló ya quitó (o sustituyó) _loadCts, así que nadie más la usa.
+            // Whoever cancelled it already removed (or replaced) _loadCts, so nobody else uses it.
             if (cts.IsCancellationRequested) { cts.Dispose(); return; }
             bmp = null;
         }
 
         Dispatcher.UIThread.Post(() =>
         {
-            // Si se liberó mientras cargaba, descarta el resultado.
+            // If it was released while loading, discard the result.
             if (_loadCts != cts)
             {
                 bmp?.Dispose();
@@ -180,11 +180,11 @@ public partial class ImageItemViewModel : ObservableObject
 
             if (bmp is null)
             {
-                if (Thumbnail is null) Failed = true; // si ya había una, se conserva
+                if (Thumbnail is null) Failed = true; // if there was one already, keep it
                 return;
             }
             AspectRatio = (double)bmp.PixelSize.Height / bmp.PixelSize.Width;
-            var previous = Thumbnail; // se muestra la anterior hasta tener la nueva, sin parpadeo
+            var previous = Thumbnail; // the previous one is shown until the new one is ready, without flicker
             Thumbnail = bmp;
             previous?.Dispose();
         });

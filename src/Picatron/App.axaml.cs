@@ -14,7 +14,7 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         Icons.Load(this);
-        // El tema se aplica antes de crear ninguna ventana: todas usan sus recursos «T.*».
+        // The theme is applied before any window is created: they all use its «T.*» resources.
         Theme.Apply(Theme.Find(AppSettings.Load().ThemeId));
     }
 
@@ -23,10 +23,10 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             MainWindowViewModel.ClearUndoFolder();
-            // HEIC, RAW, TIFF, vídeos…: lo que Skia no decodifica lo pide a Windows.
+            // HEIC, RAW, TIFF, videos…: whatever Skia can't decode is requested from Windows.
             ThumbnailLoader.ExternalThumbnail = ShellThumbnails.Get;
 
-            // Ventana de carga mientras se lee el índice; la principal aparece cuando ya hay imágenes.
+            // Loading window while the index is read; the main one appears once there are images.
             var splash = new SplashWindow();
             desktop.MainWindow = splash;
             splash.Show();
@@ -41,14 +41,14 @@ public partial class App : Application
                     if (e.PropertyName == nameof(MainWindowViewModel.Status)) splash.SetStatus(vm.Status);
                 }
                 vm.PropertyChanged += OnStatus;
-                splash.SetStatus("Leyendo el índice de imágenes…");
+                splash.SetStatus("Reading the image index…");
                 _ = vm.LoadAsync();
 
-                // Como mucho 10 s: si la primera unidad tarda (un disco que despierta), la galería se abre igual
-                // y sigue indexando a la vista.
+                // At most 10 s: if the first drive is slow (a disk waking up), the gallery opens anyway
+                // and keeps indexing in view.
                 await Task.WhenAny(vm.FirstImagesReady, Task.Delay(10_000));
-                // Sin espera artificial: en cuanto hay imágenes se abre la galería. Solo se evita un parpadeo si
-                // la ventana de carga apenas llegó a verse (se cuenta desde que apareció, no desde aquí).
+                // No artificial wait: as soon as there are images the gallery opens. It only avoids a flicker if
+                // the loading window was barely visible (counted from when it appeared, not from here).
                 var minSplash = TimeSpan.FromMilliseconds(400);
                 if (splashShown.Elapsed < minSplash) await Task.Delay(minSplash - splashShown.Elapsed);
 
@@ -57,15 +57,15 @@ public partial class App : Application
                 main.Show();
                 main.Activate();
                 splash.Close();
-                // Diagnóstico opcional: PICATRON_STARTUP_LOG=<archivo> anota cuánto tardó en verse la galería.
+                // Optional diagnostics: PICATRON_STARTUP_LOG=<file> records how long the gallery took to show.
                 if (Environment.GetEnvironmentVariable("PICATRON_STARTUP_LOG") is { Length: > 0 } log)
                     Dispatcher.UIThread.Post(() =>
                     {
                         var ms = (DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMilliseconds;
                         try { File.AppendAllText(log, $"{ms:F0}{Environment.NewLine}"); }
-                        catch (Exception) { /* solo es diagnóstico: si no se puede escribir, se ignora */ }
+                        catch (Exception) { /* diagnostics only: if it can't be written, it's ignored */ }
                     }, DispatcherPriority.Background);
-                // El motor de vídeo se prepara en segundo plano para que el primer vídeo abra al instante.
+                // The video engine is prepared in the background so the first video opens instantly.
                 await Task.Delay(1500);
                 VideoEngine.Prewarm();
             });

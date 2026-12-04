@@ -4,11 +4,11 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Picatron.ViewModels;
 
-// Búsqueda por texto y filtros (fechas, tamaño, forma). Se combinan con la carpeta y el catálogo.
+// Text search and filters (dates, size, shape). Combined with the folder and the catalog.
 public partial class MainWindowViewModel
 {
-    public string[] SizeFilterOptions { get; } = ["Cualquier tamaño", "Más de 100 KB", "Más de 1 MB", "Más de 5 MB", "Menos de 100 KB"];
-    public string[] ShapeFilterOptions { get; } = ["Cualquier forma", "Horizontales", "Verticales", "Cuadradas", "Grandes (≥ 12 MP)", "Pequeñas (< 0,5 MP)"];
+    public string[] SizeFilterOptions { get; } = ["Any size", "Over 100 KB", "Over 1 MB", "Over 5 MB", "Under 100 KB"];
+    public string[] ShapeFilterOptions { get; } = ["Any shape", "Landscape", "Portrait", "Square", "Large (≥ 12 MP)", "Small (< 0.5 MP)"];
 
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private DateTime? _dateFrom;
@@ -24,7 +24,7 @@ public partial class MainWindowViewModel
 
     partial void OnSearchTextChanged(string value)
     {
-        // Espera a que se deje de escribir un momento antes de filtrar.
+        // Waits until typing pauses for a moment before filtering.
         _searchDebounce ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _searchDebounce.Stop();
         _searchDebounce.Tick -= OnSearchTick;
@@ -54,7 +54,7 @@ public partial class MainWindowViewModel
     private void ClearFilters()
     {
         _searchTerms = [];
-#pragma warning disable MVVMTK0034 // se ponen todos a cero y se filtra una sola vez
+#pragma warning disable MVVMTK0034 // all are reset to zero and it filters only once
         _searchText = string.Empty; _dateFrom = null; _dateTo = null; _sizeFilter = 0; _shapeFilter = 0;
 #pragma warning restore MVVMTK0034
         OnPropertyChanged(nameof(SearchText));
@@ -65,7 +65,7 @@ public partial class MainWindowViewModel
         FiltersChanged();
     }
 
-    /// <summary>¿Cumple la búsqueda y los filtros? (la carpeta y el catálogo se comprueban aparte).</summary>
+    /// <summary>Does it match the search and the filters? (folder and catalog are checked separately).</summary>
     private bool MatchesFilters(ImageItemViewModel i)
     {
         foreach (var term in _searchTerms)
@@ -87,7 +87,7 @@ public partial class MainWindowViewModel
 
         if (ShapeFilter != 0)
         {
-            // Sin dimensiones conocidas, se usa la proporción de la miniatura.
+            // Without known dimensions, the thumbnail's aspect ratio is used.
             double ratio = i.PixelWidth > 0 ? (double)i.PixelHeight / i.PixelWidth : i.AspectRatio;
             long pixels = (long)Math.Max(0, i.PixelWidth) * Math.Max(0, i.PixelHeight);
             bool ok = ShapeFilter switch

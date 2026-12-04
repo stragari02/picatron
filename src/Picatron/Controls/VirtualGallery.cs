@@ -11,10 +11,10 @@ using Avalonia.VisualTree;
 namespace Picatron.Controls;
 
 /// <summary>
-/// Galería tipo mosaico virtualizada: calcula la posición de todas las imágenes (con su proporción
-/// conocida) pero solo crea controles para las que están cerca de la zona visible, y los reutiliza al
-/// desplazarse. Así puede mostrar decenas de miles de imágenes con memoria estable.
-/// Opcionalmente intercala encabezados de grupo (mes, carpeta) a todo el ancho.
+/// Virtualized mosaic gallery: computes the position of every image (with its known
+/// aspect ratio) but only creates controls for those near the visible area, and reuses them while
+/// scrolling. That way it can show tens of thousands of images with stable memory.
+/// Optionally interleaves full-width group headers (month, folder).
 /// </summary>
 public class VirtualGallery : Panel
 {
@@ -31,16 +31,16 @@ public class VirtualGallery : Panel
     public double ColumnWidth { get => GetValue(ColumnWidthProperty); set => SetValue(ColumnWidthProperty, value); }
     public double Spacing { get => GetValue(SpacingProperty); set => SetValue(SpacingProperty, value); }
 
-    /// <summary>Plantilla de cada tarjeta.</summary>
+    /// <summary>Template for each card.</summary>
     public IDataTemplate? ItemTemplate { get; set; }
 
-    /// <summary>Texto del grupo al que pertenece un elemento; null = sin encabezados.</summary>
+    /// <summary>Text of the group an item belongs to; null = no headers.</summary>
     public Func<object, string?>? GroupSelector { get; set; }
 
-    /// <summary>Proporción alto/ancho de un elemento.</summary>
+    /// <summary>Height/width ratio of an item.</summary>
     public Func<object, double> AspectSelector { get; set; } = _ => 0.75;
 
-    /// <summary>Se llama cuando una tarjeta deja de estar cerca de la vista (para liberar su miniatura).</summary>
+    /// <summary>Called when a card is no longer near the view (to release its thumbnail).</summary>
     public Action<object>? ItemRecycled { get; set; }
 
     private const double HeaderHeight = 52;
@@ -67,8 +67,8 @@ public class VirtualGallery : Panel
     public VirtualGallery()
     {
         Focusable = true;
-        // Al recibir el foco, Avalonia pide al ScrollViewer "mostrar el control"; como la galería es un
-        // único control enorme, eso la llevaría a su principio. La galería ya decide qué mostrar.
+        // On receiving focus, Avalonia asks the ScrollViewer to "bring the control into view"; since the gallery is a
+        // single huge control, that would take it to its beginning. The gallery already decides what to show.
         AddHandler(RequestBringIntoViewEvent, (_, e) =>
         {
             if (ReferenceEquals(e.TargetObject, this)) e.Handled = true;
@@ -77,7 +77,7 @@ public class VirtualGallery : Panel
         {
             var old = _viewport;
             _viewport = e.EffectiveViewport;
-            // Solo se recalcula qué está visible si la vista se movió de verdad.
+            // Only recompute what's visible if the view really moved.
             if (Math.Abs(old.Y - _viewport.Y) > 1 || Math.Abs(old.Height - _viewport.Height) > 1 || Math.Abs(old.Width - _viewport.Width) > 1)
                 InvalidateMeasure();
         };
@@ -108,7 +108,7 @@ public class VirtualGallery : Panel
         InvalidateLayout();
     }
 
-    /// <summary>Vuelve a calcular el mosaico (p. ej. al cambiar proporciones, orden o agrupación).</summary>
+    /// <summary>Recomputes the mosaic (e.g. when ratios, order or grouping change).</summary>
     public void InvalidateLayout()
     {
         _layoutDirty = true;
@@ -118,7 +118,7 @@ public class VirtualGallery : Panel
         InvalidateMeasure();
     }
 
-    // ── Cálculo del mosaico ──
+    // ── Mosaic computation ──
 
     private (int Columns, double Width) Columns(double available)
     {
@@ -167,7 +167,7 @@ public class VirtualGallery : Panel
         _totalHeight = Math.Max(0, heights.Max() - Spacing);
     }
 
-    // ── Medida y colocación ──
+    // ── Measure and arrange ──
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -188,7 +188,7 @@ public class VirtualGallery : Panel
         return finalSize;
     }
 
-    /// <summary>Crea o reutiliza controles para lo que está a menos de una pantalla de la vista.</summary>
+    /// <summary>Creates or reuses controls for whatever is less than one screen away from the view.</summary>
     private void Realize()
     {
         double margin = Math.Max(_viewport.Height, 400);
@@ -269,15 +269,15 @@ public class VirtualGallery : Panel
 
     private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
     {
-        // Cuando una miniatura revela la proporción real, el mosaico se recoloca.
+        // When a thumbnail reveals the real aspect ratio, the mosaic is rearranged.
         if (e.PropertyName == "AspectRatio" && sender is not null && _indexOf.TryGetValue(sender, out var i)
             && Math.Abs(_entries[i].Rect.Height - _entries[i].Rect.Width * AspectSelector(sender)) > 1)
             InvalidateLayout();
     }
 
-    // ── Navegación ──
+    // ── Navigation ──
 
-    /// <summary>Desplaza la vista para que se vea el elemento.</summary>
+    /// <summary>Scrolls the view so the item is visible.</summary>
     public void ScrollIntoView(object item)
     {
         if (_layoutDirty) BuildLayout(Bounds.Width > 0 ? Bounds.Width : _layoutWidth);
@@ -290,7 +290,7 @@ public class VirtualGallery : Panel
         sv.Offset = new Vector(sv.Offset.X, Math.Max(0, y));
     }
 
-    /// <summary>Elemento vecino en una dirección (para moverse con las flechas).</summary>
+    /// <summary>Neighboring item in a direction (for moving with the arrow keys).</summary>
     public object? Neighbor(object item, int dx, int dy)
     {
         if (!_indexOf.TryGetValue(item, out var i)) return null;
@@ -303,7 +303,7 @@ public class VirtualGallery : Panel
             if (e.Item is null || ReferenceEquals(e.Item, item)) continue;
             var c = e.Rect.Center;
             double ddx = c.X - center.X, ddy = c.Y - center.Y;
-            // Solo candidatos en la dirección pedida.
+            // Only candidates in the requested direction.
             if (dx > 0 && ddx < 1 || dx < 0 && ddx > -1 || dy > 0 && ddy < 1 || dy < 0 && ddy > -1) continue;
             double along = dx != 0 ? Math.Abs(ddx) : Math.Abs(ddy);
             double across = dx != 0 ? Math.Abs(ddy) : Math.Abs(ddx);
@@ -315,8 +315,8 @@ public class VirtualGallery : Panel
 }
 
 /// <summary>
-/// Encabezado de grupo de la galería: título grande, contador en una pastilla y una línea de luz del color
-/// del tema que se desvanece hacia la derecha.
+/// Gallery group header: large title, a counter in a pill and a theme-colored light line
+/// that fades out to the right.
 /// </summary>
 internal sealed class GalleryHeader : Grid
 {

@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Picatron.Services.Analysis;
 
-/// <summary>Lectura segura de enteros y texto en un búfer (devuelve 0 fuera de rango en lugar de fallar).</summary>
+/// <summary>Safe reading of integers and text from a buffer (returns 0 out of range instead of failing).</summary>
 internal static class Bytes
 {
     public static bool Has(byte[] b, long offset, long count) => offset >= 0 && count >= 0 && offset + count <= b.Length;
@@ -29,7 +29,7 @@ internal static class Bytes
         return (double)n / data.Length;
     }
 
-    /// <summary>Texto legible: decodifica como UTF-8 (o Latin-1) y quita nulos finales.</summary>
+    /// <summary>Readable text: decodes as UTF-8 (or Latin-1) and strips trailing nulls.</summary>
     public static string Text(byte[] b, long o, long count, bool latin1 = false)
     {
         if (!Has(b, o, count) || count == 0) return string.Empty;
@@ -44,7 +44,7 @@ internal static class Bytes
         return Convert.ToHexString(b, (int)o, count);
     }
 
-    /// <summary>Volcado hexadecimal con columna de texto, 16 bytes por línea.</summary>
+    /// <summary>Hex dump with a text column, 16 bytes per line.</summary>
     public static string HexDump(byte[] b, long start, int count)
     {
         count = (int)Math.Min(count, Math.Max(0, b.Length - start));
@@ -70,7 +70,7 @@ internal static class Bytes
         return sb.ToString().TrimEnd('\n');
     }
 
-    /// <summary>Entropía de Shannon en bits por byte (0 = constante, 8 = aleatorio/comprimido/cifrado).</summary>
+    /// <summary>Shannon entropy in bits per byte (0 = constant, 8 = random/compressed/encrypted).</summary>
     public static double Entropy(byte[] b, long start, long count)
     {
         count = Math.Min(count, b.Length - start);
@@ -108,7 +108,7 @@ internal static class Bytes
         return t;
     }
 
-    /// <summary>CRC-32 (el de PNG).</summary>
+    /// <summary>CRC-32 (the PNG one).</summary>
     public static uint Crc32(byte[] b, long start, long count)
     {
         uint c = 0xFFFFFFFFu;

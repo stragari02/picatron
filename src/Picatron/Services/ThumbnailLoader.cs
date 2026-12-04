@@ -6,15 +6,15 @@ using SkiaSharp;
 namespace Picatron.Services;
 
 /// <summary>
-/// Decodifica imágenes para la galería y el visor con SkiaSharp, aplicando la orientación EXIF
-/// (las fotos de móvil guardan los píxeles "acostados" y una etiqueta que dice cómo girarlos).
+/// Decodes images for the gallery and the viewer with SkiaSharp, applying the EXIF orientation
+/// (phone photos store the pixels "lying down" plus a tag that says how to rotate them).
 /// </summary>
 public static class ThumbnailLoader
 {
-    // Limita las decodificaciones simultáneas para no saturar CPU ni disco.
+    // Limits simultaneous decodes so CPU and disk aren't saturated.
     private static readonly SemaphoreSlim Gate = new(Math.Max(2, Environment.ProcessorCount - 1));
 
-    /// <summary>Carga externa para formatos que Skia no decodifica (HEIC, RAW, TIFF, vídeo…). La pone el arranque.</summary>
+    /// <summary>External loader for formats Skia doesn't decode (HEIC, RAW, TIFF, video…). Set at startup.</summary>
     public static Func<string, int, Bitmap?>? ExternalThumbnail { get; set; }
 
     public static async Task<Bitmap?> LoadAsync(string path, int width, CancellationToken ct = default)
@@ -26,7 +26,7 @@ public static class ThumbnailLoader
         }
         catch (Exception) when (!ct.IsCancellationRequested)
         {
-            return null; // archivo dañado o formato no soportado
+            return null; // damaged file or unsupported format
         }
         finally
         {
@@ -35,8 +35,8 @@ public static class ThumbnailLoader
     }
 
     /// <summary>
-    /// Carga la imagen para el visor, reduciéndola si su lado mayor supera <paramref name="maxSide"/>.
-    /// Una foto de 50 MP a tamaño completo ocupa ~200 MB; limitada a 4096 px, unos 50 MB.
+    /// Loads the image for the viewer, downscaling it if its longest side exceeds <paramref name="maxSide"/>.
+    /// A 50 MP photo at full size takes ~200 MB; limited to 4096 px, about 50 MB.
     /// </summary>
     public static Task<Bitmap?> LoadFullAsync(string path, int maxSide) => Task.Run(() =>
     {
@@ -51,7 +51,7 @@ public static class ThumbnailLoader
         return ExternalThumbnail?.Invoke(path, width ?? maxSide ?? 1024);
     }
 
-    /// <summary>Ancho y alto tal como se ven (ya girados según EXIF), leyendo solo la cabecera.</summary>
+    /// <summary>Width and height as displayed (already rotated per EXIF), reading only the header.</summary>
     public static (int Width, int Height)? ReadSize(string path)
     {
         try
@@ -63,7 +63,7 @@ public static class ThumbnailLoader
         catch { return null; }
     }
 
-    /// <summary>Orientación EXIF del archivo (1 = normal), o 1 si no se puede leer.</summary>
+    /// <summary>EXIF orientation of the file (1 = normal), or 1 if it can't be read.</summary>
     public static SKEncodedOrigin ReadOrigin(string path)
     {
         try
@@ -78,8 +78,8 @@ public static class ThumbnailLoader
         o is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
 
     /// <summary>
-    /// Decodifica a un ancho visible (<paramref name="width"/>) o a un lado máximo, ya orientada.
-    /// En JPEG usa la reducción nativa del códec (1/2, 1/4, 1/8), mucho más rápida que decodificar entero.
+    /// Decodes to a visible width (<paramref name="width"/>) or to a maximum side, already oriented.
+    /// For JPEG it uses the codec's native downscaling (1/2, 1/4, 1/8), much faster than a full decode.
     /// </summary>
     public static SKBitmap? DecodeOriented(string path, int? width = null, int? maxSide = null)
     {
@@ -121,23 +121,23 @@ public static class ThumbnailLoader
         return Orient(bitmap, origin);
     }
 
-    /// <summary>Aplica la orientación EXIF a los píxeles. Libera el original si crea uno nuevo.</summary>
+    /// <summary>Applies the EXIF orientation to the pixels. Releases the original if it creates a new one.</summary>
     public static SKBitmap Orient(SKBitmap src, SKEncodedOrigin origin)
     {
         if (origin == SKEncodedOrigin.TopLeft) return src;
         int w = src.Width, h = src.Height;
         bool swap = Swaps(origin);
         var dst = new SKBitmap(new SKImageInfo(swap ? h : w, swap ? w : h, src.ColorType, src.AlphaType));
-        // Matriz que lleva cada píxel guardado (x, y) a su posición visible (x', y').
+        // Matrix that maps each stored pixel (x, y) to its visible position (x', y').
         var m = origin switch
         {
-            SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),     // espejo horizontal
+            SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),     // mirror horizontal
             SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1), // 180°
-            SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),   // espejo vertical
-            SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),       // trasponer
-            SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),     // 90° horario
+            SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),   // mirror vertical
+            SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),       // transpose
+            SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),     // 90° clockwise
             SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, h, -1, 0, w, 0, 0, 1), // transversal
-            SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),   // 90° antihorario
+            SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),   // 90° counterclockwise
             _ => SKMatrix.Identity,
         };
         using (var canvas = new SKCanvas(dst))
@@ -149,7 +149,7 @@ public static class ThumbnailLoader
         return dst;
     }
 
-    /// <summary>Copia los píxeles de Skia a un Bitmap de Avalonia y libera el de Skia.</summary>
+    /// <summary>Copies the Skia pixels into an Avalonia Bitmap and releases the Skia one.</summary>
     public static Bitmap ToAvalonia(SKBitmap source)
     {
         using (source)

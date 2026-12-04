@@ -3,19 +3,19 @@ using System.Text;
 namespace Picatron.Services;
 
 /// <summary>
-/// Copia o elimina metadatos manipulando los bloques del archivo, sin tocar los píxeles:
-/// segmentos APPn/COM de JPEG, chunks de texto/EXIF de PNG y chunks EXIF/XMP de WebP.
+/// Copies or removes metadata by manipulating the file's blocks, without touching the pixels:
+/// JPEG APPn/COM segments, PNG text/EXIF chunks and WebP EXIF/XMP chunks.
 /// </summary>
 public static class MetadataTools
 {
     private static readonly HashSet<string> PngMetadataChunks = ["tEXt", "zTXt", "iTXt", "eXIf", "tIME", "pHYs", "iCCP", "sRGB", "gAMA", "cHRM"];
     private static readonly HashSet<string> PngPrivateChunks = ["tEXt", "zTXt", "iTXt", "eXIf", "tIME"];
 
-    // ── Conservar metadatos al volver a guardar los píxeles ──
+    // ── Keep metadata when re-saving the pixels ──
 
     /// <summary>
-    /// Pasa los metadatos del archivo original al recién codificado (JPEG: APP1–APP15 y COM; PNG: textos,
-    /// EXIF, perfil de color…). <paramref name="dropOrientation"/> descarta el EXIF de PNG si ya se aplicó el giro.
+    /// Carries the original file's metadata over to the newly encoded one (JPEG: APP1–APP15 and COM; PNG: texts,
+    /// EXIF, color profile…). <paramref name="dropOrientation"/> drops the PNG EXIF if the rotation was already applied.
     /// </summary>
     public static byte[] CarryOver(byte[] original, byte[] encoded, bool dropOrientation)
     {
@@ -32,7 +32,7 @@ public static class MetadataTools
         using var ms = new MemoryStream();
         ms.Write([0xFF, 0xD8]);
         long cursor = 2;
-        // APP0 del archivo nuevo (JFIF) primero, luego los metadatos originales, luego el resto.
+        // The new file's APP0 (JFIF) first, then the original metadata, then the rest.
         foreach (var s in segs.Where(s => s.Marker == 0xE0)) ms.Write(encoded, (int)s.Start, (int)s.Length);
         foreach (var s in meta) ms.Write(original, (int)s.Start, (int)s.Length);
         foreach (var s in segs)
@@ -41,7 +41,7 @@ public static class MetadataTools
             ms.Write(encoded, (int)s.Start, (int)s.Length);
             cursor = s.Start + s.Length;
         }
-        ms.Write(encoded, (int)cursor, encoded.Length - (int)cursor); // datos comprimidos y EOI
+        ms.Write(encoded, (int)cursor, encoded.Length - (int)cursor); // compressed data and EOI
         return ms.ToArray();
     }
 
@@ -61,16 +61,16 @@ public static class MetadataTools
         return ms.ToArray();
     }
 
-    // ── Quitar metadatos (privacidad) ──
+    // ── Remove metadata (privacy) ──
 
     /// <summary>
-    /// Devuelve el archivo sin metadatos personales (EXIF con GPS, fechas y cámara; XMP; comentarios; textos).
-    /// Conserva lo necesario para ver bien la imagen: perfil de color y, en JPEG, la orientación.
-    /// Devuelve null si el formato no se puede limpiar.
+    /// Returns the file without personal metadata (EXIF with GPS, dates and camera; XMP; comments; texts).
+    /// Keeps what's needed to view the image correctly: color profile and, in JPEG, the orientation.
+    /// Returns null if the format can't be cleaned.
     /// </summary>
     /// <summary>
-    /// ¿Se le pueden quitar los metadatos? Mira solo la firma (los primeros bytes), sin leer el archivo entero:
-    /// así los vídeos y otros formatos se descartan sin cargarlos en memoria.
+    /// Can its metadata be removed? Only looks at the signature (the first bytes), without reading the whole file:
+    /// that way videos and other formats are ruled out without loading them into memory.
     /// </summary>
     public static bool CanStrip(string path)
     {
@@ -109,13 +109,13 @@ public static class MetadataTools
         {
             cursor = s.Start + s.Length;
             bool icc = s.Marker == 0xE2 && Encoding.ASCII.GetString(b, (int)s.Start + 4, Math.Min(11, (int)s.Length - 4)) == "ICC_PROFILE";
-            bool keep = s.Marker == 0xE0 || icc || s.Marker == 0xEE /* Adobe: transformación de color */ || s.Marker is < 0xE0 or > 0xEF and not 0xFE;
+            bool keep = s.Marker == 0xE0 || icc || s.Marker == 0xEE /* Adobe: color transform */ || s.Marker is < 0xE0 or > 0xEF and not 0xFE;
             if (keep) ms.Write(b, (int)s.Start, (int)s.Length);
             else removed += (int)s.Length;
         }
         ms.Write(b, (int)cursor, b.Length - (int)cursor);
         var result = ms.ToArray();
-        // La orientación no es un dato personal y sin ella la foto se vería girada: se vuelve a poner.
+        // Orientation isn't personal data and without it the photo would look rotated: it's put back.
         return orientation is > 1 and <= 8 ? JpegOrientation.WithOrientation(result, orientation) : result;
     }
 
@@ -169,18 +169,18 @@ public static class MetadataTools
             ms.Write(b, (int)pos, (int)total);
             if (id == "VP8X")
             {
-                // Quita las banderas de EXIF (0x08) y XMP (0x04) del encabezado extendido.
+                // Clears the EXIF (0x08) and XMP (0x04) flags in the extended header.
                 var bytes = ms.GetBuffer();
                 bytes[at + 8] = (byte)(bytes[at + 8] & ~0x0C);
             }
             pos += total;
         }
         var result = ms.ToArray();
-        BitConverter.GetBytes((uint)(result.Length - 8)).CopyTo(result, 4); // tamaño RIFF
+        BitConverter.GetBytes((uint)(result.Length - 8)).CopyTo(result, 4); // RIFF size
         return result;
     }
 
-    // ── Bloques ──
+    // ── Blocks ──
 
     private record Segment(byte Marker, long Start, long Length);
     private record Chunk(string Type, long Start, long Length);
@@ -189,7 +189,7 @@ public static class MetadataTools
     private static bool IsPng(byte[] b) => b.Length > 8 && b[0] == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G';
     private static bool IsWebp(byte[] b) => b.Length > 12 && Encoding.ASCII.GetString(b, 0, 4) == "RIFF" && Encoding.ASCII.GetString(b, 8, 4) == "WEBP";
 
-    /// <summary>Segmentos de cabecera de un JPEG hasta el inicio de los datos (SOS), sin incluirlo.</summary>
+    /// <summary>JPEG header segments up to the start of the data (SOS), not included.</summary>
     private static List<Segment> JpegSegments(byte[] b)
     {
         var list = new List<Segment>();

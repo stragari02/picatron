@@ -3,21 +3,21 @@ using LibVLCSharp.Shared;
 namespace Picatron.Services;
 
 /// <summary>
-/// Motor de vídeo (LibVLC) compartido, preparado en segundo plano al arrancar la app.
-/// La primera vez que LibVLC arranca recorre sus ~320 complementos (DLL) para saber qué hace cada uno:
-/// sin caché eso tardaba más de 20 s con el disco «en frío». Aquí se le pide que guarde esa caché
-/// (plugins.dat) junto a los complementos, así las siguientes veces arranca en unas decenas de milisegundos.
+/// Shared video engine (LibVLC), prepared in the background when the app starts.
+/// The first time LibVLC starts it walks its ~320 plugins (DLLs) to learn what each one does:
+/// without a cache that took more than 20 s with a «cold» disk. Here it's asked to save that cache
+/// (plugins.dat) next to the plugins, so later starts take a few tens of milliseconds.
 /// </summary>
 public static class VideoEngine
 {
     private static Task<LibVLC?>? _init;
 
-    /// <summary>El motor, creado una sola vez (en un hilo de fondo). Null si LibVLC no se pudo cargar.</summary>
+    /// <summary>The engine, created only once (on a background thread). Null if LibVLC couldn't be loaded.</summary>
     public static Task<LibVLC?> Get() => _init ??= Task.Run(Create);
 
     public static bool IsReady => _init is { IsCompletedSuccessfully: true };
 
-    /// <summary>Empieza a preparar el motor sin esperar (al arrancar, cuando la ventana ya está a la vista).</summary>
+    /// <summary>Starts preparing the engine without waiting (at startup, once the window is visible).</summary>
     public static void Prewarm() => _ = Get();
 
     private static LibVLC? Create()
@@ -29,7 +29,7 @@ public static class VideoEngine
             var plugins = Path.Combine(AppContext.BaseDirectory, "libvlc",
                 Environment.Is64BitProcess ? "win-x64" : "win-x86", "plugins");
             if (Directory.Exists(plugins) && !File.Exists(Path.Combine(plugins, "plugins.dat")) && CanWrite(plugins))
-                args.Add("--reset-plugins-cache");   // recorre los complementos una vez y guarda plugins.dat
+                args.Add("--reset-plugins-cache");   // walks the plugins once and saves plugins.dat
             return new LibVLC(args.ToArray());
         }
         catch

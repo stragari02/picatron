@@ -4,13 +4,13 @@ using SkiaSharp;
 namespace Picatron.Services;
 
 /// <summary>
-/// Huella perceptual de imágenes (dHash de 64 bits): se reduce la imagen a 9×8 grises y cada bit dice si
-/// un píxel es más claro que su vecino. Copias redimensionadas, recomprimidas o con otro formato dan
-/// huellas iguales o casi iguales; imágenes distintas difieren en muchos bits.
+/// Perceptual image fingerprint (64-bit dHash): the image is reduced to 9×8 grays and each bit says whether
+/// a pixel is lighter than its neighbor. Resized, recompressed or reformatted copies give
+/// equal or nearly equal fingerprints; different images differ in many bits.
 /// </summary>
 public static class DuplicateFinder
 {
-    /// <summary>Huella de la imagen, o 0 si no se pudo leer (0 se usa como "sin calcular").</summary>
+    /// <summary>Image fingerprint, or 0 if it couldn't be read (0 is used as "not computed").</summary>
     public static ulong Hash(string path)
     {
         try
@@ -29,7 +29,7 @@ public static class DuplicateFinder
                     bit++;
                 }
             }
-            return hash == 0 ? 1 : hash; // 0 está reservado para "sin calcular"
+            return hash == 0 ? 1 : hash; // 0 is reserved for "not computed"
         }
         catch { return 0; }
     }
@@ -39,8 +39,8 @@ public static class DuplicateFinder
     public static int Distance(ulong a, ulong b) => BitOperations.PopCount(a ^ b);
 
     /// <summary>
-    /// Agrupa elementos cuyas huellas difieren en como mucho <paramref name="maxDistance"/> bits
-    /// (unión de conjuntos: si A≈B y B≈C, los tres van juntos). Devuelve solo grupos de 2 o más.
+    /// Groups items whose fingerprints differ by at most <paramref name="maxDistance"/> bits
+    /// (union-find: if A≈B and B≈C, all three go together). Returns only groups of 2 or more.
     /// </summary>
     public static List<List<T>> Group<T>(IReadOnlyList<T> items, Func<T, ulong> hashOf, int maxDistance = 6)
     {

@@ -8,8 +8,8 @@ using Avalonia.Markup.Xaml;
 namespace Picatron.Controls;
 
 /// <summary>
-/// Rango de fechas con un panel propio: primer clic = inicio, segundo clic = fin (si es anterior se intercambian).
-/// <see cref="From"/> y <see cref="To"/> se enlazan en los dos sentidos; null = sin límite.
+/// Date range with its own panel: first click = start, second click = end (swapped if earlier).
+/// <see cref="From"/> and <see cref="To"/> are two-way bound; null = no limit.
 /// </summary>
 public partial class DateRangePicker : UserControl
 {
@@ -21,16 +21,16 @@ public partial class DateRangePicker : UserControl
     public DateTime? From { get => GetValue(FromProperty); set => SetValue(FromProperty, value); }
     public DateTime? To { get => GetValue(ToProperty); set => SetValue(ToProperty, value); }
 
-    private static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-ES");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
     private DateTime _month = new(DateTime.Today.Year, DateTime.Today.Month, 1);
-    private bool _waitingEnd;               // ya hay inicio y falta el fin
+    private bool _waitingEnd;               // there's a start and the end is missing
     private readonly Button[] _days = new Button[42];
 
     public DateRangePicker()
     {
         AvaloniaXamlLoader.Load(this);
         var weekDays = this.FindControl<Avalonia.Controls.Primitives.UniformGrid>("WeekDays")!;
-        foreach (var d in new[] { "L", "M", "X", "J", "V", "S", "D" })
+        foreach (var d in new[] { "M", "T", "W", "T", "F", "S", "S" })
         {
             var label = new TextBlock
             {
@@ -57,7 +57,7 @@ public partial class DateRangePicker : UserControl
         foreach (var p in this.FindControl<WrapPanel>("Presets")!.Children.OfType<Button>())
             p.Click += OnPresetClick;
 
-        // Al abrir: se muestra el mes del inicio elegido (o el actual)
+        // On open: shows the month of the chosen start (or the current one)
         Popup.Opened += (_, _) =>
         {
             _waitingEnd = false;
@@ -78,7 +78,7 @@ public partial class DateRangePicker : UserControl
         if (sender is not Button { Tag: DateTime day }) return;
         if (!_waitingEnd)
         {
-            SetRange(day, day);          // un solo día mientras falta el fin
+            SetRange(day, day);          // a single day while the end is missing
             _waitingEnd = true;
         }
         else
@@ -130,30 +130,30 @@ public partial class DateRangePicker : UserControl
 
     private void Refresh()
     {
-        // Botón de la barra
+        // Toolbar button
         var trigger = this.FindControl<Button>("Trigger")!;
         var text = this.FindControl<TextBlock>("TriggerText")!;
         text.Text = (From, To) switch
         {
-            (null, null) => "Cualquier fecha",
+            (null, null) => "Any date",
             ({ } f, { } t) when f == t => Short(f),
             ({ } f, { } t) => $"{Short(f)} – {Short(t)}",
-            ({ } f, null) => "Desde " + Short(f),
-            (null, { } t) => "Hasta " + Short(t),
+            ({ } f, null) => "From " + Short(f),
+            (null, { } t) => "Until " + Short(t),
         };
         trigger.Classes.Set("active", From is not null || To is not null);
 
-        // Mes
-        var title = Es.DateTimeFormat.GetMonthName(_month.Month);
-        this.FindControl<TextBlock>("MonthTitle")!.Text = char.ToUpper(title[0], Es) + title[1..] + " " + _month.Year;
-        int offset = ((int)_month.DayOfWeek + 6) % 7;     // lunes primero
+        // Month
+        var title = English.DateTimeFormat.GetMonthName(_month.Month);
+        this.FindControl<TextBlock>("MonthTitle")!.Text = char.ToUpper(title[0], English) + title[1..] + " " + _month.Year;
+        int offset = ((int)_month.DayOfWeek + 6) % 7;     // Monday first
         var first = _month.AddDays(-offset);
         var today = DateTime.Today;
         for (int i = 0; i < 42; i++)
         {
             var d = first.AddDays(i);
             var b = _days[i];
-            b.Content = d.Day.ToString(Es);
+            b.Content = d.Day.ToString(English);
             b.Tag = d;
             b.Classes.Set("out", d.Month != _month.Month);
             b.Classes.Set("today", d == today);
@@ -166,12 +166,12 @@ public partial class DateRangePicker : UserControl
         }
 
         string hint;
-        if (_waitingEnd) hint = "Elige el día final";
-        else if (From is null && To is null) hint = "Clic en un día para el inicio y otro para el fin";
+        if (_waitingEnd) hint = "Pick the end day";
+        else if (From is null && To is null) hint = "Click a day for the start and another for the end";
         else hint = text.Text ?? string.Empty;
         this.FindControl<TextBlock>("Hint")!.Text = hint;
     }
 
     private static string Short(DateTime d) =>
-        d.Year == DateTime.Today.Year ? d.ToString("d MMM", Es) : d.ToString("d MMM yyyy", Es);
+        d.Year == DateTime.Today.Year ? d.ToString("MMM d", English) : d.ToString("MMM d, yyyy", English);
 }

@@ -7,8 +7,8 @@ public enum FileChangeKind { Created, Changed, Deleted, Renamed, Overflow }
 public record FileChange(FileChangeKind Kind, string Path, string? OldPath = null);
 
 /// <summary>
-/// Vigila las carpetas indexadas y agrupa los cambios (creados, borrados, renombrados, modificados)
-/// para aplicarlos cada cierto tiempo. Así la galería se actualiza sola cuando otro programa toca las fotos.
+/// Watches the indexed folders and batches the changes (created, deleted, renamed, modified)
+/// to apply them every so often. That way the gallery updates itself when another program touches the photos.
 /// </summary>
 public sealed class LibraryWatcher : IDisposable
 {
@@ -33,12 +33,12 @@ public sealed class LibraryWatcher : IDisposable
                 w.Changed += (_, e) => Enqueue(FileChangeKind.Changed, e.FullPath);
                 w.Deleted += (_, e) => _queue.Enqueue(new FileChange(FileChangeKind.Deleted, e.FullPath));
                 w.Renamed += (_, e) => _queue.Enqueue(new FileChange(FileChangeKind.Renamed, e.FullPath, e.OldFullPath));
-                // Si llegan demasiados cambios a la vez, el sistema descarta avisos: hay que volver a comprobar todo.
+                // If too many changes arrive at once, the system drops notifications: everything must be checked again.
                 w.Error += (_, _) => _queue.Enqueue(new FileChange(FileChangeKind.Overflow, root));
                 w.EnableRaisingEvents = true;
                 _watchers.Add(w);
             }
-            catch { /* unidad sin soporte de avisos (p. ej. de red): se comprueba al arrancar */ }
+            catch { /* drive without notification support (e.g. network): checked at startup */ }
         }
     }
 
@@ -47,7 +47,7 @@ public sealed class LibraryWatcher : IDisposable
         if (_isRelevant(path)) _queue.Enqueue(new FileChange(kind, path));
     }
 
-    /// <summary>Saca los cambios pendientes, sin duplicados consecutivos de la misma ruta.</summary>
+    /// <summary>Takes the pending changes, without consecutive duplicates of the same path.</summary>
     public List<FileChange> Drain()
     {
         var list = new List<FileChange>();

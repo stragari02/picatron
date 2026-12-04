@@ -6,21 +6,21 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-// Arrastrar y soltar, portapapeles, exportar, imprimir y limpiar metadatos.
+// Drag and drop, clipboard, export, print and metadata cleaning.
 public partial class MainWindowViewModel
 {
-    // ── Soltar en una carpeta (desde la galería o desde el Explorador) ──
+    // ── Drop onto a folder (from the gallery or from Explorer) ──
 
     /// <summary>
-    /// Mueve (o copia) archivos a una carpeta. Las imágenes ya indexadas se actualizan en su sitio y se
-    /// puede deshacer; las que vienen de fuera se añaden al índice.
+    /// Moves (or copies) files to a folder. Already indexed images are updated in place and it
+    /// can be undone; those coming from outside are added to the index.
     /// </summary>
     public async Task DropFilesAsync(IReadOnlyList<string> paths, string folder, bool copy)
     {
         var files = paths.Where(File.Exists).Where(p => !string.Equals(Path.GetDirectoryName(p), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)).ToList();
-        if (files.Count == 0) { Status = "Las imágenes ya están en esa carpeta."; return; }
-        var verb = copy ? "Copiando" : "Moviendo";
-        await RunBusy($"{verb} {Count(files.Count)} a {folder}…", async () =>
+        if (files.Count == 0) { Status = "The images are already in that folder."; return; }
+        var verb = copy ? "Copying" : "Moving";
+        await RunBusy($"{verb} {Count(files.Count)} to {folder}…", async () =>
         {
             var errors = new List<string>();
             var done = await Task.Run(() =>
@@ -43,11 +43,11 @@ public partial class MainWindowViewModel
             {
                 AddNewFiles(done.Select(d => d.To).Where(p => ImageScanner.IsRelevant(p, _excluded)));
                 var created = done.Select(d => d.To).ToList();
-                PushUndo($"copiar {Count(done.Count)}", async () =>
+                PushUndo($"copy {Count(done.Count)}", async () =>
                 {
                     var removed = (await Task.Run(() => FileOperations.MoveToRecycleBin(created))).ToHashSet(StringComparer.OrdinalIgnoreCase);
                     ApplyFileChanges(removed.Select(ItemByPath).Where(i => i is not null).Select(i => (i!, (string?)null)));
-                    return $"Deshecho: {Count(removed.Count)} copia(s) a la papelera.";
+                    return $"Undone: {Count(removed.Count)} copy(ies) to the recycle bin.";
                 });
             }
             else
@@ -55,20 +55,20 @@ public partial class MainWindowViewModel
                 var indexed = done.Where(d => _byPath.ContainsKey(d.From)).ToList();
                 ApplyFileChanges(indexed.Select(d => (_byPath[d.From], (string?)d.To)));
                 AddNewFiles(done.Where(d => !indexed.Contains(d)).Select(d => d.To).Where(p => ImageScanner.IsRelevant(p, _excluded)));
-                PushMoveUndo($"mover {Count(done.Count)}", done);
+                PushMoveUndo($"move {Count(done.Count)}", done);
             }
-            var msg = $"{Count(done.Count)} {(copy ? "copiada(s)" : "movida(s)")} a {folder}";
-            Status = errors.Count == 0 ? msg + "." : $"{msg}; errores: {string.Join("; ", errors.Take(3))}";
+            var msg = $"{Count(done.Count)} {(copy ? "copied" : "moved")} to {folder}";
+            Status = errors.Count == 0 ? msg + "." : $"{msg}; errors: {string.Join("; ", errors.Take(3))}";
         });
     }
 
-    // ── Exportar ──
+    // ── Export ──
 
     [ObservableProperty] private bool _exportAsZip;
     [ObservableProperty] private bool _exportStripMetadata = true;
     [ObservableProperty] private string? _exportFolder;
 
-    public string ExportFolderText => ExportFolder ?? "Elige una carpeta de destino";
+    public string ExportFolderText => ExportFolder ?? "Choose a destination folder";
 
     partial void OnExportFolderChanged(string? value) => OnPropertyChanged(nameof(ExportFolderText));
 
@@ -82,29 +82,29 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private async Task PickExportFolder()
     {
-        if (PickFolder is not null && await PickFolder("Carpeta para exportar") is { } f) ExportFolder = f;
+        if (PickFolder is not null && await PickFolder("Folder to export to") is { } f) ExportFolder = f;
     }
 
     [RelayCommand]
     private async Task ConfirmExport()
     {
-        if (ExportFolder is null) { DialogError = "Elige la carpeta de destino."; return; }
+        if (ExportFolder is null) { DialogError = "Choose the destination folder."; return; }
         var items = GetSelectedItems();
         var folder = ExportFolder;
         bool zip = ExportAsZip, strip = ExportStripMetadata;
         Dialog = DialogKind.None;
 
-        await RunBusy($"Exportando {Count(items.Count)}…", async () =>
+        await RunBusy($"Exporting {Count(items.Count)}…", async () =>
         {
             var result = await Task.Run(() =>
             {
-                // Solo las imágenes que se limpian se cargan enteras en memoria; lo demás (vídeos incluidos, que
-                // pueden ocupar varios GB) se copia por partes.
+                // Only images being cleaned are loaded whole into memory; everything else (videos included, which
+                // can take several GB) is copied in chunks.
                 void Write(string path, Stream destination)
                 {
                     if (strip && MetadataTools.CanStrip(path))
                     {
-                        var bytes = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (solo imágenes que pasan CanStrip)
+                        var bytes = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (only images that pass CanStrip)
                         destination.Write(MetadataTools.Strip(bytes, out _) ?? bytes);
                         return;
                     }
@@ -114,7 +114,7 @@ public partial class MainWindowViewModel
                 if (zip)
                 {
                     var name = SelectedCatalog?.Album?.Name ?? SelectedFolder?.Name ?? "Picatron";
-                    var zipPath = FileOperations.UniquePath(Path.Combine(folder, FileOperations.SanitizeFileName($"{name} ({items.Count} imágenes).zip")));
+                    var zipPath = FileOperations.UniquePath(Path.Combine(folder, FileOperations.SanitizeFileName($"{name} ({items.Count} images).zip")));
                     using var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create);
                     var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var item in items)
@@ -122,11 +122,11 @@ public partial class MainWindowViewModel
                         var entryName = item.Name;
                         for (int n = 2; !used.Add(entryName); n++)
                             entryName = $"{Path.GetFileNameWithoutExtension(item.Name)} ({n}){Path.GetExtension(item.Name)}";
-                        // Las imágenes ya vienen comprimidas: guardarlas sin volver a comprimir es más rápido.
+                        // Images are already compressed: storing them without recompressing is faster.
                         using var entry = archive.CreateEntry(entryName, CompressionLevel.NoCompression).Open();
                         Write(item.Path, entry);
                     }
-                    return $"Exportadas {Count(items.Count)} a {zipPath}";
+                    return $"Exported {Count(items.Count)} to {zipPath}";
                 }
                 foreach (var item in items)
                 {
@@ -135,33 +135,33 @@ public partial class MainWindowViewModel
                     using var output = File.Create(target);
                     Write(item.Path, output);
                 }
-                return $"Exportadas {Count(items.Count)} a {folder}";
+                return $"Exported {Count(items.Count)} to {folder}";
             });
-            Status = result + (strip ? " (sin metadatos personales)." : ".");
+            Status = result + (strip ? " (without personal metadata)." : ".");
         });
     }
 
-    // ── Imprimir ──
+    // ── Print ──
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private void Print()
     {
-        if (!OperatingSystem.IsWindows()) { Status = "Imprimir solo está disponible en Windows."; return; }
+        if (!OperatingSystem.IsWindows()) { Status = "Printing is only available on Windows."; return; }
         var items = GetSelectedItems().Take(10).ToList();
         foreach (var item in items)
         {
-            // El verbo "print" abre el asistente de impresión de fotos de Windows.
+            // The "print" verb opens the Windows photo printing wizard.
             try { Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true, Verb = "print" }); }
-            catch (Exception ex) { Status = $"No se pudo imprimir {item.Name}: {ex.Message}"; return; }
+            catch (Exception ex) { Status = $"Couldn't print {item.Name}: {ex.Message}"; return; }
         }
-        Status = SelectionCount > 10 ? "Se abrió la impresión de las 10 primeras." : $"Se abrió la impresión de {Count(items.Count)}.";
+        Status = SelectionCount > 10 ? "Printing opened for the first 10." : $"Printing opened for {Count(items.Count)}.";
     }
 
-    // ── Limpiar metadatos ──
+    // ── Clean metadata ──
 
     public string StripPrompt =>
-        $"Quitar de {Count(SelectionCount)} los datos personales: ubicación GPS, cámara, fechas, autor, comentarios y XMP. " +
-        "Los píxeles no se tocan y se conserva el perfil de color y la orientación. Funciona con JPG, PNG y WebP. Se puede deshacer con Ctrl+Z.";
+        $"Remove personal data from {Count(SelectionCount)}: GPS location, camera, dates, author, comments and XMP. " +
+        "Pixels aren't touched and the color profile and orientation are kept. Works with JPG, PNG and WebP. Can be undone with Ctrl+Z.";
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private void AskStrip()
@@ -175,7 +175,7 @@ public partial class MainWindowViewModel
     {
         var items = GetSelectedItems();
         Dialog = DialogKind.None;
-        await RunBusy($"Limpiando metadatos de {Count(items.Count)}…", async () =>
+        await RunBusy($"Cleaning metadata from {Count(items.Count)}…", async () =>
         {
             var backups = new List<(string Path, string Backup)>();
             long removed = 0;
@@ -186,9 +186,9 @@ public partial class MainWindowViewModel
                 {
                     try
                     {
-                        // Vídeos y formatos que no se limpian: se saltan sin leerlos enteros.
+                        // Videos and formats that aren't cleaned: skipped without reading them whole.
                         if (!MetadataTools.CanStrip(item.Path)) { skipped++; continue; }
-                        var bytes = File.ReadAllBytes(item.Path); // nosemgrep: unbounded-file-read (solo imágenes que pasan CanStrip)
+                        var bytes = File.ReadAllBytes(item.Path); // nosemgrep: unbounded-file-read (only images that pass CanStrip)
                         var clean = MetadataTools.Strip(bytes, out int n);
                         if (clean is null || n == 0) { skipped++; continue; }
                         var backup = Backup(item.Path);
@@ -200,15 +200,15 @@ public partial class MainWindowViewModel
                 }
             });
             ApplyFileChanges(backups.Select(b => ItemByPath(b.Path)).Where(i => i is not null).Select(i => (i!, (string?)i!.Path)), reselect: true);
-            PushRestoreUndo($"limpiar metadatos de {Count(backups.Count)}", backups);
-            Status = $"Metadatos quitados de {Count(backups.Count)} ({Services.Analysis.Bytes.Size(removed)})" +
-                     (skipped > 0 ? $"; {skipped} no tenían metadatos o no son JPG/PNG/WebP." : ".");
+            PushRestoreUndo($"clean metadata from {Count(backups.Count)}", backups);
+            Status = $"Metadata removed from {Count(backups.Count)} ({Services.Analysis.Bytes.Size(removed)})" +
+                     (skipped > 0 ? $"; {skipped} had no metadata or aren't JPG/PNG/WebP." : ".");
         });
     }
 
-    // ── Portapapeles ──
+    // ── Clipboard ──
 
-    /// <summary>Lo pone la vista: copia rutas de archivo al portapapeles / las lee.</summary>
+    /// <summary>Set by the view: copies file paths to the clipboard / reads them.</summary>
     public Func<IReadOnlyList<string>, Task>? CopyFilesToClipboard { get; set; }
     public Func<Task<IReadOnlyList<string>>>? ReadFilesFromClipboard { get; set; }
 
@@ -218,16 +218,16 @@ public partial class MainWindowViewModel
         if (CopyFilesToClipboard is null) return;
         var paths = GetSelectedItems().Select(i => i.Path).ToList();
         await CopyFilesToClipboard(paths);
-        Status = $"{Count(paths.Count)} copiada(s): pégalas en el Explorador u otra aplicación.";
+        Status = $"{Count(paths.Count)} copied: paste them in Explorer or another app.";
     }
 
     [RelayCommand]
     private async Task PasteFromClipboard()
     {
         if (ReadFilesFromClipboard is null) return;
-        if (SelectedFolder is null) { Status = "Elige una carpeta en el árbol para pegar ahí."; return; }
+        if (SelectedFolder is null) { Status = "Choose a folder in the tree to paste there."; return; }
         var files = (await ReadFilesFromClipboard()).Where(File.Exists).ToList();
-        if (files.Count == 0) { Status = "El portapapeles no tiene archivos."; return; }
+        if (files.Count == 0) { Status = "The clipboard has no files."; return; }
         await DropFilesAsync(files, SelectedFolder.Path, copy: true);
     }
 }

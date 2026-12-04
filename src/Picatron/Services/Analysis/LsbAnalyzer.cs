@@ -3,11 +3,11 @@ using SkiaSharp;
 namespace Picatron.Services.Analysis;
 
 /// <summary>
-/// Busca mensajes ocultos en el bit menos significativo (LSB) de los píxeles.
-/// 1) Extrae los LSB con varias combinaciones de canales y busca texto legible o firmas de archivo.
-/// 2) Prueba chi-cuadrado (ataque de Westfeld y Pfitzmann): al escribir datos en los LSB, las parejas de
-///    valores (2k, 2k+1) tienden a igualarse; una probabilidad cercana a 1 es un indicio de inserción.
-/// Solo tiene sentido en formatos sin pérdida (PNG, BMP, GIF, WebP sin pérdida).
+/// Looks for messages hidden in the least significant bit (LSB) of the pixels.
+/// 1) Extracts the LSBs with several channel combinations and looks for readable text or file signatures.
+/// 2) Chi-square test (Westfeld and Pfitzmann attack): when writing data into the LSBs, value pairs
+///    (2k, 2k+1) tend to even out; a probability close to 1 is a sign of embedding.
+/// Only meaningful for lossless formats (PNG, BMP, GIF, lossless WebP).
 /// </summary>
 internal static class LsbAnalyzer
 {
@@ -20,26 +20,26 @@ internal static class LsbAnalyzer
         var empty = Array.Empty<(string, double, double)>();
         if (r.IsLossy)
             return new LsbReport(false,
-                "No aplica a los píxeles: es un formato con pérdida. La compresión altera los bits bajos, así que la " +
-                "esteganografía en JPEG se hace en los coeficientes DCT; ese análisis aparece más abajo.",
+                "Doesn't apply to the pixels: it's a lossy format. Compression alters the low bits, so " +
+                "JPEG steganography is done in the DCT coefficients; that analysis appears further below.",
                 0, 0, empty, Array.Empty<LsbVariant>());
 
         using var codec = SKCodec.Create(path);
         if (codec is null)
-            return new LsbReport(false, "No se pudo decodificar la imagen.", 0, 0, empty, Array.Empty<LsbVariant>());
+            return new LsbReport(false, "The image couldn't be decoded.", 0, 0, empty, Array.Empty<LsbVariant>());
 
         int w = codec.Info.Width, h = codec.Info.Height;
         if ((long)w * h > MaxPixels)
-            return new LsbReport(false, $"Imagen demasiado grande para el análisis ({w}×{h}).", w, h, empty, Array.Empty<LsbVariant>());
+            return new LsbReport(false, $"Image too large for the analysis ({w}×{h}).", w, h, empty, Array.Empty<LsbVariant>());
 
-        // Sin premultiplicar: el alfa premultiplicado cambiaría los valores RGB de los píxeles semitransparentes.
+        // Not premultiplied: premultiplied alpha would change the RGB values of semi-transparent pixels.
         var info = new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         using var bitmap = new SKBitmap(info);
         var result = codec.GetPixels(info, bitmap.GetPixels());
         if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
-            return new LsbReport(false, $"No se pudo decodificar la imagen ({result}).", w, h, empty, Array.Empty<LsbVariant>());
+            return new LsbReport(false, $"The image couldn't be decoded ({result}).", w, h, empty, Array.Empty<LsbVariant>());
 
-        var px = bitmap.GetPixelSpan(); // sin copiar: puede ocupar cientos de MB
+        var px = bitmap.GetPixelSpan(); // no copy: it can take hundreds of MB
         ct.ThrowIfCancellationRequested();
 
         bool hasAlpha = false;
@@ -49,10 +49,10 @@ internal static class LsbAnalyzer
         var variants = new List<LsbVariant>
         {
             Extract("RGB", px, [0, 1, 2], msbFirst: true),
-            Extract("RGB (bit bajo primero)", px, [0, 1, 2], msbFirst: false),
-            Extract("Solo R", px, [0], msbFirst: true),
-            Extract("Solo G", px, [1], msbFirst: true),
-            Extract("Solo B", px, [2], msbFirst: true),
+            Extract("RGB (low bit first)", px, [0, 1, 2], msbFirst: false),
+            Extract("R only", px, [0], msbFirst: true),
+            Extract("G only", px, [1], msbFirst: true),
+            Extract("B only", px, [2], msbFirst: true),
             Extract("BGR", px, [2, 1, 0], msbFirst: true),
         };
         if (hasAlpha) variants.Add(Extract("RGBA", px, [0, 1, 2, 3], msbFirst: true));
@@ -66,8 +66,8 @@ internal static class LsbAnalyzer
 
         AddFindings(r, variants, chi);
         var note = r.Format == "GIF"
-            ? "GIF usa paleta: los mensajes suelen ir en los índices de color o en la paleta, no solo en los píxeles RGB."
-            : "Se analizan los primeros 64 KB que se pueden extraer de los bits bajos, recorriendo los píxeles por filas.";
+            ? "GIF uses a palette: messages usually go in the color indices or the palette, not just in the RGB pixels."
+            : "The first 64 KB that can be extracted from the low bits are analyzed, walking the pixels by rows.";
         return new LsbReport(true, note, w, h, chi, variants);
     }
 
@@ -92,11 +92,11 @@ internal static class LsbAnalyzer
         var data = bytes.AsSpan(0, count);
         var head = data[..Math.Min(1024, count)];
         double ratio = Bytes.PrintableRatio(head);
-        // Mucho imprimible pero sin variedad (zonas planas) no cuenta como texto.
+        // Lots of printable but no variety (flat areas) doesn't count as text.
         if (head.Length > 0 && (DistinctBytes(head) < 24 || MostCommonShare(head) > 0.2)) ratio = Math.Min(ratio, 0.5);
         string? signature = SignatureAt(data);
 
-        // Mensaje con longitud delante (formato habitual de muchas herramientas): 4 bytes big-endian + texto.
+        // Length-prefixed message (common format in many tools): 4 big-endian bytes + text.
         string? prefixed = null;
         if (count > 8)
         {
@@ -132,7 +132,7 @@ internal static class LsbAnalyzer
     {
         if (d.Length < 8) return null;
         if (d.StartsWith("PK\u0003\u0004"u8)) return "ZIP";
-        if (d.StartsWith("MZ"u8)) return "Ejecutable de Windows (MZ)";
+        if (d.StartsWith("MZ"u8)) return "Windows executable (MZ)";
         if (d.StartsWith("%PDF"u8)) return "PDF";
         if (d.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47 })) return "PNG";
         if (d.StartsWith(new byte[] { 0xFF, 0xD8, 0xFF })) return "JPEG";
@@ -145,8 +145,8 @@ internal static class LsbAnalyzer
     }
 
     /// <summary>
-    /// Fragmentos de texto legibles. Descarta repeticiones (zonas de color plano producen cosas como
-    /// «UUUUUUUU») exigiendo variedad de caracteres.
+    /// Readable text fragments. Discards repetitions (flat color areas produce things like
+    /// «UUUUUUUU») by requiring character variety.
     /// </summary>
     private static List<string> FindStrings(ReadOnlySpan<byte> d)
     {
@@ -171,8 +171,8 @@ internal static class LsbAnalyzer
     }
 
     /// <summary>
-    /// ¿Parece texto escrito? Las zonas de color plano o transparentes generan patrones repetitivos que son
-    /// imprimibles («DDDDDDDD», «fffhwwww»), así que se exige variedad y ninguna letra repetida más de 3 veces seguidas.
+    /// Does it look like written text? Flat or transparent color areas generate repetitive patterns that are
+    /// printable («DDDDDDDD», «fffhwwww»), so variety is required and no letter repeated more than 3 times in a row.
     /// </summary>
     private static bool LooksLikeText(ReadOnlySpan<byte> run)
     {
@@ -190,7 +190,7 @@ internal static class LsbAnalyzer
         }
         if (distinct < Math.Max(6, run.Length / 4) || max > run.Length / 4 + 2 || letters < run.Length * 0.6) return false;
 
-        // Patrones periódicos («TEUTEUTEUT»): una misma pareja de letras se repite demasiado.
+        // Periodic patterns («TEUTEUTEUT»): the same letter pair repeats too much.
         var pairs = new Dictionary<int, int>();
         int maxPair = 0;
         for (int i = 1; i < run.Length; i++)
@@ -198,7 +198,7 @@ internal static class LsbAnalyzer
         return maxPair <= Math.Max(2, run.Length / 8);
     }
 
-    /// <summary>Probabilidad (0–1) de que el canal tenga datos insertados en el LSB según chi-cuadrado.</summary>
+    /// <summary>Probability (0–1) that the channel has data embedded in the LSB according to chi-square.</summary>
     private static double ChiSquareP(ReadOnlySpan<byte> px, int channel, int pixels)
     {
         Span<long> hist = stackalloc long[256];
@@ -210,7 +210,7 @@ internal static class LsbAnalyzer
         for (int k = 0; k < 128; k++)
         {
             double expected = (hist[2 * k] + hist[2 * k + 1]) / 2.0;
-            if (expected < 5) continue; // categorías demasiado pequeñas distorsionan la prueba
+            if (expected < 5) continue; // categories that are too small distort the test
             double d = hist[2 * k] - expected;
             chi += d * d / expected;
             df++;
@@ -224,29 +224,29 @@ internal static class LsbAnalyzer
         foreach (var v in variants)
         {
             if (v.Signature is { } sig)
-                r.Findings.Add(new Finding(Severity.Danger, "Archivo oculto en los bits bajos (LSB)",
-                    $"Los LSB ({v.Name}) empiezan con la firma de un {sig}."));
+                r.Findings.Add(new Finding(Severity.Danger, "File hidden in the low bits (LSB)",
+                    $"The LSBs ({v.Name}) start with the signature of a {sig}."));
             if (v.LengthPrefixedText is { } text)
-                r.Findings.Add(new Finding(Severity.Danger, "Mensaje oculto en los bits bajos (LSB)",
-                    $"Variante {v.Name}, con longitud al inicio: «{Shorten(text)}»"));
+                r.Findings.Add(new Finding(Severity.Danger, "Hidden message in the low bits (LSB)",
+                    $"Variant {v.Name}, length-prefixed: «{Shorten(text)}»"));
             else if (v.Strings.FirstOrDefault(s => s.Length >= 16) is { } s)
-                r.Findings.Add(new Finding(Severity.Danger, "Texto legible en los bits bajos (LSB)",
-                    $"Variante {v.Name}: «{Shorten(s)}»"));
+                r.Findings.Add(new Finding(Severity.Danger, "Readable text in the low bits (LSB)",
+                    $"Variant {v.Name}: «{Shorten(s)}»"));
             else if (v.PrintableRatio > 0.85)
-                r.Findings.Add(new Finding(Severity.Warning, "Bits bajos con aspecto de texto",
-                    $"Variante {v.Name}: el {v.PrintableRatio:P0} de los primeros bytes extraídos son caracteres imprimibles."));
+                r.Findings.Add(new Finding(Severity.Warning, "Low bits that look like text",
+                    $"Variant {v.Name}: {v.PrintableRatio:P0} of the first extracted bytes are printable characters."));
         }
 
         int suspicious = chi.Count(c => c.PStart > 0.95);
         if (suspicious >= 2)
-            r.Findings.Add(new Finding(Severity.Warning, "Indicio estadístico de LSB (chi-cuadrado)",
-                $"En {suspicious} canales, el inicio de la imagen tiene parejas de valores casi igualadas (p > 0,95). " +
-                "Es lo que ocurre al insertar datos en los LSB. Es un indicio, no una prueba: algunas imágenes lo dan sin tener nada."));
+            r.Findings.Add(new Finding(Severity.Warning, "Statistical sign of LSB (chi-square)",
+                $"In {suspicious} channels, the start of the image has almost equal value pairs (p > 0.95). " +
+                "That's what happens when data is embedded in the LSBs. It's a sign, not proof: some images trigger it with nothing inside."));
     }
 
     private static string Shorten(string s) => s.Length <= 100 ? s : s[..100] + "…";
 
-    // ── Función gamma incompleta regularizada P(a, x) (Numerical Recipes) ──
+    // ── Regularized incomplete gamma function P(a, x) (Numerical Recipes) ──
 
     internal static double RegularizedGammaP(double a, double x)
     {
@@ -264,7 +264,7 @@ internal static class LsbAnalyzer
             return Math.Clamp(sum * Math.Exp(-x + a * Math.Log(x) - LogGamma(a)), 0, 1);
         }
 
-        // Fracción continua para Q(a, x) = 1 − P(a, x)
+        // Continued fraction for Q(a, x) = 1 − P(a, x)
         double b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
         for (int i = 1; i < 1000; i++)
         {

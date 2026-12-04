@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Pruebas sin dependencias externas: un ejecutable de consola que devuelve 0 si todo pasa.
-       Uso (desde la raíz del repositorio): dotnet run con el proyecto tests/Picatron.Tests. -->
+  <!-- Tests with no external dependencies: a console executable that returns 0 if everything passes.
+       Usage (from the repository root): dotnet run with the tests/Picatron.Tests project. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>

@@ -1,9 +1,9 @@
 namespace Picatron.Services.Analysis;
 
 /// <summary>
-/// Busca firmas de otros tipos de archivo dentro de la imagen: ejecutables, comprimidos, documentos y scripts.
-/// Las firmas fuertes (con estructura comprobada) se buscan en todo el archivo; las débiles, que aparecen por
-/// azar dentro de datos comprimidos, solo después del final de la imagen.
+/// Looks for signatures of other file types inside the image: executables, archives, documents and scripts.
+/// Strong signatures (with verified structure) are searched across the whole file; weak ones, which appear by
+/// chance inside compressed data, only after the end of the image.
 /// </summary>
 internal static class EmbeddedScanner
 {
@@ -11,33 +11,33 @@ internal static class EmbeddedScanner
 
     private static readonly (byte[] Sig, string Kind, bool Strong)[] Signatures =
     [
-        ("Rar!\u001A\u0007"u8.ToArray(), "Archivo RAR", true),
-        ([0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C], "Archivo 7-Zip", true),
-        ("%PDF-"u8.ToArray(), "Documento PDF", true),
-        ("PK\u0005\u0006"u8.ToArray(), "Final de un archivo ZIP", true),
-        ([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], "Imagen PNG", false),
-        ([0xFF, 0xD8, 0xFF], "Imagen JPEG", false),
-        ("GIF89a"u8.ToArray(), "Imagen GIF", false),
-        ([0x1F, 0x8B, 0x08], "Datos GZIP", false),
-        ([0xCA, 0xFE, 0xBA, 0xBE], "Clase Java", false),
-        ("BZh"u8.ToArray(), "Datos BZIP2", false),
+        ("Rar!\u001A\u0007"u8.ToArray(), "RAR archive", true),
+        ([0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C], "7-Zip archive", true),
+        ("%PDF-"u8.ToArray(), "PDF document", true),
+        ("PK\u0005\u0006"u8.ToArray(), "End of a ZIP file", true),
+        ([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], "PNG image", false),
+        ([0xFF, 0xD8, 0xFF], "JPEG image", false),
+        ("GIF89a"u8.ToArray(), "GIF image", false),
+        ([0x1F, 0x8B, 0x08], "GZIP data", false),
+        ([0xCA, 0xFE, 0xBA, 0xBE], "Java class", false),
+        ("BZh"u8.ToArray(), "BZIP2 data", false),
         ("ID3"u8.ToArray(), "Audio MP3", false),
-        ("OggS"u8.ToArray(), "Audio/vídeo Ogg", false),
-        ("RIFF"u8.ToArray(), "Contenedor RIFF (WAV/AVI/WebP)", false),
-        ([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70], "Vídeo MP4", false),
+        ("OggS"u8.ToArray(), "Ogg audio/video", false),
+        ("RIFF"u8.ToArray(), "RIFF container (WAV/AVI/WebP)", false),
+        ([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70], "MP4 video", false),
     ];
 
     private static readonly (string Token, string Kind)[] TextTokens =
     [
         ("<script", "Script HTML/JavaScript"),
-        ("<?php", "Código PHP"),
-        ("#!/bin/", "Script de shell"),
-        ("powershell", "Comando de PowerShell"),
-        ("cmd.exe", "Comando de Windows"),
-        ("wscript.shell", "Script de Windows (WSH)"),
-        ("<html", "Documento HTML"),
-        ("javascript:", "Enlace JavaScript"),
-        ("-----begin", "Clave o certificado PEM"),
+        ("<?php", "PHP code"),
+        ("#!/bin/", "Shell script"),
+        ("powershell", "PowerShell command"),
+        ("cmd.exe", "Windows command"),
+        ("wscript.shell", "Windows script (WSH)"),
+        ("<html", "HTML document"),
+        ("javascript:", "JavaScript link"),
+        ("-----begin", "PEM key or certificate"),
     ];
 
     public static void Scan(byte[] b, InspectionResult r)
@@ -57,30 +57,30 @@ internal static class EmbeddedScanner
         {
             byte c = b[i];
 
-            // Ejecutable de Windows: "MZ" + puntero válido a la cabecera "PE\0\0"
+            // Windows executable: "MZ" + valid pointer to the "PE\0\0" header
             if (c == 'M' && b[i + 1] == 'Z' && i + 0x40 <= b.Length)
             {
                 long pe = Bytes.LE32(b, i + 0x3C);
                 if (pe is >= 0x40 and < 4096 && Bytes.Matches(b, i + pe, "PE\0\0"u8))
-                    Hit(i, "Ejecutable de Windows (PE/EXE/DLL)", Severity.Danger);
+                    Hit(i, "Windows executable (PE/EXE/DLL)", Severity.Danger);
             }
-            // Ejecutable de Linux: "\x7FELF" + clase y orden de bytes válidos
+            // Linux executable: "\x7FELF" + valid class and byte order
             else if (c == 0x7F && b[i + 1] == 'E' && b[i + 2] == 'L' && b[i + 3] == 'F' && i + 6 <= b.Length
                      && b[i + 4] is 1 or 2 && b[i + 5] is 1 or 2)
             {
-                Hit(i, "Ejecutable de Linux (ELF)", Severity.Danger);
+                Hit(i, "Linux executable (ELF)", Severity.Danger);
             }
-            // Entrada de un ZIP (también DOCX, JAR, APK…): "PK\3\4" + versión razonable
+            // ZIP entry (also DOCX, JAR, APK…): "PK\3\4" + reasonable version
             else if (c == 'P' && b[i + 1] == 'K' && b[i + 2] == 3 && b[i + 3] == 4 && i + 6 <= b.Length && b[i + 4] <= 63)
             {
-                Hit(i, "Archivo ZIP (o DOCX/JAR/APK)", Severity.Warning);
+                Hit(i, "ZIP archive (or DOCX/JAR/APK)", Severity.Warning);
             }
 
             foreach (var (sig, kind, strong) in Signatures)
             {
                 if (c != sig[0] || !Bytes.Matches(b, i, sig)) continue;
-                if (!strong && i < end) continue; // las firmas débiles solo cuentan tras el final
-                if (i == 0) continue;            // la propia firma del archivo
+                if (!strong && i < end) continue; // weak signatures only count after the end
+                if (i == 0) continue;            // the file's own signature
                 Hit(i, kind, strong ? Severity.Warning : Severity.Info);
             }
 
@@ -93,14 +93,14 @@ internal static class EmbeddedScanner
         }
 
         foreach (var (kind, n) in counts.Where(kv => kv.Value > MaxHitsPerKind))
-            r.Embedded.Add(new EmbeddedHit(-1, $"{kind}: {n - MaxHitsPerKind} coincidencias más", false, Severity.Info));
+            r.Embedded.Add(new EmbeddedHit(-1, $"{kind}: {n - MaxHitsPerKind} more matches", false, Severity.Info));
 
         foreach (var group in r.Embedded.Where(h => h.Offset >= 0 && h.Severity >= Severity.Warning).GroupBy(h => h.Kind))
         {
             var first = group.First();
-            var where = first.AfterEnd ? "después del final de la imagen" : "dentro de los datos de la imagen";
-            r.Findings.Add(new Finding(group.Max(h => h.Severity), $"Posible contenido incrustado: {group.Key}",
-                $"{group.Count()} coincidencia(s), la primera en 0x{first.Offset:X}, {where}."));
+            var where = first.AfterEnd ? "after the end of the image" : "inside the image data";
+            r.Findings.Add(new Finding(group.Max(h => h.Severity), $"Possible embedded content: {group.Key}",
+                $"{group.Count()} match(es), the first at 0x{first.Offset:X}, {where}."));
         }
     }
 

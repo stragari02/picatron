@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace Picatron.Tests;
 
-/// <summary>Genera imágenes de prueba en una carpeta temporal (se borra al terminar).</summary>
+/// <summary>Generates test images in a temporary folder (deleted at the end).</summary>
 public static class TestFiles
 {
     private static readonly string Dir = Path.Combine(Path.GetTempPath(), "picatron-tests-" + Environment.ProcessId);
@@ -20,7 +20,7 @@ public static class TestFiles
         try { if (Directory.Exists(Dir)) Directory.Delete(Dir, true); } catch { }
     }
 
-    /// <summary>Degradado con ruido (como una foto): no tiene nada oculto.</summary>
+    /// <summary>Noisy gradient (like a photo): has nothing hidden.</summary>
     public static SKBitmap Natural(int w = 400, int h = 300, int seed = 1)
     {
         var bmp = new SKBitmap(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul));
@@ -40,7 +40,7 @@ public static class TestFiles
         return path;
     }
 
-    /// <summary>Esconde un mensaje en los bits bajos (RGB, bit alto primero, 4 bytes de longitud delante).</summary>
+    /// <summary>Hides a message in the low bits (RGB, high bit first, 4 length bytes in front).</summary>
     public static SKBitmap WithLsbMessage(SKBitmap source, string message)
     {
         var bmp = source.Copy();
@@ -66,11 +66,11 @@ public static class TestFiles
     {
         using var ms = new MemoryStream();
         using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
-        using (var w = new StreamWriter(zip.CreateEntry("secreto.txt").Open())) w.Write("contenido oculto");
+        using (var w = new StreamWriter(zip.CreateEntry("secret.txt").Open())) w.Write("hidden content");
         return ms.ToArray();
     }
 
-    /// <summary>Inserta un chunk de PNG justo antes de IEND.</summary>
+    /// <summary>Inserts a PNG chunk right before IEND.</summary>
     public static byte[] InsertPngChunk(byte[] png, string type, byte[] data)
     {
         var chunk = new MemoryStream();

@@ -12,10 +12,10 @@ using SkiaSharp;
 
 namespace Picatron.ViewModels;
 
-// Duplicados, editor básico y mapa.
+// Duplicates, basic editor and map.
 public partial class MainWindowViewModel
 {
-    // ── Duplicados ──
+    // ── Duplicates ──
 
     [ObservableProperty] private bool _isDuplicatesMode;
     [ObservableProperty] private string _duplicatesSummary = string.Empty;
@@ -26,10 +26,10 @@ public partial class MainWindowViewModel
     private async Task FindDuplicates()
     {
         var scope = SelectionCount >= 2 ? GetSelectedItems() : Images.ToList();
-        if (scope.Count < 2) { Status = "Hacen falta al menos 2 imágenes para buscar duplicados."; return; }
-        if (scope.Count > 25_000) { Status = "Demasiadas imágenes: elige una carpeta o una selección más pequeña."; return; }
+        if (scope.Count < 2) { Status = "At least 2 images are needed to look for duplicates."; return; }
+        if (scope.Count > 25_000) { Status = "Too many images: choose a folder or a smaller selection."; return; }
 
-        await RunBusy($"Buscando duplicados entre {Count(scope.Count)}…", async () =>
+        await RunBusy($"Looking for duplicates among {Count(scope.Count)}…", async () =>
         {
             var missing = scope.Where(i => i.Hash == 0).ToList();
             int done = 0;
@@ -37,17 +37,17 @@ public partial class MainWindowViewModel
             {
                 item.Hash = DuplicateFinder.Hash(item.Path);
                 int n = Interlocked.Increment(ref done);
-                if (n % 50 == 0) Dispatcher.UIThread.Post(() => Status = $"Calculando huellas: {n:N0} de {missing.Count:N0}…");
+                if (n % 50 == 0) Dispatcher.UIThread.Post(() => Status = $"Computing fingerprints: {n:N0} of {missing.Count:N0}…");
             }));
             if (missing.Count > 0) _indexDirty = true;
 
             var groups = await Task.Run(() => DuplicateFinder.Group(scope, i => i.Hash));
             if (groups.Count == 0)
             {
-                Status = $"No hay duplicados entre {Count(scope.Count)}.";
+                Status = $"No duplicates among {Count(scope.Count)}.";
                 return;
             }
-            // En cada grupo, primero la "mejor" copia: más resolución, luego más peso.
+            // In each group, the "best" copy first: higher resolution, then larger size.
             _duplicateGroups = groups
                 .Select(g => g.OrderByDescending(i => (long)i.PixelWidth * i.PixelHeight).ThenByDescending(i => i.Size).ToList())
                 .OrderByDescending(g => g.Count).ToList();
@@ -57,9 +57,9 @@ public partial class MainWindowViewModel
 
             int copies = _duplicateGroups.Sum(g => g.Count - 1);
             long wasted = _duplicateGroups.Sum(g => g.Skip(1).Sum(i => i.Size));
-            var groupsText = _duplicateGroups.Count == 1 ? "1 grupo" : $"{_duplicateGroups.Count:N0} grupos";
-            var copiesText = copies == 1 ? "1 copia sobrante" : $"{copies:N0} copias sobrantes";
-            DuplicatesSummary = $"{groupsText} de imágenes iguales o casi iguales · {copiesText} ({Bytes.Size(wasted)})";
+            var groupsText = _duplicateGroups.Count == 1 ? "1 group" : $"{_duplicateGroups.Count:N0} groups";
+            var copiesText = copies == 1 ? "1 extra copy" : $"{copies:N0} extra copies";
+            DuplicatesSummary = $"{groupsText} of identical or nearly identical images · {copiesText} ({Bytes.Size(wasted)})";
             IsDuplicatesMode = true;
             SetSelection([], null);
             Images = new ObservableCollection<ImageItemViewModel>(_duplicateGroups.SelectMany(g => g));
@@ -68,22 +68,22 @@ public partial class MainWindowViewModel
         });
     }
 
-    /// <summary>Encabezado de grupo en modo duplicados.</summary>
+    /// <summary>Group header in duplicates mode.</summary>
     private string? DuplicateGroupName(object o)
     {
         if (_duplicateGroup is null || o is not ImageItemViewModel i || !_duplicateGroup.TryGetValue(i, out var g)) return null;
         bool identical = _duplicateGroups[g].Select(x => x.Hash).Distinct().Count() == 1;
-        return $"Grupo {g + 1}" + (identical ? " · idénticas a la vista" : " · muy parecidas");
+        return $"Group {g + 1}" + (identical ? " · visually identical" : " · very similar");
     }
 
-    /// <summary>Selecciona todas las copias menos la mejor de cada grupo (para revisarlas o eliminarlas).</summary>
+    /// <summary>Selects every copy except the best one in each group (to review or delete them).</summary>
     [RelayCommand]
     private void SelectDuplicateCopies()
     {
         var visible = Images.ToHashSet();
         var copies = _duplicateGroups.SelectMany(g => g.Where(visible.Contains).Skip(1)).ToList();
         SetSelection(copies, copies.FirstOrDefault());
-        Status = $"{Count(copies.Count)} seleccionada(s): todas menos la de mayor resolución de cada grupo. Revisa y pulsa Eliminar si quieres.";
+        Status = $"{Count(copies.Count)} selected: all except the highest resolution one in each group. Review and press Delete if you want.";
     }
 
     [RelayCommand]
@@ -109,13 +109,13 @@ public partial class MainWindowViewModel
     [ObservableProperty] private double _editContrast;
     [ObservableProperty] private double _editSaturation;
 
-    /// <summary>Recorte en fracciones de la imagen (0–1); null = sin recorte. Lo pone la vista al arrastrar.</summary>
+    /// <summary>Crop in image fractions (0–1); null = no crop. Set by the view while dragging.</summary>
     [ObservableProperty] private Rect? _editCrop;
 
-    public string[] CropAspects { get; } = ["Recorte libre", "1:1 (cuadrado)", "4:3", "3:2", "16:9", "3:4 (vertical)", "9:16 (vertical)"];
+    public string[] CropAspects { get; } = ["Free crop", "1:1 (square)", "4:3", "3:2", "16:9", "3:4 (portrait)", "9:16 (portrait)"];
     [ObservableProperty] private int _cropAspectIndex;
 
-    /// <summary>Proporción ancho/alto exigida al recorte, o null si es libre.</summary>
+    /// <summary>Width/height ratio required for the crop, or null if free.</summary>
     public double? CropAspect => CropAspectIndex switch
     {
         1 => 1, 2 => 4.0 / 3, 3 => 3.0 / 2, 4 => 16.0 / 9, 5 => 3.0 / 4, 6 => 9.0 / 16, _ => null,
@@ -136,7 +136,7 @@ public partial class MainWindowViewModel
         EditCrop = null;
         CropAspectIndex = 0;
         var source = await Task.Run(() => ThumbnailLoader.DecodeOriented(item.Path, maxSide: 1400));
-        if (source is null) { Status = "No se pudo abrir la imagen para editarla."; return; }
+        if (source is null) { Status = "The image couldn't be opened for editing."; return; }
         _editorSource = source;
         EditorItem = item;
         RenderEditorPreview();
@@ -169,7 +169,7 @@ public partial class MainWindowViewModel
     {
         if (_editorSource is null) return;
         var previous = EditorPreview;
-        // La vista previa no aplica el recorte: se dibuja encima como un rectángulo.
+        // The preview doesn't apply the crop: it's drawn on top as a rectangle.
         EditorPreview = ThumbnailLoader.ToAvalonia(ImageEditor.Apply(_editorSource, CurrentEdit(withCrop: false)));
         previous?.Dispose();
     }
@@ -199,18 +199,18 @@ public partial class MainWindowViewModel
         if (EditorItem is not { } item) return;
         var settings = CurrentEdit(withCrop: true);
         CloseEditor();
-        await RunBusy($"Guardando la copia editada de {item.Name}…", async () =>
+        await RunBusy($"Saving the edited copy of {item.Name}…", async () =>
         {
             var path = await Task.Run(() => ImageEditor.SaveCopy(item.Path, settings));
             AddNewFiles([path]);
-            PushUndo($"editar {item.Name}", async () =>
+            PushUndo($"edit {item.Name}", async () =>
             {
                 var removed = await Task.Run(() => FileOperations.MoveToRecycleBin([path]));
                 ApplyFileChanges(removed.Select(ItemByPath).Where(i => i is not null).Select(i => (i!, (string?)null)));
-                return "Deshecho: copia editada enviada a la papelera.";
+                return "Undone: edited copy sent to the recycle bin.";
             });
             if (ItemByPath(path) is { } created && Images.Contains(created)) Select(created);
-            Status = $"Guardada como «{Path.GetFileName(path)}». El original no cambió.";
+            Status = $"Saved as «{Path.GetFileName(path)}». The original didn't change.";
         });
     }
 
@@ -218,7 +218,7 @@ public partial class MainWindowViewModel
     private void CloseEditor()
     {
         EditorItem = null;
-        // Primero se quita de la pantalla y después se libera: liberar una imagen que aún se muestra falla.
+        // First remove it from the screen and then release it: releasing an image still being shown fails.
         var preview = EditorPreview;
         EditorPreview = null;
         preview?.Dispose();
@@ -226,7 +226,7 @@ public partial class MainWindowViewModel
         _editorSource = null;
     }
 
-    // ── Mapa ──
+    // ── Map ──
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private async Task ShowOnMap()
@@ -237,25 +237,25 @@ public partial class MainWindowViewModel
             foreach (var item in items)
             {
                 var r = ImageInspector.Inspect(item.Path, devMode: false);
-                if (r.Metadata.FirstOrDefault(m => m.Name == "Coordenadas (decimal)") is { } m) return (item, m.Value);
+                if (r.Metadata.FirstOrDefault(m => m.Name == "Coordinates (decimal)") is { } m) return (item, m.Value);
             }
             return default((ImageItemViewModel, string)?);
         });
         if (located is not { } found)
         {
-            Status = items.Count == 1 ? "Esta imagen no tiene ubicación GPS." : "Ninguna de las imágenes seleccionadas tiene ubicación GPS.";
+            Status = items.Count == 1 ? "This image has no GPS location." : "None of the selected images has a GPS location.";
             return;
         }
         var parts = found.Item2.Split(',', StringSplitOptions.TrimEntries);
         var lat = parts[0];
         var lon = parts[1];
-        // Lo abre el navegador predeterminado; las coordenadas viajan a OpenStreetMap porque lo pide el usuario.
+        // Opened by the default browser; the coordinates go to OpenStreetMap because the user asks for it.
         var url = $"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=16/{lat}/{lon}";
         try
         {
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-            Status = $"Abriendo el mapa de «{found.Item1.Name}» ({lat}, {lon}).";
+            Status = $"Opening the map for «{found.Item1.Name}» ({lat}, {lon}).";
         }
-        catch (Exception ex) { Status = $"No se pudo abrir el navegador: {ex.Message}"; }
+        catch (Exception ex) { Status = $"Couldn't open the browser: {ex.Message}"; }
     }
 }

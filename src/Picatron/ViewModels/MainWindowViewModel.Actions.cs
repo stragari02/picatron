@@ -7,10 +7,10 @@ namespace Picatron.ViewModels;
 
 public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings, Export, Strip }
 
-// Acciones sobre la selección: eliminar, rotar, redimensionar, renombrar, mover, álbumes y análisis.
+// Actions on the selection: delete, rotate, resize, rename, move, albums and analysis.
 public partial class MainWindowViewModel
 {
-    /// <summary>Lo pone la vista: abre el selector de carpetas del sistema y devuelve la ruta elegida.</summary>
+    /// <summary>Set by the view: opens the system folder picker and returns the chosen path.</summary>
     public Func<string, Task<string?>>? PickFolder { get; set; }
 
     public InspectorViewModel Inspector { get; } = new();
@@ -74,11 +74,11 @@ public partial class MainWindowViewModel
         DialogError = null;
     }
 
-    private string Count(int n) => n == 1 ? "1 imagen" : $"{n:N0} imágenes";
+    private string Count(int n) => n == 1 ? "1 image" : $"{n:N0} images";
 
-    // ── Eliminar (a la papelera) ─────────────────────────────────
+    // ── Delete (to the recycle bin) ─────────────────────────────────
 
-    public string DeletePrompt => $"¿Enviar {Count(SelectionCount)} a la papelera? Podrás recuperarlas desde ahí.";
+    public string DeletePrompt => $"Send {Count(SelectionCount)} to the recycle bin? You can recover them from there.";
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private void AskDelete()
@@ -99,12 +99,12 @@ public partial class MainWindowViewModel
             ApplyFileChanges(items.Where(i => deleted.Contains(i.Path)).Select(i => (i, (string?)null)));
             int failed = items.Count - deleted.Count;
             Status = failed == 0
-                ? $"{Count(deleted.Count)} enviada(s) a la papelera. Para recuperarlas, ábrela desde el escritorio."
-                : $"{Count(deleted.Count)} enviada(s) a la papelera; {failed} no se pudieron eliminar (en uso o sin permiso).";
+                ? $"{Count(deleted.Count)} sent to the recycle bin. To recover them, open it from the desktop."
+                : $"{Count(deleted.Count)} sent to the recycle bin; {failed} couldn't be deleted (in use or no permission).";
         });
     }
 
-    // ── Rotar ─────────────────────────────────────────────────────
+    // ── Rotate ─────────────────────────────────────────────────────
 
     private bool _rotateClockwise;
 
@@ -114,10 +114,10 @@ public partial class MainWindowViewModel
         {
             var items = GetSelectedItems();
             int unsupported = items.Count(i => !FileOperations.CanReencode(i.Path));
-            var dir = _rotateClockwise ? "a la derecha" : "a la izquierda";
-            var text = $"Girar {Count(items.Count - unsupported)} 90° {dir}. Las JPG y PNG se giran sin perder calidad " +
-                       "y se conservan sus metadatos; las WebP se vuelven a comprimir. Se puede deshacer con Ctrl+Z.";
-            if (unsupported > 0) text += $" {Count(unsupported)} en GIF/BMP/ICO no se pueden girar y se omitirán.";
+            var dir = _rotateClockwise ? "right" : "left";
+            var text = $"Rotate {Count(items.Count - unsupported)} 90° {dir}. JPG and PNG are rotated without quality loss " +
+                       "and keep their metadata; WebP is recompressed. Can be undone with Ctrl+Z.";
+            if (unsupported > 0) text += $" {Count(unsupported)} in GIF/BMP/ICO can't be rotated and will be skipped.";
             return text;
         }
     }
@@ -136,7 +136,7 @@ public partial class MainWindowViewModel
         var items = GetSelectedItems().Where(i => FileOperations.CanReencode(i.Path)).ToList();
         bool clockwise = _rotateClockwise;
         Dialog = DialogKind.None;
-        await RunBusy($"Girando {Count(items.Count)}…", async () =>
+        await RunBusy($"Rotating {Count(items.Count)}…", async () =>
         {
             var errors = new List<string>();
             var backups = new List<(string Path, string Backup)>();
@@ -158,19 +158,19 @@ public partial class MainWindowViewModel
                 return ok;
             });
             ApplyFileChanges(done.Select(i => (i, (string?)i.Path)), reselect: true);
-            PushRestoreUndo($"girar {Count(done.Count)}", backups);
-            var msg = $"{Count(done.Count)} girada(s)" + (lossless > 0 ? $", {lossless} sin pérdida" : "");
-            Status = errors.Count == 0 ? msg + "." : $"{msg}; errores: {string.Join("; ", errors.Take(3))}";
+            PushRestoreUndo($"rotate {Count(done.Count)}", backups);
+            var msg = $"{Count(done.Count)} rotated" + (lossless > 0 ? $", {lossless} lossless" : "");
+            Status = errors.Count == 0 ? msg + "." : $"{msg}; errors: {string.Join("; ", errors.Take(3))}";
         });
     }
 
-    // ── Copias redimensionadas ───────────────────────────────────
+    // ── Resized copies ───────────────────────────────────
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ResizePreview), nameof(ResizeModeIndex))]
     private bool _resizeByPercent;
 
-    /// <summary>Para el desplegable: 0 = lado mayor en píxeles, 1 = porcentaje.</summary>
+    /// <summary>For the dropdown: 0 = longest side in pixels, 1 = percentage.</summary>
     public int ResizeModeIndex
     {
         get => ResizeByPercent ? 1 : 0;
@@ -183,32 +183,32 @@ public partial class MainWindowViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ResizePreview))]
-    private string _resizePattern = "{nombre}_{ancho}px";
+    private string _resizePattern = "{name}_{width}px";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ResizeFolderText))]
     private string? _resizeFolder;
 
-    public string ResizeFolderText => ResizeFolder ?? "La misma carpeta de cada imagen";
+    public string ResizeFolderText => ResizeFolder ?? "The same folder as each image";
 
     public string ResizePreview
     {
         get
         {
             if (Current is not { } sample) return string.Empty;
-            if (!TryParseResize(out var value)) return "Escribe un número mayor que 0.";
+            if (!TryParseResize(out var value)) return "Enter a number greater than 0.";
             var dims = ThumbnailLoader.ReadSize(sample.Path);
             if (dims is null) return string.Empty;
             var mode = ResizeByPercent ? FileOperations.ResizeMode.Percent : FileOperations.ResizeMode.LongestSide;
             var target = FileOperations.TargetSize(dims.Value.Width, dims.Value.Height, mode, value);
-            if (target is null) return $"Ejemplo: «{sample.Name}» ({dims.Value.Width}×{dims.Value.Height}) ya es más pequeña; se omitirá.";
+            if (target is null) return $"Example: «{sample.Name}» ({dims.Value.Width}×{dims.Value.Height}) is already smaller; it will be skipped.";
             var ext = FileOperations.CanReencode(sample.Path) ? Path.GetExtension(sample.Path) : ".png";
             var name = FileOperations.SanitizeFileName(ResizePattern
-                .Replace("{nombre}", Path.GetFileNameWithoutExtension(sample.Path))
-                .Replace("{ancho}", target.Value.Width.ToString())
-                .Replace("{alto}", target.Value.Height.ToString())
+                .Replace("{name}", Path.GetFileNameWithoutExtension(sample.Path))
+                .Replace("{width}", target.Value.Width.ToString())
+                .Replace("{height}", target.Value.Height.ToString())
                 .Replace("{n}", "1"));
-            return $"Ejemplo: «{sample.Name}» → «{name}{ext}» ({target.Value.Width}×{target.Value.Height})";
+            return $"Example: «{sample.Name}» → «{name}{ext}» ({target.Value.Width}×{target.Value.Height})";
         }
     }
 
@@ -234,7 +234,7 @@ public partial class MainWindowViewModel
     private async Task PickResizeFolder()
     {
         if (PickFolder is null) return;
-        if (await PickFolder("Carpeta para las copias redimensionadas") is { } folder) ResizeFolder = folder;
+        if (await PickFolder("Folder for the resized copies") is { } folder) ResizeFolder = folder;
     }
 
     [RelayCommand]
@@ -245,12 +245,12 @@ public partial class MainWindowViewModel
     {
         if (!TryParseResize(out var value) || (ResizeByPercent && value >= 100))
         {
-            DialogError = ResizeByPercent ? "El porcentaje debe estar entre 1 y 99." : "Escribe un tamaño en píxeles mayor que 0.";
+            DialogError = ResizeByPercent ? "The percentage must be between 1 and 99." : "Enter a size in pixels greater than 0.";
             return;
         }
         if (string.IsNullOrWhiteSpace(ResizePattern))
         {
-            DialogError = "Escribe un patrón de nombre.";
+            DialogError = "Enter a name pattern.";
             return;
         }
         var items = GetSelectedItems();
@@ -259,7 +259,7 @@ public partial class MainWindowViewModel
         var folder = ResizeFolder;
         Dialog = DialogKind.None;
 
-        await RunBusy($"Creando {Count(items.Count)} redimensionada(s)…", async () =>
+        await RunBusy($"Creating {Count(items.Count)} resized…", async () =>
         {
             var errors = new List<string>();
             int skipped = 0;
@@ -281,20 +281,20 @@ public partial class MainWindowViewModel
             });
             AddNewFiles(created);
             if (created.Count > 0)
-                PushUndo($"crear {Count(created.Count)} redimensionada(s)", async () =>
+                PushUndo($"create {Count(created.Count)} resized", async () =>
                 {
                     var removed = (await Task.Run(() => FileOperations.MoveToRecycleBin(created))).ToHashSet(StringComparer.OrdinalIgnoreCase);
                     ApplyFileChanges(removed.Select(ItemByPath).Where(i => i is not null).Select(i => (i!, (string?)null)));
-                    return $"Deshecho: {Count(removed.Count)} copia(s) enviada(s) a la papelera.";
+                    return $"Undone: {Count(removed.Count)} copy(ies) sent to the recycle bin.";
                 });
-            var msg = $"{Count(created.Count)} creada(s)";
-            if (skipped > 0) msg += $"; {skipped} omitida(s) por ser ya más pequeñas";
-            if (errors.Count > 0) msg += $"; errores: {string.Join("; ", errors.Take(3))}";
+            var msg = $"{Count(created.Count)} created";
+            if (skipped > 0) msg += $"; {skipped} skipped because they're already smaller";
+            if (errors.Count > 0) msg += $"; errors: {string.Join("; ", errors.Take(3))}";
             Status = msg + ".";
         });
     }
 
-    // ── Renombrar en lote ────────────────────────────────────────
+    // ── Batch rename ────────────────────────────────────────
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RenamePreview))]
@@ -322,10 +322,10 @@ public partial class MainWindowViewModel
     {
         get
         {
-            if (!TryRenameParams(out var b, out var s, out var d)) return "Escribe un nombre base, un número inicial y de 1 a 9 dígitos.";
+            if (!TryRenameParams(out var b, out var s, out var d)) return "Enter a base name, a starting number and 1 to 9 digits.";
             var items = GetSelectedItems();
             var examples = items.Take(3).Select((item, i) => $"«{item.Name}» → «{NewName(item, b, s + i, d)}»");
-            return string.Join("\n", examples) + (items.Count > 3 ? $"\n… y {items.Count - 3} más" : "");
+            return string.Join("\n", examples) + (items.Count > 3 ? $"\n… and {items.Count - 3} more" : "");
         }
     }
 
@@ -343,28 +343,28 @@ public partial class MainWindowViewModel
     {
         if (!TryRenameParams(out var baseName, out var start, out var digits))
         {
-            DialogError = "Revisa el nombre, el número inicial y los dígitos.";
+            DialogError = "Check the name, the starting number and the digits.";
             return;
         }
         var items = GetSelectedItems();
         var plan = items.Select((item, i) => (Item: item, Target: Path.Combine(item.Folder, NewName(item, baseName, start + i, digits)))).ToList();
 
-        // Conflictos: un destino que ya existe y no es una de las imágenes que se renombran.
+        // Conflicts: a target that already exists and isn't one of the images being renamed.
         var sources = items.Select(i => i.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var clash = plan.FirstOrDefault(p => File.Exists(p.Target) && !sources.Contains(p.Target));
         if (clash.Item is not null)
         {
-            DialogError = $"Ya existe «{Path.GetFileName(clash.Target)}» en {clash.Item.Folder}. Elige otro nombre base.";
+            DialogError = $"«{Path.GetFileName(clash.Target)}» already exists in {clash.Item.Folder}. Choose another base name.";
             return;
         }
         Dialog = DialogKind.None;
 
-        await RunBusy($"Renombrando {Count(items.Count)}…", async () =>
+        await RunBusy($"Renaming {Count(items.Count)}…", async () =>
         {
             var errors = new List<string>();
             var done = await Task.Run(() =>
             {
-                // Dos pasos (primero a nombres temporales) para poder intercambiar nombres entre imágenes seleccionadas.
+                // Two steps (temporary names first) so names can be swapped between selected images.
                 var temp = new List<(ImageItemViewModel Item, string Temp, string Target)>();
                 foreach (var (item, target) in plan)
                 {
@@ -385,23 +385,23 @@ public partial class MainWindowViewModel
                 }
                 return ok;
             });
-            PushMoveUndo($"renombrar {Count(done.Count)}", done.Where(d => d.Item2 is not null).Select(d => (d.Item1.Path, d.Item2!)).ToList());
+            PushMoveUndo($"rename {Count(done.Count)}", done.Where(d => d.Item2 is not null).Select(d => (d.Item1.Path, d.Item2!)).ToList());
             ApplyFileChanges(done, reselect: true);
-            Status = errors.Count == 0 ? $"{Count(done.Count)} renombrada(s)." : $"{Count(done.Count)} renombrada(s); errores: {string.Join("; ", errors.Take(3))}";
+            Status = errors.Count == 0 ? $"{Count(done.Count)} renamed." : $"{Count(done.Count)} renamed; errors: {string.Join("; ", errors.Take(3))}";
         });
     }
 
-    // ── Mover a carpeta ──────────────────────────────────────────
+    // ── Move to folder ──────────────────────────────────────────
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private async Task MoveToFolder()
     {
         if (PickFolder is null) return;
         var items = GetSelectedItems();
-        var folder = await PickFolder($"Mover {Count(items.Count)} a…");
+        var folder = await PickFolder($"Move {Count(items.Count)} to…");
         if (folder is null) return;
 
-        await RunBusy($"Moviendo {Count(items.Count)}…", async () =>
+        await RunBusy($"Moving {Count(items.Count)}…", async () =>
         {
             var errors = new List<string>();
             int renamed = 0;
@@ -418,16 +418,16 @@ public partial class MainWindowViewModel
                 }
                 return ok;
             });
-            PushMoveUndo($"mover {Count(done.Count)}", done.Select(d => (d.Item1.Path, d.Item2!)).ToList());
+            PushMoveUndo($"move {Count(done.Count)}", done.Select(d => (d.Item1.Path, d.Item2!)).ToList());
             ApplyFileChanges(done);
             var msg = $"{Count(done.Count)} movida(s) a {folder}";
-            if (renamed > 0) msg += $" ({renamed} con otro nombre porque ya existía uno igual)";
-            if (errors.Count > 0) msg += $"; errores: {string.Join("; ", errors.Take(3))}";
+            if (renamed > 0) msg += $" ({renamed} with another name because one with the same name already existed)";
+            if (errors.Count > 0) msg += $"; errors: {string.Join("; ", errors.Take(3))}";
             Status = msg + ".";
         });
     }
 
-    // ── Álbumes con la selección ─────────────────────────────────
+    // ── Albums from the selection ─────────────────────────────────
 
     [ObservableProperty] private string _selectionAlbumName = string.Empty;
 
@@ -443,10 +443,10 @@ public partial class MainWindowViewModel
     private void ConfirmNewAlbumForSelection()
     {
         var name = SelectionAlbumName.Trim();
-        if (name.Length == 0) { DialogError = "Escribe un nombre."; return; }
+        if (name.Length == 0) { DialogError = "Enter a name."; return; }
         if (_albums.Any(a => a.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase)))
         {
-            DialogError = "Ya existe un álbum con ese nombre.";
+            DialogError = "An album with that name already exists.";
             return;
         }
         var snapshot = SnapshotAlbums();
@@ -454,21 +454,21 @@ public partial class MainWindowViewModel
         foreach (var item in _selection) album.Paths.Add(item.Path);
         _albums.Add(album);
         if (!SaveAlbums()) { _albums.Remove(album); return; }
-        PushAlbumUndo($"crear el álbum «{name}»", snapshot);
+        PushAlbumUndo($"create the album «{name}»", snapshot);
         Dialog = DialogKind.None;
         RebuildCatalogs();
-        Status = $"Álbum «{name}» creado con {Count(album.Paths.Count)}.";
+        Status = $"Album «{name}» created with {Count(album.Paths.Count)}.";
     }
 
     public void AddSelectionToAlbum(Album album)
     {
         var snapshot = SnapshotAlbums();
         var added = _selection.Where(i => album.Paths.Add(i.Path)).ToList();
-        if (added.Count == 0) { Status = $"Ya estaban todas en «{album.Name}»."; return; }
+        if (added.Count == 0) { Status = $"They were all already in «{album.Name}»."; return; }
         if (!SaveAlbums()) { foreach (var i in added) album.Paths.Remove(i.Path); return; }
-        PushAlbumUndo($"añadir {Count(added.Count)} a «{album.Name}»", snapshot);
+        PushAlbumUndo($"add {Count(added.Count)} to «{album.Name}»", snapshot);
         RebuildCatalogs();
-        Status = $"{Count(added.Count)} añadida(s) a «{album.Name}».";
+        Status = $"{Count(added.Count)} added to «{album.Name}».";
     }
 
     public void RemoveSelectionFromAlbum(Album album)
@@ -477,12 +477,12 @@ public partial class MainWindowViewModel
         var removed = _selection.Where(i => album.Paths.Remove(i.Path)).ToList();
         if (removed.Count == 0) return;
         if (!SaveAlbums()) { foreach (var i in removed) album.Paths.Add(i.Path); return; }
-        PushAlbumUndo($"quitar {Count(removed.Count)} de «{album.Name}»", snapshot);
+        PushAlbumUndo($"remove {Count(removed.Count)} from «{album.Name}»", snapshot);
         RebuildCatalogs(reapplyFilter: true);
-        Status = $"{Count(removed.Count)} quitada(s) de «{album.Name}».";
+        Status = $"{Count(removed.Count)} removed from «{album.Name}».";
     }
 
-    // ── Análisis ──────────────────────────────────────────────────
+    // ── Analysis ──────────────────────────────────────────────────
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private void Analyze()
@@ -491,7 +491,7 @@ public partial class MainWindowViewModel
         Inspector.Start(GetSelectedItems(), DevMode);
     }
 
-    // ── Aplicar cambios de archivos al índice ────────────────────
+    // ── Apply file changes to the index ────────────────────
 
     private async Task RunBusy(string message, Func<Task> work)
     {
@@ -503,9 +503,9 @@ public partial class MainWindowViewModel
     }
 
     /// <summary>
-    /// Refleja en el índice, el árbol, los álbumes y la galería que unos archivos se eliminaron (ruta nueva null),
-    /// se movieron o renombraron (otra ruta) o se modificaron (misma ruta). Modifica la galería en su sitio para
-    /// no perder la posición de desplazamiento.
+    /// Reflects in the index, the tree, the albums and the gallery that some files were deleted (new path null),
+    /// moved or renamed (another path) or modified (same path). Modifies the gallery in place so the
+    /// scroll position isn't lost.
     /// </summary>
     private void ApplyFileChanges(IEnumerable<(ImageItemViewModel Old, string? NewPath)> changes, bool reselect = false)
     {
@@ -554,15 +554,15 @@ public partial class MainWindowViewModel
         _library.Save();
         _indexDirty = true;
 
-        // La selección se conserva: las imágenes cambiadas pasan a su versión nueva y las borradas salen.
-        // Con reselect, además, quedan seleccionadas todas las que se acaban de modificar.
+        // The selection is kept: changed images switch to their new version and deleted ones leave it.
+        // With reselect, all the ones just modified also end up selected.
         var visible = Images.ToHashSet();
         var keep = _selection
             .Select(s => replaced.TryGetValue(s, out var f) ? f : s)
             .Where(s => s is not null && visible.Contains(s)).Cast<ImageItemViewModel>();
         if (reselect) keep = keep.Concat(replaced.Values.Where(v => v is not null && visible.Contains(v)).Cast<ImageItemViewModel>());
         var newSelection = keep.Distinct().ToList();
-        // Si el visor muestra una imagen que acaba de cambiar en disco, pasa a mostrar su versión nueva.
+        // If the viewer shows an image that just changed on disk, it switches to its new version.
         if (Selected is not null && replaced.TryGetValue(Selected, out var viewerFresh) && viewerFresh is not null)
             Selected = viewerFresh;
         var newCurrent = Current is not null && replaced.TryGetValue(Current, out var c) ? c : Current;
@@ -571,7 +571,7 @@ public partial class MainWindowViewModel
         RebuildCatalogs();
     }
 
-    /// <summary>Añade al índice archivos nuevos (copias redimensionadas, cambios detectados en disco…).</summary>
+    /// <summary>Adds new files to the index (resized copies, changes detected on disk…).</summary>
     private void AddNewFiles(IEnumerable<string> paths)
     {
         var items = paths.Where(File.Exists).Select(p => new ImageItemViewModel(new FileInfo(p))).ToList();

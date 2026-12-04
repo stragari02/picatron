@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        // Túnel: el visor recibe las flechas antes que el control con foco (p. ej. el deslizador).
+        // Tunnel: the viewer gets the arrow keys before the focused control (e.g. the slider).
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
 
         EditorImage.SizeChanged += (_, _) => SyncCropRect();
@@ -28,7 +28,7 @@ public partial class MainWindow : Window
         FolderTreeView.AddHandler(DragDrop.DropEvent, OnTreeDrop);
         Gallery.ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)Resources["CardTemplate"]!;
         Gallery.AspectSelector = o => ((ImageItemViewModel)o).AspectRatio;
-        // Una tarjeta que sale de la zona cercana a la vista libera su miniatura (salvo la imagen activa).
+        // A card that leaves the area near the view releases its thumbnail (except the active image).
         Gallery.ItemRecycled = o =>
         {
             if (o is ImageItemViewModel item && Vm is { } v && v.Current != item && v.Selected != item) item.ReleaseThumbnail();
@@ -77,21 +77,21 @@ public partial class MainWindow : Window
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        // El cursor va directo al campo del nombre al crear un álbum.
+        // The cursor goes straight to the name field when creating an album.
         if (e.PropertyName == nameof(MainWindowViewModel.IsCreatingAlbum) && Vm is { IsCreatingAlbum: true })
             Avalonia.Threading.Dispatcher.UIThread.Post(() => AlbumNameBox.Focus());
         if (e.PropertyName == nameof(MainWindowViewModel.Dialog) && Vm is { IsNewAlbumDialog: true })
             Avalonia.Threading.Dispatcher.UIThread.Post(() => DialogsHost.Ensure<DialogsView>().SelectionAlbumBox.Focus());
         if (e.PropertyName is nameof(MainWindowViewModel.EditCrop) or nameof(MainWindowViewModel.EditorPreview)) SyncCropRect();
-        // El resplandor del visor se calcula con la primera imagen que llega (la miniatura, al instante).
+        // The viewer glow is computed from the first image that arrives (the thumbnail, instantly).
         if (e.PropertyName == nameof(MainWindowViewModel.FullImage) && Vm is { FullImage: { } shown, Selected: not null }
             && _ambientFor != Vm.Selected)
         {
             _ambientFor = Vm.Selected;
             UpdateAmbient(shown);
         }
-        // Al pasar de imagen en el visor (o en la presentación) se quita el zoom, y al cerrarlo la galería
-        // muestra la última imagen vista.
+        // When moving to another image in the viewer (or in the slideshow) the zoom is reset, and on close the gallery
+        // shows the last image viewed.
         if (e.PropertyName == nameof(MainWindowViewModel.Selected) && Vm is { } vm)
         {
             ResetZoom();
@@ -103,16 +103,16 @@ public partial class MainWindow : Window
     private MainWindowViewModel? Vm => DataContext as MainWindowViewModel;
 
 
-    // ── Galería ──
+    // ── Gallery ──
 
-    // Clic: selecciona. Ctrl (o Cmd) + clic: añade o quita. Mayús + clic: rango.
+    // Click: selects. Ctrl (or Cmd) + click: adds or removes. Shift + click: range.
     private void OnCardTapped(object? sender, TappedEventArgs e)
     {
         if (sender is not Control { DataContext: ImageItemViewModel item } || Vm is not { } vm) return;
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         vm.ClickSelect(item, ctrl, shift);
-        Gallery.Focus(); // las flechas pasan a mover por la galería
+        Gallery.Focus(); // the arrow keys now move through the gallery
     }
 
     private async void OnCardDoubleTapped(object? sender, TappedEventArgs e)
@@ -124,7 +124,7 @@ public partial class MainWindow : Window
         }
     }
 
-    // ── Arrastrar tarjetas: a una carpeta del árbol (mover; Ctrl = copiar) o a otra aplicación ──
+    // ── Dragging cards: to a tree folder (move; Ctrl = copy) or to another app ──
 
     private Point? _dragOrigin;
 
@@ -149,7 +149,7 @@ public partial class MainWindow : Window
         await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Copy | DragDropEffects.Move);
     }
 
-    /// <summary>Rutas → elementos de almacenamiento, el formato de archivos que entienden el Explorador y otras apps.</summary>
+    /// <summary>Paths → storage items, the file format Explorer and other apps understand.</summary>
     private async Task<List<Avalonia.Platform.Storage.IStorageItem>> StorageItemsAsync(IEnumerable<string> paths)
     {
         var items = new List<Avalonia.Platform.Storage.IStorageItem>();
@@ -193,7 +193,7 @@ public partial class MainWindow : Window
         return files?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
     }
 
-    // Menú contextual: actúa sobre la selección (si la tarjeta no estaba seleccionada, pasa a ser la única).
+    // Context menu: acts on the selection (if the card wasn't selected, it becomes the only one).
     private void OnCardContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (sender is not Control { DataContext: ImageItemViewModel item } card || Vm is not { } vm) return;
@@ -203,27 +203,27 @@ public partial class MainWindow : Window
         var menu = new ContextMenu();
         if (n == 1)
         {
-            menu.Items.Add(WithIcon(Item("Abrir", async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
-            menu.Items.Add(WithIcon(Item("Mostrar en carpeta", () => Services.SystemExplorer.Reveal(item.Path)), "I.FolderOpen"));
+            menu.Items.Add(WithIcon(Item("Open", async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
+            menu.Items.Add(WithIcon(Item("Show in folder", () => Services.SystemExplorer.Reveal(item.Path)), "I.FolderOpen"));
             menu.Items.Add(new Separator());
         }
-        menu.Items.Add(WithIcon(Item("Girar a la izquierda", () => vm.AskRotateCommand.Execute("left")), "I.RotateLeft"));
-        menu.Items.Add(WithIcon(Item("Girar a la derecha", () => vm.AskRotateCommand.Execute("right")), "I.RotateRight"));
-        menu.Items.Add(WithIcon(Item("Crear copias redimensionadas…", () => vm.OpenResizeCommand.Execute(null)), "I.Resize"));
-        if (n == 1) menu.Items.Add(WithIcon(Item("Editar…", () => vm.OpenEditorCommand.Execute(null)), "I.Edit"));
-        menu.Items.Add(WithIcon(Item(n == 1 ? "Renombrar…" : "Renombrar en lote…", () => vm.OpenRenameCommand.Execute(null)), "I.Rename"));
-        menu.Items.Add(WithIcon(Item("Mover a carpeta…", () => vm.MoveToFolderCommand.Execute(null)), "I.Move"));
-        var album = WithIcon(new MenuItem { Header = "Álbum" }, "I.Album");
+        menu.Items.Add(WithIcon(Item("Rotate left", () => vm.AskRotateCommand.Execute("left")), "I.RotateLeft"));
+        menu.Items.Add(WithIcon(Item("Rotate right", () => vm.AskRotateCommand.Execute("right")), "I.RotateRight"));
+        menu.Items.Add(WithIcon(Item("Create resized copies…", () => vm.OpenResizeCommand.Execute(null)), "I.Resize"));
+        if (n == 1) menu.Items.Add(WithIcon(Item("Edit…", () => vm.OpenEditorCommand.Execute(null)), "I.Edit"));
+        menu.Items.Add(WithIcon(Item(n == 1 ? "Rename…" : "Batch rename…", () => vm.OpenRenameCommand.Execute(null)), "I.Rename"));
+        menu.Items.Add(WithIcon(Item("Move to folder…", () => vm.MoveToFolderCommand.Execute(null)), "I.Move"));
+        var album = WithIcon(new MenuItem { Header = "Album" }, "I.Album");
         foreach (var entry in AlbumMenuItems(vm)) album.Items.Add(entry);
         menu.Items.Add(album);
-        menu.Items.Add(WithIcon(Item(vm.DevMode ? "Analizar (modo dev)" : "Analizar", () => vm.AnalyzeCommand.Execute(null)), "I.Analyze"));
+        menu.Items.Add(WithIcon(Item(vm.DevMode ? "Analyze (dev mode)" : "Analyze", () => vm.AnalyzeCommand.Execute(null)), "I.Analyze"));
         menu.Items.Add(new Separator());
-        menu.Items.Add(WithIcon(Item("Copiar", async () => await vm.CopyToClipboardCommand.ExecuteAsync(null)), "I.Copy"));
-        menu.Items.Add(WithIcon(Item("Exportar…", () => vm.OpenExportCommand.Execute(null)), "I.Export"));
-        menu.Items.Add(WithIcon(Item("Imprimir…", () => vm.PrintCommand.Execute(null)), "I.Print"));
-        menu.Items.Add(WithIcon(Item("Limpiar metadatos…", () => vm.AskStripCommand.Execute(null)), "I.Shield"));
+        menu.Items.Add(WithIcon(Item("Copy", async () => await vm.CopyToClipboardCommand.ExecuteAsync(null)), "I.Copy"));
+        menu.Items.Add(WithIcon(Item("Export…", () => vm.OpenExportCommand.Execute(null)), "I.Export"));
+        menu.Items.Add(WithIcon(Item("Print…", () => vm.PrintCommand.Execute(null)), "I.Print"));
+        menu.Items.Add(WithIcon(Item("Clean metadata…", () => vm.AskStripCommand.Execute(null)), "I.Shield"));
         menu.Items.Add(new Separator());
-        menu.Items.Add(WithIcon(Item(n == 1 ? "Eliminar" : $"Eliminar {n} imágenes", () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
+        menu.Items.Add(WithIcon(Item(n == 1 ? "Delete" : $"Delete {n} images", () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
         menu.Open(card);
         e.Handled = true;
     }
@@ -236,24 +236,24 @@ public partial class MainWindow : Window
         flyout.ShowAt(button);
     }
 
-    /// <summary>Entradas de álbum para la selección: añadir a uno existente, crear uno nuevo, quitar del actual.</summary>
+    /// <summary>Album entries for the selection: add to an existing one, create a new one, remove from the current one.</summary>
     private static IEnumerable<Control> AlbumMenuItems(MainWindowViewModel vm)
     {
         var selected = vm.GetSelectedItems();
         foreach (var album in vm.Albums.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             bool all = selected.All(i => album.Contains(i.Path));
-            var entry = Item(all ? $"✓ Añadir a «{album.Name}»" : $"Añadir a «{album.Name}»", () => vm.AddSelectionToAlbum(album));
+            var entry = Item(all ? $"✓ Add to «{album.Name}»" : $"Add to «{album.Name}»", () => vm.AddSelectionToAlbum(album));
             entry.IsEnabled = !all;
             yield return entry;
         }
         if (vm.Albums.Count > 0) yield return new Separator();
-        yield return Item("Nuevo álbum con la selección…", () => vm.OpenNewAlbumForSelectionCommand.Execute(null));
+        yield return Item("New album from the selection…", () => vm.OpenNewAlbumForSelectionCommand.Execute(null));
         if (vm.SelectedCatalog?.Album is { } current && selected.Any(i => current.Contains(i.Path)))
-            yield return Item($"Quitar de «{current.Name}»", () => vm.RemoveSelectionFromAlbum(current));
+            yield return Item($"Remove from «{current.Name}»", () => vm.RemoveSelectionFromAlbum(current));
     }
 
-    /// <summary>Pone a una entrada de menú el mismo icono que su botón (recurso «I.…» de Font Awesome).</summary>
+    /// <summary>Gives a menu entry the same icon as its button (Font Awesome «I.…» resource).</summary>
     private static MenuItem WithIcon(MenuItem item, string iconKey)
     {
         if (Services.Icons.Get(iconKey) is { } geometry)
@@ -275,8 +275,8 @@ public partial class MainWindow : Window
         return item;
     }
 
-    // Carga las miniaturas cercanas a la zona visible y libera las lejanas.
-    // La distancia de liberación es mayor que la de carga para no repetir trabajo al desplazarse poco.
+    // Loads the thumbnails near the visible area and releases the distant ones.
+    // The release distance is larger than the load distance so work isn't repeated on small scrolls.
     private const double LoadMarginScreens = 1;
     private const double ReleaseMarginScreens = 3;
 
@@ -286,11 +286,11 @@ public partial class MainWindow : Window
         var vp = e.EffectiveViewport;
         if (vp.Height <= 0) return;
 
-        // Distancia vertical entre la tarjeta (0..Bounds.Height) y la zona visible.
+        // Vertical distance between the card (0..Bounds.Height) and the visible area.
         double distance = Math.Max(0, Math.Max(vp.Top - card.Bounds.Height, -vp.Bottom));
         bool near = distance <= vp.Height * LoadMarginScreens;
 
-        // "near" activa la animación del esqueleto solo donde puede verse.
+        // "near" enables the skeleton animation only where it can be seen.
         card.Classes.Set("near", near);
 
         if (near)
@@ -299,15 +299,15 @@ public partial class MainWindow : Window
             item.ReleaseThumbnail();
     }
 
-    // Al cambiar el tamaño de la galería, las tarjetas que ya tienen miniatura la ajustan a su nuevo ancho.
+    // When the gallery size changes, cards that already have a thumbnail adjust it to their new width.
     private void OnCardSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         if (e.WidthChanged && sender is Control { DataContext: ImageItemViewModel item } card)
             item.ResizeThumbnail(ThumbnailWidthFor(card));
     }
 
-    // Ancho de decodificación = ancho real de la tarjeta en píxeles de pantalla, redondeado a múltiplos de 80
-    // para no volver a decodificar por cambios de pocos píxeles.
+    // Decode width = actual card width in screen pixels, rounded to multiples of 80
+    // so it isn't decoded again for changes of a few pixels.
     private static int ThumbnailWidthFor(Control card)
     {
         double scaling = TopLevel.GetTopLevel(card)?.RenderScaling ?? 1;
@@ -315,9 +315,9 @@ public partial class MainWindow : Window
         return Math.Clamp((int)Math.Ceiling(px / 80) * 80, 160, 1600);
     }
 
-    // ── Teclado en la galería ──
+    // ── Gallery keyboard ──
 
-    /// <summary>¿El foco está en la galería (o en ningún control que use las flechas)?</summary>
+    /// <summary>Is the focus on the gallery (or on no control that uses the arrow keys)?</summary>
     private bool GalleryHasFocus()
     {
         var focused = FocusManager?.GetFocusedElement();
@@ -339,15 +339,15 @@ public partial class MainWindow : Window
         Gallery.ScrollIntoView(next);
     }
 
-    // ── Visor ──
+    // ── Viewer ──
 
     private void OnViewerBackgroundTapped(object? sender, TappedEventArgs e)
     {
-        // Cerrar solo si se toca fuera de la imagen
+        // Close only when clicking outside the image
         if (e.Source == sender) Vm?.CloseViewer();
     }
 
-    // Zoom y desplazamiento compartidos por el visor y la comparación.
+    // Zoom and pan shared by the viewer and the comparison.
     private Vector _pan;
     private Point? _dragStart;
     private Vector _panStart;
@@ -404,7 +404,7 @@ public partial class MainWindow : Window
             return g;
         }
         bool identity = _zoom <= 1.001 && _pan == default;
-        ZoomText.Text = _zoom <= 1.001 ? "Ajustar" : $"{_zoom * 100:0} %";
+        ZoomText.Text = _zoom <= 1.001 ? "Fit" : $"{_zoom * 100:0} %";
         ViewerBrackets.IsVisible = identity;
         ViewerFrame.RenderTransform = identity ? null : Make();
         CompareLeftImage.RenderTransform = identity ? null : Make();
@@ -423,9 +423,9 @@ public partial class MainWindow : Window
     private void OnZoomFit(object? sender, RoutedEventArgs e) => ResetZoom();
 
     /// <summary>
-    /// Tiñe el resplandor del fondo del visor con los colores de la foto: el promedio de su mitad izquierda
-    /// arriba a la izquierda y el de la derecha abajo a la derecha, más saturados y con brillo contenido.
-    /// Lee solo unas filas sueltas, así que cuesta lo mismo con una miniatura que con la imagen grande.
+    /// Tints the viewer's background glow with the photo's colors: the average of its left half
+    /// top-left and that of the right half bottom-right, more saturated and with restrained brightness.
+    /// Reads only a few scattered rows, so it costs the same with a thumbnail as with the full image.
     /// </summary>
     private void UpdateAmbient(Avalonia.Media.Imaging.Bitmap? bmp)
     {
@@ -466,10 +466,10 @@ public partial class MainWindow : Window
             }
             AnimateGlow(Tint(left), Tint(right));
         }
-        catch { /* formato raro: se queda el resplandor anterior */ }
+        catch { /* unusual format: the previous glow stays */ }
     }
 
-    // Transición del resplandor: mezcla los colores actuales con los nuevos en 0,7 s (suavizado al final).
+    // Glow transition: blends the current colors with the new ones over 0.7 s (eased at the end).
     private DispatcherTimer? _glowTimer;
     private Color _glowFromA, _glowFromB, _glowToA, _glowToB;
     private DateTime _glowStart;
@@ -489,7 +489,7 @@ public partial class MainWindow : Window
     private void StepGlow()
     {
         double t = Math.Clamp((DateTime.Now - _glowStart) / GlowDuration, 0, 1);
-        double e = 1 - Math.Pow(1 - t, 3);   // ease-out cúbico
+        double e = 1 - Math.Pow(1 - t, 3);   // cubic ease-out
         SetGlow(AmbientA, Mix(_glowFromA, _glowToA, e));
         SetGlow(AmbientB, Mix(_glowFromB, _glowToB, e));
         if (t >= 1) _glowTimer?.Stop();
@@ -517,11 +517,11 @@ public partial class MainWindow : Window
         ApplyViewerTransform();
     }
 
-    // ── Recorte en el editor ──
+    // ── Crop in the editor ──
 
     private Point? _cropStart;
 
-    /// <summary>Rectángulo donde se dibuja la imagen dentro del área del editor (Stretch=Uniform la centra).</summary>
+    /// <summary>Rectangle where the image is drawn inside the editor area (Stretch=Uniform centers it).</summary>
     private Rect EditorImageRect()
     {
         var b = EditorImage.Bounds;
@@ -550,7 +550,7 @@ public partial class MainWindow : Window
         double w = x2 - start.X, h = y2 - start.Y;
         if (vm.CropAspect is { } aspect && Math.Abs(w) > 1)
         {
-            // Se ajusta el alto a la proporción y, si se sale de la imagen, se reduce el ancho.
+            // The height is fitted to the ratio and, if it goes outside the image, the width is reduced.
             h = Math.Sign(h == 0 ? 1 : h) * Math.Abs(w) / aspect;
             double maxH = h > 0 ? img.Bottom - start.Y : start.Y - img.Y;
             if (Math.Abs(h) > maxH) { h = Math.Sign(h) * maxH; w = Math.Sign(w) * maxH * aspect; }
@@ -578,7 +578,7 @@ public partial class MainWindow : Window
         CropRect.IsVisible = r.Width > 1 && r.Height > 1;
     }
 
-    /// <summary>Vuelve a colocar el rectángulo de recorte (p. ej. al cambiar el tamaño de la ventana).</summary>
+    /// <summary>Repositions the crop rectangle (e.g. when the window is resized).</summary>
     private void SyncCropRect()
     {
         if (Vm?.EditCrop is not { } c) { CropRect.IsVisible = false; return; }
@@ -586,12 +586,12 @@ public partial class MainWindow : Window
         ShowCrop(new Rect(img.X + c.X * img.Width, img.Y + c.Y * img.Height, c.Width * img.Width, c.Height * img.Height));
     }
 
-    // ── Barra de título propia ──
+    // ── Custom title bar ──
 
     /// <summary>
-    /// ¿El clic cae en una zona libre de la barra (fondo, logo o título) y no en un botón, la búsqueda o el
-    /// deslizador? Se recorre desde el elemento pulsado hasta la barra: la ventana también es un control con
-    /// plantilla, así que no se puede buscar «cualquier antecesor con plantilla».
+    /// Does the click land on a free area of the bar (background, logo or title) and not on a button, the search or the
+    /// slider? It walks from the pressed element up to the bar: the window is also a templated
+    /// control, so you can't look for «any templated ancestor».
     /// </summary>
     private bool IsEmptyTitleArea(object? source)
     {
@@ -630,7 +630,7 @@ public partial class MainWindow : Window
     {
         if (Vm is not { } vm) return;
 
-        // Encima de todo: diálogos y ventana de análisis se cierran con Esc.
+        // On top of everything: dialogs and the analysis window close with Esc.
         if (vm.IsDialogOpen)
         {
             if (e.Key == Key.Escape) { vm.CloseDialogCommand.Execute(null); e.Handled = true; }
@@ -681,7 +681,7 @@ public partial class MainWindow : Window
         bool ctrlKey = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         if (e.Key == Key.F && ctrlKey) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
 
-        // Galería. No interferir mientras se escribe en un campo de texto.
+        // Gallery. Don't interfere while typing in a text field.
         if (e.Source is TextBox) return;
         bool ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         switch (e.Key)

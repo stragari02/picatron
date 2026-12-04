@@ -4,16 +4,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Picatron.ViewModels;
 
-// Orden y agrupación de la galería (línea de tiempo por meses o por carpeta).
+// Gallery order and grouping (timeline by month or by folder).
 public partial class MainWindowViewModel
 {
     public static readonly string[] SortNames =
     [
-        "Fecha: recientes primero",
-        "Fecha: antiguas primero",
-        "Nombre",
-        "Tamaño: más grandes primero",
-        "Carpeta",
+        "Date: newest first",
+        "Date: oldest first",
+        "Name",
+        "Size: largest first",
+        "Folder",
     ];
 
     private static readonly string[] SortKeys = ["date-desc", "date-asc", "name", "size-desc", "folder"];
@@ -23,12 +23,12 @@ public partial class MainWindowViewModel
     [ObservableProperty] private int _sortIndex;
     [ObservableProperty] private bool _groupByMonth = true;
 
-    /// <summary>Avisa a la vista de que cambió el orden o la agrupación (hay que recalcular el mosaico).</summary>
+    /// <summary>Tells the view the order or grouping changed (the mosaic must be recomputed).</summary>
     public event Action? GalleryLayoutChanged;
 
     private void InitBrowsing()
     {
-#pragma warning disable MVVMTK0034 // al arrancar no hay nada que reordenar: se asignan los campos directamente
+#pragma warning disable MVVMTK0034 // at startup there's nothing to reorder: the fields are assigned directly
         _sortIndex = Math.Max(0, Array.IndexOf(SortKeys, Settings.SortMode));
         _groupByMonth = Settings.GroupByMonth;
 #pragma warning restore MVVMTK0034
@@ -48,12 +48,12 @@ public partial class MainWindowViewModel
         GalleryLayoutChanged?.Invoke();
     }
 
-    /// <summary>Agrupar tiene sentido al ordenar por fecha (meses) o por carpeta.</summary>
+    /// <summary>Grouping makes sense when sorting by date (months) or by folder.</summary>
     public bool CanGroup => SortIndex is 0 or 1 or 4;
 
-    private static readonly CultureInfo Spanish = CultureInfo.GetCultureInfo("es-ES");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
-    /// <summary>Texto del encabezado de grupo de una imagen, o null si no se agrupa.</summary>
+    /// <summary>Group header text for an image, or null if not grouped.</summary>
     public Func<object, string?>? GroupKey
     {
         get
@@ -71,8 +71,8 @@ public partial class MainWindowViewModel
 
     private static string MonthName(DateTime d)
     {
-        var s = d.ToString("MMMM 'de' yyyy", Spanish);
-        return char.ToUpper(s[0], Spanish) + s[1..];
+        var s = d.ToString("MMMM yyyy", English);
+        return char.ToUpper(s[0], English) + s[1..];
     }
 
     private int Compare(ImageItemViewModel a, ImageItemViewModel b)
@@ -94,7 +94,7 @@ public partial class MainWindowViewModel
         return byFolder != 0 ? byFolder : Natural(a.Name, b.Name);
     }
 
-    /// <summary>Orden natural: «foto 2» antes que «foto 10» (los números se comparan por su valor).</summary>
+    /// <summary>Natural order: «photo 2» before «photo 10» (numbers are compared by value).</summary>
     internal static int Natural(string a, string b)
     {
         int i = 0, j = 0;
@@ -113,7 +113,7 @@ public partial class MainWindowViewModel
             }
             else
             {
-                int c = string.Compare(a, i, b, j, 1, Spanish, CompareOptions.IgnoreCase);
+                int c = string.Compare(a, i, b, j, 1, English, CompareOptions.IgnoreCase);
                 if (c != 0) return c;
                 i++; j++;
             }
@@ -128,7 +128,7 @@ public partial class MainWindowViewModel
         return list;
     }
 
-    /// <summary>Inserta en su sitio según el orden actual (búsqueda binaria).</summary>
+    /// <summary>Inserts in place according to the current order (binary search).</summary>
     private void InsertSorted(ImageItemViewModel item)
     {
         int lo = 0, hi = Images.Count;

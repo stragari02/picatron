@@ -7,13 +7,13 @@ using Picatron.Services.Analysis;
 
 namespace Picatron.ViewModels;
 
-/// <summary>Miniatura de la tira del visor.</summary>
+/// <summary>Thumbnail in the viewer strip.</summary>
 public sealed record FilmItem(ImageItemViewModel Item, bool IsCurrent);
 
-// Visor: presentación, panel EXIF y comparación de dos imágenes.
+// Viewer: slideshow, EXIF panel and comparing two images.
 public partial class MainWindowViewModel
 {
-    // ── Presentación ──
+    // ── Slideshow ──
 
     private DispatcherTimer? _slideshow;
 
@@ -53,10 +53,10 @@ public partial class MainWindowViewModel
         if (Selected is not { } item) return;
         IsSlideshow = false;
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(item.Path) { UseShellExecute = true }); }
-        catch (Exception ex) { Status = $"No se pudo abrir el vídeo: {ex.Message}"; }
+        catch (Exception ex) { Status = $"Couldn't open the video: {ex.Message}"; }
     }
 
-    // ── Panel de información EXIF del visor ──
+    // ── Viewer EXIF info panel ──
 
     [ObservableProperty] private bool _isViewerInfoOpen;
     [ObservableProperty] private List<InspectorRow> _viewerInfoRows = new();
@@ -71,8 +71,8 @@ public partial class MainWindowViewModel
 
     private static readonly string[] InfoTags =
     [
-        "Fabricante", "Modelo", "Modelo del objetivo", "Fecha original", "Tiempo de exposición", "Número f", "ISO",
-        "Distancia focal", "Flash", "Software", "Artista", "Copyright", "Descripción", "Coordenadas (decimal)", "Comentario (COM)",
+        "Make", "Model", "Lens model", "Original date", "Exposure time", "F-number", "ISO",
+        "Focal length", "Flash", "Software", "Artist", "Copyright", "Description", "Coordinates (decimal)", "Comment (COM)",
     ];
 
     private async Task LoadViewerInfoAsync(ImageItemViewModel? item)
@@ -82,32 +82,32 @@ public partial class MainWindowViewModel
         if (Selected != item) return;
         var rows = new List<InspectorRow>
         {
-            new("Archivo", item.Name),
-            new("Carpeta", item.Folder),
-            new("Tamaño", item.SizeText),
+            new("File", item.Name),
+            new("Folder", item.Folder),
+            new("Size", item.SizeText),
         };
-        if (ThumbnailLoader.ReadSize(item.Path) is { } size) rows.Add(new("Dimensiones", $"{size.Width} × {size.Height} px"));
-        rows.Add(new("Formato", r.Format));
-        rows.Add(new("Modificada", item.Modified.ToString("d MMM yyyy, HH:mm", Es)));
+        if (ThumbnailLoader.ReadSize(item.Path) is { } size) rows.Add(new("Dimensions", $"{size.Width} × {size.Height} px"));
+        rows.Add(new("Format", r.Format));
+        rows.Add(new("Modified", item.Modified.ToString("MMM d, yyyy, HH:mm", English)));
         foreach (var tag in InfoTags)
             if (r.Metadata.FirstOrDefault(m => m.Name == tag) is { } m && !string.IsNullOrWhiteSpace(m.Value))
-                rows.Add(new(tag == "Coordenadas (decimal)" ? "Ubicación GPS" : tag, Pretty(tag, m.Value)));
-        if (rows.Count == 6) rows.Add(new("EXIF", "Esta imagen no tiene datos de cámara."));
+                rows.Add(new(tag == "Coordinates (decimal)" ? "GPS location" : tag, Pretty(tag, m.Value)));
+        if (rows.Count == 6) rows.Add(new("EXIF", "This image has no camera data."));
         ViewerInfoRows = rows;
     }
 
-    /// <summary>Valores EXIF en forma legible: 1/613 s, f/1.89, 5.89 mm, fecha local…</summary>
+    /// <summary>EXIF values in readable form: 1/613 s, f/1.89, 5.89 mm, local date…</summary>
     private static string Pretty(string tag, string value)
     {
         double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var n);
         return tag switch
         {
-            "Tiempo de exposición" when n is > 0 and < 1 => $"1/{Math.Round(1 / n)} s",
-            "Tiempo de exposición" when n >= 1 => $"{n:0.#} s",
-            "Número f" when n > 0 => $"f/{n:0.##}",
-            "Distancia focal" when n > 0 => $"{n:0.##} mm",
-            "Flash" when n >= 0 => ((int)n & 1) == 1 ? "Disparó" : "No disparó",
-            "Fecha original" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) => d.ToString("d MMM yyyy, HH:mm:ss", Es),
+            "Exposure time" when n is > 0 and < 1 => $"1/{Math.Round(1 / n)} s",
+            "Exposure time" when n >= 1 => $"{n:0.#} s",
+            "F-number" when n > 0 => $"f/{n:0.##}",
+            "Focal length" when n > 0 => $"{n:0.##} mm",
+            "Flash" when n >= 0 => ((int)n & 1) == 1 ? "Fired" : "Did not fire",
+            "Original date" when DateTime.TryParseExact(value, "yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) => d.ToString("MMM d, yyyy, HH:mm:ss", English),
             _ => value.Length > 200 ? value[..200] + "…" : value,
         };
     }
@@ -126,33 +126,32 @@ public partial class MainWindowViewModel
             }));
     }
 
-    // ── Cabecera y tira de miniaturas del visor ──
+    // ── Viewer header and thumbnail strip ──
 
-    private static readonly System.Globalization.CultureInfo Es = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
 
-    /// <summary>«12 / 467»: posición de la imagen en la galería.</summary>
+    /// <summary>«12 / 467»: position of the image in the gallery.</summary>
     public string ViewerPosition => Selected is { } s && Images.Count > 0
         ? $"{PositionInGallery(s, out _) + 1:N0} / {Images.Count:N0}"
         : string.Empty;
 
-    /// <summary>Dimensiones · peso · fecha de la imagen del visor.</summary>
+    /// <summary>Dimensions · size · date of the viewer image.</summary>
     public string ViewerMeta
     {
         get
         {
             if (Selected is not { } s) return string.Empty;
             var parts = new List<string>();
-            if (!string.IsNullOrEmpty(s.Dimensions) && s.Dimensions != "Desconocidas") parts.Add(s.Dimensions);
+            if (!string.IsNullOrEmpty(s.Dimensions) && s.Dimensions != "Unknown") parts.Add(s.Dimensions);
             parts.Add(s.SizeText);
-            parts.Add(s.Modified.ToString("d MMM yyyy · HH:mm", Es));
+            parts.Add(s.Modified.ToString("MMM d, yyyy · HH:mm", English));
             return string.Join("   ·   ", parts);
         }
     }
 
-    /// <summary>Miniaturas vecinas de la imagen del visor (5 a cada lado).</summary>
+    /// <summary>Neighboring thumbnails of the viewer image (5 on each side).</summary>
     [ObservableProperty] private List<FilmItem> _filmstrip = new();
 
-    // Miniaturas que cargó la tira (no la galería): se liberan cuando salen de ella.
+    // Thumbnails loaded by the strip (not the gallery): released when they leave it.
     private readonly HashSet<ImageItemViewModel> _filmLoaded = new();
     private const int FilmRadius = 5;
 
@@ -160,7 +159,7 @@ public partial class MainWindowViewModel
     {
         if (Selected is not { } sel || Images.Count == 0)
         {
-            _filmLoaded.Clear();   // al cerrar no se liberan: la galería vuelve a mostrar esa zona
+            _filmLoaded.Clear();   // not released on close: the gallery shows that area again
             Filmstrip = new();
             return;
         }
@@ -184,7 +183,7 @@ public partial class MainWindowViewModel
     [RelayCommand]
     private Task OpenFilm(ImageItemViewModel? item) => item is null ? Task.CompletedTask : Open(item);
 
-    // ── Comparar dos imágenes ──
+    // ── Compare two images ──
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCompareOpen))]

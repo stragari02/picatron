@@ -1,6 +1,6 @@
 <!--
-  Ventana de carga: se muestra mientras se lee el índice y se comprueban las unidades.
-  El logo «respira» (opacidad 0,35 ↔ 1) y un halo lo acompaña; los colores son los del tema elegido.
+  Loading window: shown while the index is read and the drives are checked.
+  The logo «breathes» (opacity 0.35 ↔ 1) with a halo around it; the colors are those of the chosen theme.
 -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -61,11 +61,11 @@
         </Grid>
         <TextBlock Text="Picatron" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"
                    Foreground="{DynamicResource T.Text}" />
-        <TextBlock Text="Visor y organizador de imágenes" FontSize="12.5" HorizontalAlignment="Center" Margin="0,2,0,0"
+        <TextBlock Text="Image viewer and organizer" FontSize="12.5" HorizontalAlignment="Center" Margin="0,2,0,0"
                    Foreground="{DynamicResource T.TextTer}" />
       </StackPanel>
       <StackPanel Grid.Row="1" Margin="40,0,40,30" Spacing="10">
-        <TextBlock x:Name="StatusText" Text="Iniciando…" FontSize="12.5" HorizontalAlignment="Center"
+        <TextBlock x:Name="StatusText" Text="Starting…" FontSize="12.5" HorizontalAlignment="Center"
                    TextTrimming="CharacterEllipsis" Foreground="{DynamicResource T.TextSec}" />
         <ProgressBar IsIndeterminate="True" Height="3" MinHeight="3" CornerRadius="2"
                      Foreground="{DynamicResource T.Accent}" Background="{DynamicResource T.Divider}" />

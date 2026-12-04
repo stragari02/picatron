@@ -1,12 +1,12 @@
-# Reglas propias de Semgrep para Picatron (escritorio, .NET + Avalonia).
-# Uso: semgrep scan --config .semgrep/picatron.yml src
+# Custom Semgrep rules for Picatron (desktop, .NET + Avalonia).
+# Usage: semgrep scan --config .semgrep/picatron.yml src
 rules:
   - id: async-void-no-handler
     languages: [csharp]
     severity: WARNING
     message: >-
-      «async void» fuera de un manejador de eventos: si lanza una excepción no hay quien la capture y
-      la aplicación se cierra. Devuelve Task, o envuelve el cuerpo en try/catch.
+      «async void» outside an event handler: if it throws, nothing catches the exception and
+      the app closes. Return Task, or wrap the body in try/catch.
     patterns:
       - pattern: |
           async void $M(...) { ... }
@@ -19,8 +19,8 @@ rules:
     languages: [csharp]
     severity: WARNING
     message: >-
-      Se lanza un programa por nombre, sin ruta completa: Windows podría ejecutar otro con el mismo
-      nombre que esté en la carpeta actual o en el PATH.
+      A program is started by name, without a full path: Windows could run another one with the same
+      name from the current folder or the PATH.
     patterns:
       - pattern-either:
           - pattern: Process.Start("$EXE", ...)
@@ -34,16 +34,16 @@ rules:
     languages: [csharp]
     severity: INFO
     message: >-
-      Borrado recursivo de carpeta: comprueba que la ruta no puede salir de la carpeta prevista
-      (vacía, raíz de unidad, carpeta del usuario).
+      Recursive folder delete: check that the path can't escape the intended folder
+      (empty, drive root, user folder).
     pattern: Directory.Delete($P, true)
 
   - id: unbounded-file-read
     languages: [csharp]
     severity: INFO
     message: >-
-      Lee el archivo entero en memoria: con vídeos o archivos de varios GB puede agotar la memoria.
-      Comprueba el tamaño antes o lee por partes.
+      Reads the whole file into memory: with videos or multi-GB files it can exhaust memory.
+      Check the size first or read in chunks.
     pattern-either:
       - pattern: File.ReadAllBytes($P)
       - pattern: File.ReadAllBytesAsync($P, ...)
@@ -52,8 +52,8 @@ rules:
     languages: [csharp]
     severity: INFO
     message: >-
-      Se crea un SKBitmap/SKImage sin «using»: si no se libera explícitamente, la memoria nativa
-      tarda en recuperarse.
+      An SKBitmap/SKImage is created without «using»: if it isn't disposed explicitly, native memory
+      takes a while to be reclaimed.
     patterns:
       - pattern-either:
           - pattern: var $B = SKBitmap.Decode(...);

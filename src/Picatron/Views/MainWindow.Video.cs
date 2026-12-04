@@ -7,7 +7,7 @@ using Picatron.ViewModels;
 
 namespace Picatron.Views;
 
-// Reproductor de vídeo integrado en el visor (LibVLC).
+// Video player built into the viewer (LibVLC).
 public partial class MainWindow
 {
     private LibVLC? _libVlc;
@@ -23,7 +23,7 @@ public partial class MainWindow
         _videoInit = true;
         VideoSeek.PropertyChanged += (_, e) =>
         {
-            // Solo cuando lo mueve el usuario (no cuando lo actualiza el temporizador).
+            // Only when the user moves it (not when the timer updates it).
             if (e.Property == Avalonia.Controls.Primitives.RangeBase.ValueProperty && !_seekFromPlayer && _player is { IsSeekable: true } p)
                 p.Position = (float)(VideoSeek.Value / 1000);
         };
@@ -37,7 +37,7 @@ public partial class MainWindow
         };
     }
 
-    /// <summary>El visor cambió de elemento: si es un vídeo se reproduce, si no, se para.</summary>
+    /// <summary>The viewer changed item: if it's a video it plays, otherwise it stops.</summary>
     private void SyncVideo(ImageItemViewModel? selected)
     {
         bool isVideo = selected is { IsVideo: true };
@@ -49,8 +49,8 @@ public partial class MainWindow
         PlayVideo(selected!);
     }
 
-    // async void a propósito (se lanza y no se espera); todo el cuerpo va dentro del try para que una excepción
-    // nunca escape y cierre la aplicación.
+    // async void on purpose (fire and forget); the whole body is inside the try so an exception
+    // never escapes and closes the app.
     private async void PlayVideo(ImageItemViewModel item) // nosemgrep: async-void-no-handler
     {
         _playing = item;
@@ -59,22 +59,22 @@ public partial class MainWindow
             InitVideo();
             if (_libVlc is null)
             {
-                // Normalmente ya está listo (se prepara al arrancar); si no, se espera sin congelar la ventana.
-                if (!Services.VideoEngine.IsReady) VideoTime.Text = "Cargando…";
+                // Usually it's already ready (prepared at startup); if not, wait without freezing the window.
+                if (!Services.VideoEngine.IsReady) VideoTime.Text = "Loading…";
                 _libVlc = await Services.VideoEngine.Get();
                 if (_libVlc is null)
                 {
-                    if (Vm is { } v) v.Status = "No se pudo cargar el reproductor de vídeo (LibVLC).";
+                    if (Vm is { } v) v.Status = "Couldn't load the video player (LibVLC).";
                     return;
                 }
-                if (!ReferenceEquals(_playing, item)) return;   // mientras tanto se pasó a otra imagen
+                if (!ReferenceEquals(_playing, item)) return;   // meanwhile the user moved to another image
                 _player = new MediaPlayer(_libVlc);
                 _player.EndReached += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Play"));
                 _player.Playing += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Pause"));
                 _player.Paused += (_, _) => Dispatcher.UIThread.Post(() => VideoPlayIcon.Data = IconOf("I.Play"));
                 VideoView.MediaPlayer = _player;
             }
-            if (Vm is { IsSlideshow: true } vm) vm.IsSlideshow = false; // un vídeo no se corta a los pocos segundos
+            if (Vm is { IsSlideshow: true } vm) vm.IsSlideshow = false; // a video isn't cut off after a few seconds
             using var media = new Media(_libVlc, new Uri(item.Path));
             _player!.Volume = (int)VideoVolume.Value;
             _player.Play(media);
@@ -83,7 +83,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            if (Vm is { } v) v.Status = $"No se pudo reproducir el vídeo: {ex.Message}";
+            if (Vm is { } v) v.Status = $"Couldn't play the video: {ex.Message}";
         }
     }
 
@@ -91,7 +91,7 @@ public partial class MainWindow
     {
         _playing = null;
         _videoTimer?.Stop();
-        // Stop bloquea mientras LibVLC libera el vídeo: fuera del hilo de la interfaz.
+        // Stop blocks while LibVLC releases the video: off the UI thread.
         if (_player is { } p) ThreadPool.QueueUserWorkItem(_ => p.Stop());
     }
 
@@ -119,7 +119,7 @@ public partial class MainWindow
     {
         if (_player is not { } p) return;
         if (p.State == VLCState.Ended && _playing is { } item) { _playing = null; PlayVideo(item); return; }
-        p.Pause(); // alterna pausa y reproducción
+        p.Pause(); // toggles pause and play
     }
 
     private void OnVideoMute(object? sender, RoutedEventArgs e)
@@ -134,7 +134,7 @@ public partial class MainWindow
 
     private static Geometry? IconOf(string key) => Services.Icons.Get(key);
 
-    /// <summary>Teclas del visor cuando muestra un vídeo. Devuelve true si la tecla se usó.</summary>
+    /// <summary>Viewer keys while showing a video. Returns true if the key was handled.</summary>
     private bool HandleVideoKey(Avalonia.Input.Key key)
     {
         if (_playing is null || _player is not { } p) return false;

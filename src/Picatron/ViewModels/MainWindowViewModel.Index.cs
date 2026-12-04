@@ -4,8 +4,8 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-// Indexado: arranque desde el índice guardado, comprobación en segundo plano, vigilancia de carpetas
-// y lectura de dimensiones.
+// Indexing: startup from the saved index, background check, folder watching
+// and reading dimensions.
 public partial class MainWindowViewModel
 {
     public AppSettings Settings { get; } = AppSettings.Load();
@@ -21,8 +21,8 @@ public partial class MainWindowViewModel
     private readonly TaskCompletionSource _firstImages = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>
-    /// Se completa cuando la galería ya tiene algo que enseñar: el índice guardado está cargado o terminó de
-    /// recorrerse la primera unidad. La ventana de carga espera a esto.
+    /// Completes when the gallery has something to show: the saved index is loaded or the first drive
+    /// finished being walked. The loading window waits for this.
     /// </summary>
     public Task FirstImagesReady => _firstImages.Task;
 
@@ -42,8 +42,8 @@ public partial class MainWindowViewModel
 
     public async Task LoadAsync()
     {
-        // El anterior no se libera a propósito: tareas en segundo plano (dimensiones, vigilancia de carpetas) aún
-        // consultan su token tras cancelarlo. Sin temporizadores no retiene recursos nativos y lo recoge el GC.
+        // The previous one is deliberately not disposed: background tasks (dimensions, folder watching) still
+        // check its token after cancelling it. Without timers it holds no native resources and the GC collects it.
         _cts?.Cancel();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -56,7 +56,7 @@ public partial class MainWindowViewModel
         _excluded = Settings.ExcludedSet();
         ImageScanner.Configure(Settings.IncludeVideos);
 
-        // Árbol: las unidades (o solo las carpetas elegidas en Ajustes) y la carpeta Imágenes seleccionada.
+        // Tree: the drives (or only the folders chosen in Settings) and the Pictures folder selected.
         _tree = new FolderTree();
         var roots = new List<(string Path, FolderNodeViewModel Node)>();
         var drives = ImageScanner.GetDrives();
@@ -99,7 +99,7 @@ public partial class MainWindowViewModel
         });
         Images = new ObservableCollection<ImageItemViewModel>();
 
-        // 1) Índice guardado: la galería aparece al instante.
+        // 1) Saved index: the gallery appears instantly.
         var cached = await Task.Run(IndexCache.Load, ct);
         var usable = cached.Where(c => roots.Any(r => IsUnder(c.Path, r.Path)) && ImageScanner.IsRelevant(c.Path, _excluded)).ToList();
         bool fromCache = usable.Count > 0;
@@ -110,11 +110,11 @@ public partial class MainWindowViewModel
             _firstImages.TrySetResult();
         }
 
-        // 2) Recorrido del disco: completo la primera vez, o solo para aplicar diferencias.
+        // 2) Disk walk: full the first time, or only to apply differences.
         foreach (var root in roots) root.Node.IsScanning = true;
 
-        // Primera vez (sin índice): la carpeta Imágenes va antes que nada, así la galería se abre con las fotos
-        // del usuario en uno o dos segundos; luego su unidad se recorre sin volver a entrar en ella.
+        // First time (no index): the Pictures folder goes before anything else, so the gallery opens with the
+        // user's photos in a second or two; then its drive is walked without entering it again.
         string? picturesFirst = null;
         if (!fromCache && Directory.Exists(PicturesFolder)
             && roots.Any(r => IsUnder(PicturesFolder, r.Path) && !SamePath(r.Path, PicturesFolder)))
@@ -148,7 +148,7 @@ public partial class MainWindowViewModel
         _ = FillDimensionsAsync(ct);
     }
 
-    /// <summary>Añade imágenes al índice, al árbol y (si cumplen el filtro) a la galería.</summary>
+    /// <summary>Adds images to the index, the tree and (if they match the filter) the gallery.</summary>
     private void AddItems(IEnumerable<ImageItemViewModel> items)
     {
         var list = items.Where(i => !_byPath.ContainsKey(i.Path)).ToList();
@@ -163,14 +163,14 @@ public partial class MainWindowViewModel
             if (Matches(item)) matching.Add(item);
         }
         _matchCount += matching.Count;
-        // Pocas: se insertan en su sitio. Muchas: se rehace la lista ordenada de una vez (mucho más rápido).
+        // Few: inserted in place. Many: the sorted list is rebuilt at once (much faster).
         if (matching.Count <= 50) foreach (var item in matching) InsertSorted(item);
         else if (matching.Count > 0) Images = new ObservableCollection<ImageItemViewModel>(Sorted(Images.Concat(matching)));
         if (list.Count > 0) _indexDirty = true;
         UpdateStatus();
     }
 
-    /// <summary>Primer indexado: muestra las imágenes según se encuentran.</summary>
+    /// <summary>First indexing: shows images as they're found.</summary>
     private async Task IndexAsync(string root, CancellationToken ct, string? skip = null)
     {
         var batch = new List<ImageItemViewModel>();
@@ -197,7 +197,7 @@ public partial class MainWindowViewModel
         }
     }
 
-    /// <summary>Con índice guardado: recorre el disco y aplica solo altas, bajas y archivos modificados.</summary>
+    /// <summary>With a saved index: walks the disk and applies only additions, removals and modified files.</summary>
     private async Task ReconcileAsync(string root, CancellationToken ct)
     {
         var excluded = _excluded;
@@ -226,14 +226,14 @@ public partial class MainWindowViewModel
         if (added.Count > 0) AddItems(added);
     }
 
-    /// <summary>Lee en segundo plano las dimensiones que faltan, para que las tarjetas tengan su forma real.</summary>
+    /// <summary>Reads missing dimensions in the background, so cards get their real shape.</summary>
     private async Task FillDimensionsAsync(CancellationToken ct)
     {
         try
         {
             await Task.Delay(1500, ct);
             var pending = _all.Where(i => i.PixelWidth == 0).ToList();
-            // Primero las de la galería, que son las que se ven.
+            // Gallery ones first, since those are the visible ones.
             var shown = Images.ToHashSet();
             pending = pending.OrderBy(i => shown.Contains(i) ? 0 : 1).ToList();
             foreach (var chunk in pending.Chunk(300))
@@ -242,11 +242,11 @@ public partial class MainWindowViewModel
                 foreach (var (item, size) in sizes)
                     item.SetPixelSize(size?.Width ?? -1, size?.Height ?? -1);
                 _indexDirty = true;
-                GalleryLayoutChanged?.Invoke(); // las tarjetas toman su forma real
+                GalleryLayoutChanged?.Invoke(); // cards take their real shape
             }
             SaveIndex();
         }
-        catch (OperationCanceledException) { /* se recargó la biblioteca: el nuevo recorrido las completará */ }
+        catch (OperationCanceledException) { /* the library was reloaded: the new walk will complete them */ }
     }
 
     public void SaveIndex()
@@ -257,13 +257,13 @@ public partial class MainWindowViewModel
         Task.Run(() => IndexCache.Save(snapshot));
     }
 
-    // ── Vigilancia de carpetas ──
+    // ── Folder watching ──
 
     private void StartWatcher()
     {
         StopWatcher();
         var excluded = _excluded;
-        // Rutas sin extensión pueden ser carpetas (creadas o movidas): también interesan.
+        // Paths without an extension may be folders (created or moved): they matter too.
         _watcher = new LibraryWatcher(_roots, p => !Path.HasExtension(p) || ImageScanner.IsRelevant(p, excluded));
         _watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _watchTimer.Tick += async (_, _) => await ProcessWatcherAsync();
@@ -282,7 +282,7 @@ public partial class MainWindowViewModel
 
     private async Task ProcessWatcherAsync()
     {
-        // Mientras Picatron hace sus propias operaciones, los avisos esperan: así no se pisan.
+        // While Picatron performs its own operations, notifications wait: so they don't clash.
         if (_watcher is null || IsBusy || _processing) return;
         if (_indexDirty && (DateTime.Now - _lastIndexSave).TotalSeconds > 15) SaveIndex();
         var changes = _watcher.Drain();
@@ -348,7 +348,7 @@ public partial class MainWindowViewModel
         finally { _processing = false; }
     }
 
-    /// <summary>Al cerrar: guarda índice y preferencias.</summary>
+    /// <summary>On close: saves index and preferences.</summary>
     public void Shutdown()
     {
         StopWatcher();

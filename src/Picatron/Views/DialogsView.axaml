@@ -5,41 +5,41 @@
              xmlns:s="using:Picatron.Services"
              x:Class="Picatron.Views.DialogsView"
              x:DataType="vm:MainWindowViewModel">
-  <!-- Diálogos de acciones y ajustes. Se crea la primera vez que se abre (ver LazyView). -->
+  <!-- Action and settings dialogs. Created the first time one opens (see LazyView). -->
   <Grid Background="#B0000000">
     <Border Background="{DynamicResource T.Dialog}" CornerRadius="14" Padding="24" Width="{Binding DialogWidth}"
             HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource T.Border}" BorderThickness="1"
             BoxShadow="0 18 60 0 #B0000000">
       <StackPanel Spacing="12">
 
-        <!-- Eliminar -->
+        <!-- Delete -->
         <StackPanel Spacing="12" IsVisible="{Binding IsDeleteDialog}">
-          <TextBlock Text="Eliminar" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="Delete" FontSize="18" FontWeight="SemiBold" />
           <TextBlock Text="{Binding DeletePrompt}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Enviar a la papelera" Background="#9B3B3B" Foreground="White" Command="{Binding ConfirmDeleteCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Send to recycle bin" Background="#9B3B3B" Foreground="White" Command="{Binding ConfirmDeleteCommand}" />
           </StackPanel>
         </StackPanel>
 
-        <!-- Rotar -->
+        <!-- Rotate -->
         <StackPanel Spacing="12" IsVisible="{Binding IsRotateDialog}">
-          <TextBlock Text="Girar" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="Rotate" FontSize="18" FontWeight="SemiBold" />
           <TextBlock Text="{Binding RotatePrompt}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Girar y guardar" Classes="accent" Command="{Binding ConfirmRotateCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Rotate and save" Classes="accent" Command="{Binding ConfirmRotateCommand}" />
           </StackPanel>
         </StackPanel>
 
-        <!-- Redimensionar -->
+        <!-- Resize -->
         <StackPanel Spacing="10" IsVisible="{Binding IsResizeDialog}">
-          <TextBlock Text="Crear copias redimensionadas" FontSize="18" FontWeight="SemiBold" />
-          <TextBlock Text="Los originales no se tocan: se crean archivos nuevos." Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
+          <TextBlock Text="Create resized copies" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="Originals aren't touched: new files are created." Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <ComboBox SelectedIndex="{Binding ResizeModeIndex}" Width="170">
-              <ComboBoxItem Content="Lado mayor (px)" />
-              <ComboBoxItem Content="Porcentaje (%)" />
+              <ComboBoxItem Content="Longest side (px)" />
+              <ComboBoxItem Content="Percentage (%)" />
             </ComboBox>
             <TextBox Text="{Binding ResizeValue}" Width="90" />
           </StackPanel>
@@ -51,39 +51,39 @@
             <Button Content="50 %" Command="{Binding SetResizePresetCommand}" CommandParameter="50%" />
             <Button Content="25 %" Command="{Binding SetResizePresetCommand}" CommandParameter="25%" />
           </StackPanel>
-          <TextBlock Classes="label" Text="Nombre de los archivos nuevos" />
+          <TextBlock Classes="label" Text="Name of the new files" />
           <TextBox Text="{Binding ResizePattern}" />
-          <TextBlock Text="{}Usa {nombre}, {ancho}, {alto} y {n} (número de orden)." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
-          <TextBlock Classes="label" Text="Carpeta de destino" />
+          <TextBlock Text="{}Use {name}, {width}, {height} and {n} (sequence number)." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+          <TextBlock Classes="label" Text="Destination folder" />
           <Grid ColumnDefinitions="*,Auto,Auto">
             <TextBlock Text="{Binding ResizeFolderText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <Button Grid.Column="1" Content="Elegir…" Margin="8,0,0,0" Command="{Binding PickResizeFolderCommand}" />
-            <Button Grid.Column="2" Content="Misma carpeta" Margin="6,0,0,0" Command="{Binding ResetResizeFolderCommand}" />
+            <Button Grid.Column="1" Content="Choose…" Margin="8,0,0,0" Command="{Binding PickResizeFolderCommand}" />
+            <Button Grid.Column="2" Content="Same folder" Margin="6,0,0,0" Command="{Binding ResetResizeFolderCommand}" />
           </Grid>
           <TextBlock Text="{Binding ResizePreview}" Foreground="{DynamicResource T.AccentText}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                      IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Crear copias" Classes="accent" Command="{Binding ConfirmResizeCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Create copies" Classes="accent" Command="{Binding ConfirmResizeCommand}" />
           </StackPanel>
         </StackPanel>
 
-        <!-- Renombrar -->
+        <!-- Rename -->
         <StackPanel Spacing="10" IsVisible="{Binding IsRenameDialog}">
-          <TextBlock Text="Renombrar en lote" FontSize="18" FontWeight="SemiBold" />
-          <TextBlock Text="Se numeran en el orden de la galería y se conserva la extensión." Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
+          <TextBlock Text="Batch rename" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="They're numbered in gallery order and the extension is kept." Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,Auto,Auto">
             <StackPanel Margin="0,0,8,0">
-              <TextBlock Classes="label" Text="Nombre base" />
-              <TextBox Text="{Binding RenameBase}" Watermark="Vacaciones" />
+              <TextBlock Classes="label" Text="Base name" />
+              <TextBox Text="{Binding RenameBase}" Watermark="Vacation" />
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="0,0,8,0">
-              <TextBlock Classes="label" Text="Empieza en" />
+              <TextBlock Classes="label" Text="Starts at" />
               <TextBox Text="{Binding RenameStart}" Width="80" />
             </StackPanel>
             <StackPanel Grid.Column="2">
-              <TextBlock Classes="label" Text="Dígitos" />
+              <TextBlock Classes="label" Text="Digits" />
               <TextBox Text="{Binding RenameDigits}" Width="70" />
             </StackPanel>
           </Grid>
@@ -91,49 +91,49 @@
           <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                      IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Renombrar" Classes="accent" Command="{Binding ConfirmRenameCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Rename" Classes="accent" Command="{Binding ConfirmRenameCommand}" />
           </StackPanel>
         </StackPanel>
 
-        <!-- Exportar -->
+        <!-- Export -->
         <StackPanel Spacing="10" IsVisible="{Binding IsExportDialog}">
-          <TextBlock Text="Exportar" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="Export" FontSize="18" FontWeight="SemiBold" />
           <TextBlock Text="{Binding SelectionSummary}" Foreground="{DynamicResource T.TextSec}" />
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="{Binding ExportFolderText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <Button Grid.Column="1" Content="Elegir carpeta…" Command="{Binding PickExportFolderCommand}" />
+            <Button Grid.Column="1" Content="Choose folder…" Command="{Binding PickExportFolderCommand}" />
           </Grid>
-          <CheckBox Content="Como un solo archivo ZIP" IsChecked="{Binding ExportAsZip}" />
-          <CheckBox Content="Sin metadatos personales (GPS, cámara, fechas…)" IsChecked="{Binding ExportStripMetadata}" />
-          <TextBlock Text="Los originales no se modifican." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+          <CheckBox Content="As a single ZIP file" IsChecked="{Binding ExportAsZip}" />
+          <CheckBox Content="Without personal metadata (GPS, camera, dates…)" IsChecked="{Binding ExportStripMetadata}" />
+          <TextBlock Text="Originals aren't modified." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
           <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                      IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Exportar" Classes="accent" Command="{Binding ConfirmExportCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Export" Classes="accent" Command="{Binding ConfirmExportCommand}" />
           </StackPanel>
         </StackPanel>
 
-        <!-- Limpiar metadatos -->
+        <!-- Clean metadata -->
         <StackPanel Spacing="12" IsVisible="{Binding IsStripDialog}">
-          <TextBlock Text="Limpiar metadatos" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="Clean metadata" FontSize="18" FontWeight="SemiBold" />
           <TextBlock Text="{Binding StripPrompt}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Limpiar" Classes="accent" Command="{Binding ConfirmStripCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Clear" Classes="accent" Command="{Binding ConfirmStripCommand}" />
           </StackPanel>
         </StackPanel>
 
-        <!-- Ajustes -->
+        <!-- Settings -->
         <Grid IsVisible="{Binding IsSettingsDialog}" ColumnDefinitions="*,28,*" RowDefinitions="Auto,*">
-          <TextBlock Grid.ColumnSpan="3" Text="Ajustes" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14" />
+          <TextBlock Grid.ColumnSpan="3" Text="Settings" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14" />
 
-          <!-- Apariencia: temas -->
+          <!-- Appearance: themes -->
           <StackPanel Grid.Row="1" Spacing="10">
-            <TextBlock Classes="label" Text="APARIENCIA" FontWeight="SemiBold" />
+            <TextBlock Classes="label" Text="APPEARANCE" FontWeight="SemiBold" />
             <ListBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Background="Transparent"
-                     AutomationProperties.Name="Tema">
+                     AutomationProperties.Name="Theme">
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
               </ListBox.ItemsPanel>
@@ -190,53 +190,53 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock Text="El tema se aplica al instante." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
-            <TextBlock Classes="label" Text="DIBUJO" FontWeight="SemiBold" Margin="0,10,0,0" />
+            <TextBlock Text="The theme is applied instantly." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+            <TextBlock Classes="label" Text="RENDERING" FontWeight="SemiBold" Margin="0,10,0,0" />
             <ComboBox SelectedIndex="{Binding SettingsRenderIndex}" HorizontalAlignment="Stretch">
-              <ComboBoxItem Content="CPU: menos memoria" />
-              <ComboBoxItem Content="GPU: más fluido, más memoria" />
+              <ComboBoxItem Content="CPU: less memory" />
+              <ComboBoxItem Content="GPU: smoother, more memory" />
             </ComboBox>
-            <TextBlock Text="El modo de dibujo se aplica al volver a abrir Picatron." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+            <TextBlock Text="The rendering mode applies when Picatron is reopened." Foreground="{DynamicResource T.TextTer}" FontSize="12" />
           </StackPanel>
 
           <StackPanel Grid.Row="1" Grid.Column="2" Spacing="10">
-          <TextBlock Classes="label" Text="BIBLIOTECA" FontWeight="SemiBold" />
-          <RadioButton GroupName="scope" Content="Todas las unidades del equipo" IsChecked="{Binding SettingsAllDrives}" />
-          <RadioButton GroupName="scope" Content="Solo estas carpetas:" IsChecked="{Binding SettingsOnlyFolders}" />
+          <TextBlock Classes="label" Text="LIBRARY" FontWeight="SemiBold" />
+          <RadioButton GroupName="scope" Content="All drives on the computer" IsChecked="{Binding SettingsAllDrives}" />
+          <RadioButton GroupName="scope" Content="Only these folders:" IsChecked="{Binding SettingsOnlyFolders}" />
           <ItemsControl ItemsSource="{Binding SettingsFolders}" Margin="24,0,0,0">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
                 <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                   <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <Button Grid.Column="1" Content="Quitar" Padding="8,2" FontSize="12"
+                  <Button Grid.Column="1" Content="Remove" Padding="8,2" FontSize="12"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveIndexedFolderCommand}"
                           CommandParameter="{Binding}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Button Content="+ Añadir carpeta…" Margin="24,0,0,0" Command="{Binding AddIndexedFolderCommand}" />
+          <Button Content="+ Add folder…" Margin="24,0,0,0" Command="{Binding AddIndexedFolderCommand}" />
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="label" Text="Carpetas que se omiten (una por línea)" />
-            <Button Grid.Column="1" Content="Restablecer" Padding="8,2" FontSize="12" Command="{Binding ResetExcludedCommand}" />
+            <TextBlock Classes="label" Text="Skipped folders (one per line)" />
+            <Button Grid.Column="1" Content="Reset" Padding="8,2" FontSize="12" Command="{Binding ResetExcludedCommand}" />
           </Grid>
           <TextBox Text="{Binding SettingsExcluded}" AcceptsReturn="True" Height="110" TextWrapping="NoWrap" FontSize="12" />
-          <CheckBox Content="Incluir vídeos (MP4, MOV, MKV…)" IsChecked="{Binding SettingsIncludeVideos}" />
+          <CheckBox Content="Include videos (MP4, MOV, MKV…)" IsChecked="{Binding SettingsIncludeVideos}" />
           <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                      IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <Button Content="Borrar índice y reindexar" Command="{Binding ClearIndexCommand}"
-                  ToolTip.Tip="Vuelve a recorrer todas las carpetas desde cero" />
+          <Button Content="Clear index and reindex" Command="{Binding ClearIndexCommand}"
+                  ToolTip.Tip="Walks all folders again from scratch" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Guardar" Classes="accent" Command="{Binding SaveSettingsCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Save" Classes="accent" Command="{Binding SaveSettingsCommand}" />
           </StackPanel>
           </StackPanel>
         </Grid>
 
-        <!-- Nuevo álbum con la selección -->
+        <!-- New album from the selection -->
         <StackPanel Spacing="10" IsVisible="{Binding IsNewAlbumDialog}">
-          <TextBlock Text="Nuevo álbum con la selección" FontSize="18" FontWeight="SemiBold" />
-          <TextBox x:Name="SelectionAlbumBox" Text="{Binding SelectionAlbumName}" Watermark="Nombre del álbum">
+          <TextBlock Text="New album from the selection" FontSize="18" FontWeight="SemiBold" />
+          <TextBox x:Name="SelectionAlbumBox" Text="{Binding SelectionAlbumName}" Watermark="Album name">
             <TextBox.KeyBindings>
               <KeyBinding Gesture="Enter" Command="{Binding ConfirmNewAlbumForSelectionCommand}" />
             </TextBox.KeyBindings>
@@ -244,8 +244,8 @@
           <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
                      IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="Cancelar" Command="{Binding CloseDialogCommand}" />
-            <Button Content="Crear y añadir" Classes="accent" Command="{Binding ConfirmNewAlbumForSelectionCommand}" />
+            <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+            <Button Content="Create and add" Classes="accent" Command="{Binding ConfirmNewAlbumForSelectionCommand}" />
           </StackPanel>
         </StackPanel>
       </StackPanel>

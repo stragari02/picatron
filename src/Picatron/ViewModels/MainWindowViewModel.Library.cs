@@ -4,12 +4,12 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-// Valoraciones, favoritas y etiquetas.
+// Ratings, favorites and tags.
 public partial class MainWindowViewModel
 {
     private readonly LibraryStore _library = LibraryStore.Load();
 
-    /// <summary>Copia en la imagen las notas guardadas para su ruta.</summary>
+    /// <summary>Copies into the image the notes saved for its path.</summary>
     private void ApplyNotes(ImageItemViewModel item)
     {
         if (_library.Get(item.Path) is not { } n) return;
@@ -21,14 +21,14 @@ public partial class MainWindowViewModel
     private void StoreNotes(ImageItemViewModel item) =>
         _library.Set(item.Path, new ImageNotes { Rating = item.Rating, Favorite = item.IsFavorite, Tags = item.Tags?.ToList() ?? new() });
 
-    /// <summary>Sobre qué actúan valoración, favorito y etiquetas: la selección o, si no hay, la imagen actual.</summary>
+    /// <summary>What rating, favorite and tags act on: the selection or, if none, the current image.</summary>
     private List<ImageItemViewModel> Targets()
     {
         if (_selection.Count > 0) return GetSelectedItems();
         return Current is { } c ? [c] : [];
     }
 
-    /// <summary>Tras cambiar notas: guarda, actualiza catálogos y, si filtran por ellas, la galería.</summary>
+    /// <summary>After changing notes: saves, updates catalogs and, if they filter by them, the gallery.</summary>
     private void NotesChanged(string message)
     {
         _library.Save();
@@ -44,10 +44,10 @@ public partial class MainWindowViewModel
         int value = int.Parse(stars);
         var targets = Targets();
         if (targets.Count == 0) return;
-        // Pulsar la misma estrella que ya tiene una sola imagen quita la valoración.
+        // Clicking the same star a single image already has removes the rating.
         if (targets.Count == 1 && targets[0].Rating == value) value = 0;
         foreach (var t in targets) { t.Rating = value; StoreNotes(t); }
-        NotesChanged(value == 0 ? $"Valoración quitada a {Count(targets.Count)}." : $"{new string('★', value)} para {Count(targets.Count)}.");
+        NotesChanged(value == 0 ? $"Rating removed from {Count(targets.Count)}." : $"{new string('★', value)} for {Count(targets.Count)}.");
     }
 
     [RelayCommand]
@@ -57,12 +57,12 @@ public partial class MainWindowViewModel
         if (targets.Count == 0) return;
         bool value = !targets.All(t => t.IsFavorite);
         foreach (var t in targets) { t.IsFavorite = value; StoreNotes(t); }
-        NotesChanged(value ? $"{Count(targets.Count)} marcada(s) como favorita(s)." : $"{Count(targets.Count)} quitada(s) de favoritas.");
+        NotesChanged(value ? $"{Count(targets.Count)} marked as favorite." : $"{Count(targets.Count)} removed from favorites.");
     }
 
     [ObservableProperty] private string _newTag = string.Empty;
 
-    public string CurrentTagsText => Current?.Tags is { Count: > 0 } t ? string.Join(", ", t) : "Sin etiquetas";
+    public string CurrentTagsText => Current?.Tags is { Count: > 0 } t ? string.Join(", ", t) : "No tags";
 
     [RelayCommand]
     private void AddTag()
@@ -79,7 +79,7 @@ public partial class MainWindowViewModel
             StoreNotes(t);
         }
         NewTag = string.Empty;
-        NotesChanged($"Etiqueta(s) «{string.Join(", ", tags)}» añadida(s) a {Count(targets.Count)}.");
+        NotesChanged($"Tag(s) «{string.Join(", ", tags)}» added to {Count(targets.Count)}.");
     }
 
     [RelayCommand]
@@ -92,14 +92,14 @@ public partial class MainWindowViewModel
             t.Tags = list.Count > 0 ? list : null;
             StoreNotes(t);
         }
-        NotesChanged($"Etiqueta «{tag}» quitada.");
+        NotesChanged($"Tag «{tag}» removed.");
     }
 
-    /// <summary>Al renombrar, mover o borrar: las notas siguen a la imagen (o se eliminan).</summary>
+    /// <summary>On rename, move or delete: notes follow the image (or are removed).</summary>
     private void MoveNotes(ImageItemViewModel old, ImageItemViewModel? fresh)
     {
-        // Si el archivo desapareció se conservan sus notas: puede ser una unidad desconectada o un
-        // traslado que se verá en un momento. Sobran unas líneas en el JSON, no se pierde nada.
+        // If the file disappeared its notes are kept: it may be a disconnected drive or a
+        // move that will show up in a moment. A few extra lines in the JSON, nothing is lost.
         if (fresh is null) return;
         if (!old.Path.Equals(fresh.Path, StringComparison.OrdinalIgnoreCase)) _library.Move(old.Path, fresh.Path);
         ApplyNotes(fresh);

@@ -1,20 +1,20 @@
 namespace Picatron.Services.Analysis;
 
-/// <summary>Resultado del análisis de coeficientes DCT de un JPEG.</summary>
+/// <summary>Result of the DCT coefficient analysis of a JPEG.</summary>
 public record DctReport(bool Applicable, string Note, int Blocks, long NonZeroAc, double JstegP, IReadOnlyDictionary<int, long> Histogram);
 
 /// <summary>
-/// En JPEG la esteganografía no va en los píxeles sino en los coeficientes DCT. Este analizador decodifica
-/// la entropía Huffman de un JPEG secuencial (base) para obtener los coeficientes AC y aplica la prueba
-/// chi-cuadrado de JSteg (que escribe en el bit bajo de los coeficientes distintos de 0 y 1): al insertar
-/// datos, las parejas de valores (2k, 2k+1) se igualan. No detecta métodos que conservan el histograma
-/// (OutGuess) ni JPEG progresivos.
+/// In JPEG, steganography doesn't go in the pixels but in the DCT coefficients. This analyzer decodes
+/// the Huffman entropy coding of a sequential (baseline) JPEG to get the AC coefficients and applies JSteg's
+/// chi-square test (JSteg writes to the low bit of coefficients other than 0 and 1): when embedding
+/// data, value pairs (2k, 2k+1) even out. It doesn't detect histogram-preserving methods
+/// (OutGuess) or progressive JPEGs.
 /// </summary>
 internal static class JpegDctAnalyzer
 {
     private sealed class Huffman
     {
-        // Búsqueda por longitud de código (1–16 bits): códigos canónicos.
+        // Lookup by code length (1–16 bits): canonical codes.
         public readonly int[] MinCode = new int[17], MaxCode = new int[18], ValPtr = new int[17];
         public byte[] Values = [];
 
@@ -50,8 +50,8 @@ internal static class JpegDctAnalyzer
                 if (c == 0xFF)
                 {
                     int n = Pos < end ? b[Pos] : 0;
-                    if (n == 0x00) Pos++;           // byte de relleno
-                    else { Marker = true; Pos--; return 0; } // marcador: fin de la exploración o RST
+                    if (n == 0x00) Pos++;           // stuffing byte
+                    else { Marker = true; Pos--; return 0; } // marker: end of scan or RST
                 }
                 _bits = c;
                 _count = 8;
@@ -79,10 +79,10 @@ internal static class JpegDctAnalyzer
             if (h.MaxCode[len] >= 0 && code <= h.MaxCode[len] && code >= h.MinCode[len])
                 return h.Values[h.ValPtr[len] + code - h.MinCode[len]];
         }
-        throw new InvalidDataException("Código Huffman no válido");
+        throw new InvalidDataException("Invalid Huffman code");
     }
 
-    /// <summary>Extensión de signo de JPEG (F.12): los valores por debajo de la mitad del rango son negativos.</summary>
+    /// <summary>JPEG sign extension (F.12): values below half the range are negative.</summary>
     private static int Extend(int v, int size)
     {
         if (size == 0) return 0;
@@ -105,9 +105,9 @@ internal static class JpegDctAnalyzer
             switch (m)
             {
                 case 0xC2 or 0xC6 or 0xCA or 0xCE:
-                    return new DctReport(false, "JPEG progresivo: el análisis de coeficientes solo admite JPEG secuencial (base).", 0, 0, 0, empty);
+                    return new DctReport(false, "Progressive JPEG: the coefficient analysis only supports sequential (baseline) JPEG.", 0, 0, 0, empty);
                 case >= 0xC9 and <= 0xCF and not 0xCC:
-                    return new DctReport(false, "JPEG con codificación aritmética: no admitido.", 0, 0, 0, empty);
+                    return new DctReport(false, "JPEG with arithmetic coding: not supported.", 0, 0, 0, empty);
                 case 0xC0 or 0xC1:
                     int n = b[data + 5];
                     for (int i = 0; i < n; i++)
@@ -136,7 +136,7 @@ internal static class JpegDctAnalyzer
             }
             pos += 2 + len;
         }
-        return new DctReport(false, "No se encontró el inicio de los datos de imagen.", 0, 0, 0, empty);
+        return new DctReport(false, "The start of the image data wasn't found.", 0, 0, 0, empty);
     }
 
     private static DctReport DecodeScan(byte[] b, long data, int len, List<(int Id, int H, int V)> comps,
@@ -150,11 +150,11 @@ internal static class JpegDctAnalyzer
             int id = b[data + 1 + i * 2], t = b[data + 2 + i * 2];
             int index = comps.FindIndex(c => c.Id == id);
             if (index < 0 || dc[t >> 4 & 3] is not { } d || ac[t & 3] is not { } a)
-                return new DctReport(false, "Tablas Huffman incompletas.", 0, 0, 0, hist);
+                return new DctReport(false, "Incomplete Huffman tables.", 0, 0, 0, hist);
             scan.Add((index, d, a));
         }
         int hmax = comps.Max(c => c.H), vmax = comps.Max(c => c.V);
-        // Dimensiones desde SOF0: se busca otra vez (está antes de SOS).
+        // Dimensions from SOF0: searched again (it's before SOS).
         int width = 0, height = 0;
         for (long p = 2; p + 9 < data; )
         {
@@ -163,7 +163,7 @@ internal static class JpegDctAnalyzer
             if (b[p + 1] is 0xC0 or 0xC1) { height = b[p + 5] << 8 | b[p + 6]; width = b[p + 7] << 8 | b[p + 8]; break; }
             p += 2 + l;
         }
-        if (width == 0) return new DctReport(false, "Dimensiones no encontradas.", 0, 0, 0, hist);
+        if (width == 0) return new DctReport(false, "Dimensions not found.", 0, 0, 0, hist);
 
         int mcusX = (width + 8 * hmax - 1) / (8 * hmax), mcusY = (height + 8 * vmax - 1) / (8 * vmax);
         if (ns == 1) { var c = comps[scan[0].Index]; mcusX = (width * c.H / hmax + 7) / 8; mcusY = (height * c.V / vmax + 7) / 8; }
@@ -171,7 +171,7 @@ internal static class JpegDctAnalyzer
         var pred = new int[comps.Count];
         int blocks = 0, mcus = 0;
         long nonZero = 0;
-        const long maxBlocks = 400_000; // límite de tiempo en imágenes muy grandes
+        const long maxBlocks = 400_000; // time limit on very large images
 
         try
         {
@@ -180,7 +180,7 @@ internal static class JpegDctAnalyzer
             {
                 if (restart > 0 && mcus > 0 && mcus % restart == 0)
                 {
-                    // Marcador RST: se salta y se reinician los predictores DC.
+                    // RST marker: skipped and the DC predictors are reset.
                     reader.Reset();
                     while (reader.Pos + 1 < b.Length && !(b[reader.Pos] == 0xFF && b[reader.Pos + 1] is >= 0xD0 and <= 0xD7)) reader.Pos++;
                     reader.Pos += 2;
@@ -200,7 +200,7 @@ internal static class JpegDctAnalyzer
                             if (size == 0)
                             {
                                 if (run == 15) { z += 16; continue; }
-                                break; // fin de bloque
+                                break; // end of block
                             }
                             z += run;
                             int v = Extend(reader.Bits(size), size);
@@ -217,20 +217,20 @@ internal static class JpegDctAnalyzer
         }
         catch (InvalidDataException)
         {
-            if (blocks < 100) return new DctReport(false, "No se pudieron decodificar los coeficientes (datos dañados o formato no estándar).", blocks, nonZero, 0, hist);
+            if (blocks < 100) return new DctReport(false, "The coefficients couldn't be decoded (damaged data or non-standard format).", blocks, nonZero, 0, hist);
         }
         catch (IndexOutOfRangeException)
         {
-            if (blocks < 100) return new DctReport(false, "Datos comprimidos truncados.", blocks, nonZero, 0, hist);
+            if (blocks < 100) return new DctReport(false, "Truncated compressed data.", blocks, nonZero, 0, hist);
         }
         done:
-        return new DctReport(true, blocks > maxBlocks ? "Analizados los primeros 400 000 bloques." : $"{blocks:N0} bloques de 8×8 analizados.",
+        return new DctReport(true, blocks > maxBlocks ? "Analyzed the first 400,000 blocks." : $"{blocks:N0} 8×8 blocks analyzed.",
             blocks, nonZero, JstegChiSquare(hist), hist);
     }
 
     /// <summary>
-    /// Chi-cuadrado sobre parejas de valores de coeficientes que solo difieren en el bit bajo, sin 0 ni 1
-    /// (JSteg no los usa). p cercano a 1 = parejas igualadas, como tras una inserción JSteg.
+    /// Chi-square over pairs of coefficient values that differ only in the low bit, excluding 0 and 1
+    /// (JSteg doesn't use them). p close to 1 = evened-out pairs, as after a JSteg embedding.
     /// </summary>
     private static double JstegChiSquare(Dictionary<int, long> hist)
     {

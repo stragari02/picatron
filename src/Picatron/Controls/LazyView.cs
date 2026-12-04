@@ -4,8 +4,8 @@ using Avalonia.Controls;
 namespace Picatron.Controls;
 
 /// <summary>
-/// Contenedor que crea su contenido (una vista de tipo <see cref="ViewType"/>) la primera vez que se hace visible.
-/// Así las partes que casi nunca se abren al arrancar (diálogos, análisis…) no retrasan la ventana principal.
+/// Container that creates its content (a view of type <see cref="ViewType"/>) the first time it becomes visible.
+/// This way parts that are rarely opened at startup (dialogs, analysis…) don't delay the main window.
 /// </summary>
 public sealed class LazyView : Decorator
 {
@@ -18,10 +18,10 @@ public sealed class LazyView : Decorator
         set => SetValue(ViewTypeProperty, value);
     }
 
-    /// <summary>La vista ya creada, o null si todavía no se ha mostrado nunca.</summary>
+    /// <summary>The view already created, or null if it has never been shown yet.</summary>
     public T? Get<T>() where T : Control => Child as T;
 
-    /// <summary>Crea la vista ahora si aún no existe.</summary>
+    /// <summary>Creates the view now if it doesn't exist yet.</summary>
     public T Ensure<T>() where T : Control
     {
         if (Child is null && ViewType is { } type) Child = (Control)Activator.CreateInstance(type)!;

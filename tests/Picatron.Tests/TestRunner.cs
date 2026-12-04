@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Picatron.Tests;
 
-/// <summary>Marca un método estático como prueba.</summary>
+/// <summary>Marks a static method as a test.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class TestAttribute : Attribute;
 
@@ -18,11 +18,11 @@ public static class Assert
     public static void Equal<T>(T expected, T actual, string what)
     {
         if (!EqualityComparer<T>.Default.Equals(expected, actual))
-            throw new AssertionException($"{what}: se esperaba «{expected}» y llegó «{actual}»");
+            throw new AssertionException($"{what}: expected «{expected}» but got «{actual}»");
     }
 }
 
-/// <summary>Busca los métodos [Test] de este ensamblado, los ejecuta y resume los resultados.</summary>
+/// <summary>Finds this assembly's [Test] methods, runs them and summarizes the results.</summary>
 public static class TestRunner
 {
     public static int Main(string[] args)
@@ -54,7 +54,7 @@ public static class TestRunner
             }
         }
         Console.WriteLine();
-        Console.WriteLine(failed == 0 ? $"{tests.Count} pruebas, todas correctas." : $"{failed} de {tests.Count} pruebas fallaron.");
+        Console.WriteLine(failed == 0 ? $"{tests.Count} tests, all passed." : $"{failed} of {tests.Count} tests failed.");
         TestFiles.Cleanup();
         return failed == 0 ? 0 : 1;
     }

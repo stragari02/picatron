@@ -13,10 +13,10 @@
     <ApplicationIcon>Assets\picatron.ico</ApplicationIcon>
     <Version>0.1.0</Version>
     <Product>Picatron</Product>
-    <Description>Visor y organizador de fotos y vídeos</Description>
+    <Description>Photo and video viewer and organizer</Description>
   </PropertyGroup>
-  <!-- Publicación (build/publish-portable.ps1): x64, requiere .NET 8 instalado, código precompilado (ReadyToRun)
-       para que arranque sin compilar al vuelo. -->
+  <!-- Publishing (build/publish-portable.ps1): x64, requires .NET 8 installed, precompiled code (ReadyToRun)
+       so it starts without compiling on the fly. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
@@ -27,7 +27,7 @@
     <InternalsVisibleTo Include="Picatron.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Font Awesome Free 7 (iconos: SIL OFL 1.1; ver Assets/FontAwesome/LICENSE.txt) -->
+    <!-- Font Awesome Free 7 (icons: SIL OFL 1.1; see Assets/FontAwesome/LICENSE.txt) -->
     <AvaloniaResource Include="Assets\FontAwesome\*.otf" />
     <AvaloniaResource Include="Assets\picatron.ico" />
     <None Include="Assets\FontAwesome\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />

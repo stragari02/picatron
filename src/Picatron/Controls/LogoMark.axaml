@@ -1,16 +1,16 @@
 <!--
-  Logo de Picatron: «Instantánea al atardecer».
-  Una foto instantánea ladeada, como recién sacada de la cámara (nostalgia), con un sol retro de rayas sobre
-  una cuadrícula al horizonte (el «-tron» de los 80). Un destello asoma por la esquina: lo nuevo, la curiosidad.
-  Colores fijos de marca (no cambian con el tema) para que se reconozca igual en todas partes.
-  Lienzo de 100×100; se escala con el Viewbox.
+  Picatron logo: «Sunset snapshot».
+  A tilted instant photo, as if fresh out of the camera (nostalgia), with a striped retro sun over
+  a grid on the horizon (the 80s «-tron»). A sparkle peeks from the corner: the new, the curiosity.
+  Fixed brand colors (they don't change with the theme) so it's recognized the same everywhere.
+  100×100 canvas; scaled with the Viewbox.
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Picatron.Controls.LogoMark">
   <Viewbox Stretch="Uniform">
     <Canvas Width="100" Height="100">
-      <!-- Insignia: cielo de madrugada, de índigo a violeta -->
+      <!-- Badge: dawn sky, from indigo to violet -->
       <Rectangle Width="100" Height="100" RadiusX="28" RadiusY="28">
         <Rectangle.Fill>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
@@ -20,7 +20,7 @@
           </LinearGradientBrush>
         </Rectangle.Fill>
       </Rectangle>
-      <!-- Brillo suave arriba y borde de luz -->
+      <!-- Soft shine on top and light border -->
       <Path Data="M28,0 H72 A28,28 0 0 1 100,28 V38 C68,28 32,30 0,42 V28 A28,28 0 0 1 28,0 Z">
         <Path.Fill>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -32,14 +32,14 @@
       <Rectangle Canvas.Left="0.75" Canvas.Top="0.75" Width="98.5" Height="98.5" RadiusX="27.3" RadiusY="27.3"
                  Stroke="#30FFFFFF" StrokeThickness="1.5" />
 
-      <!-- Foto instantánea, ladeada -->
+      <!-- Instant photo, tilted -->
       <Canvas Width="100" Height="100" RenderTransformOrigin="50%,52%">
         <Canvas.RenderTransform>
           <RotateTransform Angle="-9" />
         </Canvas.RenderTransform>
-        <!-- sombra -->
+        <!-- shadow -->
         <Rectangle Canvas.Left="25" Canvas.Top="23" Width="54" Height="64" RadiusX="5" RadiusY="5" Fill="#55100828" />
-        <!-- marco -->
+        <!-- frame -->
         <Rectangle Canvas.Left="23" Canvas.Top="19" Width="54" Height="64" RadiusX="5" RadiusY="5">
           <Rectangle.Fill>
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -48,7 +48,7 @@
             </LinearGradientBrush>
           </Rectangle.Fill>
         </Rectangle>
-        <!-- imagen: atardecer retro -->
+        <!-- picture: retro sunset -->
         <Border Canvas.Left="28" Canvas.Top="24" Width="44" Height="42" CornerRadius="3" ClipToBounds="True">
           <Canvas Width="44" Height="42">
             <Rectangle Width="44" Height="42">
@@ -60,7 +60,7 @@
                 </LinearGradientBrush>
               </Rectangle.Fill>
             </Rectangle>
-            <!-- sol en franjas (cada franja recorta el mismo círculo) -->
+            <!-- striped sun (each stripe clips the same circle) -->
             <Canvas Canvas.Top="14" Width="44" Height="8.6" ClipToBounds="True">
               <Ellipse Canvas.Left="9" Canvas.Top="0" Width="26" Height="26">
                 <Ellipse.Fill>
@@ -91,7 +91,7 @@
                 </Ellipse.Fill>
               </Ellipse>
             </Canvas>
-            <!-- suelo con cuadrícula en perspectiva -->
+            <!-- ground with a perspective grid -->
             <Rectangle Canvas.Top="30" Width="44" Height="12">
               <Rectangle.Fill>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -106,7 +106,7 @@
         </Border>
       </Canvas>
 
-      <!-- Destellos: lo nuevo que asoma -->
+      <!-- Sparkles: the new peeking out -->
       <Path Data="M78,8 Q78,22 92,22 Q78,22 78,36 Q78,22 64,22 Q78,22 78,8 Z">
         <Path.Fill>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">

@@ -3,13 +3,13 @@ using SkiaSharp;
 
 namespace Picatron.Services;
 
-/// <summary>Operaciones sobre archivos de imagen: papelera, rotar, copias redimensionadas, nombres únicos.</summary>
+/// <summary>Operations on image files: recycle bin, rotate, resized copies, unique names.</summary>
 public static class FileOperations
 {
-    // ── Papelera ─────────────────────────────────────────────────
+    // ── Recycle bin ─────────────────────────────────────────────────
 
     /// <summary>
-    /// Envía los archivos a la papelera (se pueden recuperar). Devuelve los que ya no existen después.
+    /// Sends the files to the recycle bin (they can be recovered). Returns those that no longer exist afterwards.
     /// </summary>
     public static List<string> MoveToRecycleBin(IReadOnlyList<string> paths)
     {
@@ -42,7 +42,7 @@ public static class FileOperations
         var op = new SHFILEOPSTRUCT
         {
             wFunc = FO_DELETE,
-            // Lista de rutas separadas por \0 y terminada en \0\0.
+            // List of paths separated by \0 and terminated by \0\0.
             pFrom = string.Join('\0', paths) + "\0\0",
             fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI,
         };
@@ -59,13 +59,13 @@ public static class FileOperations
         foreach (var p in paths)
         {
             try { File.Move(p, UniquePath(Path.Combine(trash, Path.GetFileName(p)))); }
-            catch { /* se informa como no eliminado */ }
+            catch { /* reported as not deleted */ }
         }
     }
 
-    // ── Nombres ──────────────────────────────────────────────────
+    // ── Names ──────────────────────────────────────────────────
 
-    /// <summary>Si la ruta ya existe, añade " (2)", " (3)"… antes de la extensión.</summary>
+    /// <summary>If the path already exists, adds " (2)", " (3)"… before the extension.</summary>
     public static string UniquePath(string desired)
     {
         if (!File.Exists(desired) && !Directory.Exists(desired)) return desired;
@@ -85,9 +85,9 @@ public static class FileOperations
         return name.Trim().TrimEnd('.');
     }
 
-    // ── Rotar ─────────────────────────────────────────────────────
+    // ── Rotate ─────────────────────────────────────────────────────
 
-    /// <summary>Formatos que se pueden volver a guardar (SkiaSharp solo codifica JPEG, PNG y WebP).</summary>
+    /// <summary>Formats that can be saved again (SkiaSharp only encodes JPEG, PNG and WebP).</summary>
     public static bool CanReencode(string path) =>
         Path.GetExtension(path).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".webp";
 
@@ -99,17 +99,17 @@ public static class FileOperations
     };
 
     /// <summary>
-    /// Gira la imagen 90°. En JPEG lo hace sin pérdida cambiando la orientación EXIF; en los demás
-    /// formatos vuelve a guardar los píxeles conservando los metadatos. Devuelve true si fue sin pérdida.
+    /// Rotates the image 90°. In JPEG it does so losslessly by changing the EXIF orientation; in other
+    /// formats it re-saves the pixels keeping the metadata. Returns true if it was lossless.
     /// </summary>
     public static bool Rotate(string path, bool clockwise)
     {
         var ext = Path.GetExtension(path).ToLowerInvariant();
         if (ext is ".jpg" or ".jpeg" && JpegOrientation.TryRotate(path, clockwise)) return true;
 
-        var original = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (solo imágenes que se pueden recodificar)
+        var original = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (only images that can be re-encoded)
         var origin = ThumbnailLoader.ReadOrigin(path);
-        var raw = SKBitmap.Decode(path) ?? throw new InvalidOperationException("No se pudo leer la imagen.");
+        var raw = SKBitmap.Decode(path) ?? throw new InvalidOperationException("The image couldn't be read.");
         using var source = ThumbnailLoader.Orient(raw, origin);
         using var rotated = new SKBitmap(new SKImageInfo(source.Height, source.Width, source.ColorType, source.AlphaType));
         using (var canvas = new SKCanvas(rotated))
@@ -127,52 +127,52 @@ public static class FileOperations
             canvas.DrawBitmap(source, 0, 0);
         }
         var encoded = Encode(rotated, FormatFor(path));
-        // Los píxeles ya quedan derechos: si había orientación EXIF en un PNG, se descarta para no girar dos veces.
+        // The pixels are now upright: if a PNG had EXIF orientation, it's dropped so it isn't rotated twice.
         JpegOrientation.WriteAtomically(path, MetadataTools.CarryOver(original, encoded, dropOrientation: origin != SKEncodedOrigin.TopLeft));
-        return ext == ".png"; // PNG no pierde calidad al volver a guardarse
+        return ext == ".png"; // PNG doesn't lose quality when saved again
     }
 
     private static byte[] Encode(SKBitmap bitmap, SKEncodedImageFormat format)
     {
         using var image = SKImage.FromBitmap(bitmap);
         using var data = image.Encode(format, format == SKEncodedImageFormat.Jpeg ? 95 : 100)
-                         ?? throw new InvalidOperationException("No se pudo codificar la imagen.");
+                         ?? throw new InvalidOperationException("The image couldn't be encoded.");
         return data.ToArray();
     }
 
-    // ── Redimensionar ────────────────────────────────────────────
+    // ── Resize ────────────────────────────────────────────
 
     public enum ResizeMode { LongestSide, Percent }
 
-    /// <summary>Tamaño resultante, o null si no hay que tocar la imagen (ya es igual o más pequeña).</summary>
+    /// <summary>Resulting size, or null if the image doesn't need to change (it's already equal or smaller).</summary>
     public static (int Width, int Height)? TargetSize(int width, int height, ResizeMode mode, double value)
     {
         double scale = mode == ResizeMode.Percent ? value / 100.0 : value / Math.Max(width, height);
-        if (scale >= 1 || scale <= 0) return null; // no se amplía
+        if (scale >= 1 || scale <= 0) return null; // never upscaled
         return (Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)));
     }
 
     /// <summary>
-    /// Crea una copia redimensionada con otro nombre. Patrón con {nombre}, {ancho}, {alto} y {n}.
-    /// Los formatos que no se pueden codificar (GIF, BMP, ICO) se guardan como PNG.
-    /// Devuelve la ruta creada, o null si la imagen ya era más pequeña.
+    /// Creates a resized copy with another name. Pattern with {name}, {width}, {height} and {n}.
+    /// Formats that can't be encoded (GIF, BMP, ICO) are saved as PNG.
+    /// Returns the created path, or null if the image was already smaller.
     /// </summary>
     public static string? CreateResizedCopy(string path, ResizeMode mode, double value, string pattern, string? outputFolder, int n)
     {
-        var size = ThumbnailLoader.ReadSize(path) ?? throw new InvalidOperationException("No se pudo leer la imagen.");
+        var size = ThumbnailLoader.ReadSize(path) ?? throw new InvalidOperationException("The image couldn't be read.");
         var target = TargetSize(size.Width, size.Height, mode, value);
         if (target is null) return null;
 
-        // Decodificada ya orientada: la copia queda derecha sin depender de la etiqueta EXIF.
-        using var oriented = ThumbnailLoader.DecodeOriented(path) ?? throw new InvalidOperationException("No se pudo decodificar la imagen.");
+        // Decoded already oriented: the copy comes out upright without relying on the EXIF tag.
+        using var oriented = ThumbnailLoader.DecodeOriented(path) ?? throw new InvalidOperationException("The image couldn't be decoded.");
         var info = new SKImageInfo(target.Value.Width, target.Value.Height, oriented.ColorType, oriented.AlphaType);
-        using var resized = oriented.Resize(info, SKFilterQuality.High) ?? throw new InvalidOperationException("No se pudo redimensionar.");
+        using var resized = oriented.Resize(info, SKFilterQuality.High) ?? throw new InvalidOperationException("Couldn't resize.");
 
         var ext = CanReencode(path) ? Path.GetExtension(path) : ".png";
         var name = SanitizeFileName(pattern
-            .Replace("{nombre}", Path.GetFileNameWithoutExtension(path))
-            .Replace("{ancho}", target.Value.Width.ToString())
-            .Replace("{alto}", target.Value.Height.ToString())
+            .Replace("{name}", Path.GetFileNameWithoutExtension(path))
+            .Replace("{width}", target.Value.Width.ToString())
+            .Replace("{height}", target.Value.Height.ToString())
             .Replace("{n}", n.ToString()));
         if (name.Length == 0) name = Path.GetFileNameWithoutExtension(path) + "_" + target.Value.Width;
         var folder = string.IsNullOrEmpty(outputFolder) ? Path.GetDirectoryName(path)! : outputFolder;

@@ -2,13 +2,13 @@ namespace Picatron.Services;
 
 public static class ImageScanner
 {
-    /// <summary>Formatos que decodifica SkiaSharp (en todos los sistemas).</summary>
+    /// <summary>Formats SkiaSharp decodes (on every system).</summary>
     public static readonly HashSet<string> SkiaExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".ico", ".wbmp"
     };
 
-    /// <summary>Formatos que se muestran con las miniaturas de Windows (si hay códec instalado).</summary>
+    /// <summary>Formats shown with Windows thumbnails (if a codec is installed).</summary>
     public static readonly HashSet<string> ShellImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".heic", ".heif", ".avif", ".tif", ".tiff", ".jxr", ".hdp",
@@ -20,7 +20,7 @@ public static class ImageScanner
         ".mp4", ".mov", ".m4v", ".avi", ".mkv", ".wmv", ".webm", ".3gp", ".mts",
     };
 
-    /// <summary>Extensiones que se indexan ahora mismo (depende del sistema y de Ajustes).</summary>
+    /// <summary>Extensions indexed right now (depends on the system and on Settings).</summary>
     public static HashSet<string> Extensions { get; private set; } = Build(includeVideos: true);
 
     public static void Configure(bool includeVideos) => Extensions = Build(includeVideos);
@@ -39,9 +39,9 @@ public static class ImageScanner
     public static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path));
 
     /// <summary>
-    /// Carpetas que no se recorren al indexar una unidad: sistema, programas, datos de aplicaciones
-    /// y carpetas de desarrollo, llenas de iconos y recursos que no son fotos del usuario.
-    /// También se saltan las que empiezan por punto y las ocultas o de sistema.
+    /// Folders not walked when indexing a drive: system, programs, app data
+    /// and development folders, full of icons and resources that aren't the user's photos.
+    /// Folders starting with a dot and hidden or system ones are skipped too.
     /// </summary>
     public static readonly HashSet<string> DefaultSkippedFolders = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -51,7 +51,7 @@ public static class ImageScanner
         "Temp", "tmp",
     };
 
-    /// <summary>Carpeta "Imágenes" del sistema (Windows, macOS y Linux/XDG).</summary>
+    /// <summary>System "Pictures" folder (Windows, macOS and Linux/XDG).</summary>
     public static string GetPicturesFolder()
     {
         var path = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
@@ -60,7 +60,7 @@ public static class ImageScanner
         return path;
     }
 
-    /// <summary>Unidades fijas y extraíbles disponibles, con la del sistema primero.</summary>
+    /// <summary>Available fixed and removable drives, with the system one first.</summary>
     public static List<DriveInfo> GetDrives()
     {
         var system = Path.GetPathRoot(Environment.SystemDirectory) ?? string.Empty;
@@ -76,7 +76,7 @@ public static class ImageScanner
         }
     }
 
-    /// <summary>¿Es una imagen que se indexaría (extensión conocida y fuera de carpetas excluidas u ocultas)?</summary>
+    /// <summary>Is it an image that would be indexed (known extension and outside excluded or hidden folders)?</summary>
     public static bool IsRelevant(string path, HashSet<string> excluded)
     {
         if (!Extensions.Contains(Path.GetExtension(path))) return false;
@@ -87,18 +87,18 @@ public static class ImageScanner
         return !Path.GetFileName(path).StartsWith('.');
     }
 
-    /// <summary>¿La carpeta está excluida (ella o alguna superior)?</summary>
+    /// <summary>Is the folder excluded (itself or a parent)?</summary>
     public static bool IsExcludedFolder(string folder, HashSet<string> excluded) =>
         folder.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries).Skip(1)
               .Any(part => part.StartsWith('.') || excluded.Contains(part));
 
     /// <summary>
-    /// Recorre una carpeta o unidad completa devolviendo imágenes. Salta las carpetas de <paramref name="excluded"/>,
-    /// las ocultas, de sistema, sin permiso y los enlaces (para no entrar en bucles).
+    /// Walks a whole folder or drive returning images. Skips the folders in <paramref name="excluded"/>,
+    /// hidden ones, system ones, those without permission and links (to avoid loops).
     /// </summary>
     public static IEnumerable<FileInfo> Scan(string root, CancellationToken ct = default) => Scan(root, DefaultSkippedFolders, ct);
 
-    /// <param name="skip">Carpeta (ruta completa) que no se recorre, por ejemplo porque ya se indexó antes.</param>
+    /// <param name="skip">Folder (full path) not to walk, for example because it was already indexed.</param>
     public static IEnumerable<FileInfo> Scan(string root, HashSet<string> excluded, CancellationToken ct = default, string? skip = null)
     {
         if (!Directory.Exists(root)) yield break;
@@ -116,7 +116,7 @@ public static class ImageScanner
             var dir = pending.Pop();
             IEnumerable<FileSystemInfo> entries;
             try { entries = dir.EnumerateFileSystemInfos("*", options).ToList(); }
-            catch { continue; } // carpeta eliminada o sin permiso
+            catch { continue; } // folder deleted or no permission
 
             foreach (var entry in entries)
             {

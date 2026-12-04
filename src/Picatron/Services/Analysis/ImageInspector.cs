@@ -5,9 +5,9 @@ using System.Text.RegularExpressions;
 namespace Picatron.Services.Analysis;
 
 /// <summary>
-/// Analiza un archivo de imagen byte a byte: detecta el formato real por su firma, lee la cabecera y la
-/// estructura (chunks/segmentos/bloques), extrae metadatos y, en modo desarrollador, busca datos ocultos.
-/// No ejecuta ni abre nada de lo que encuentra: solo lee bytes.
+/// Analyzes an image file byte by byte: detects the real format from its signature, reads the header and the
+/// structure (chunks/segments/blocks), extracts metadata and, in developer mode, looks for hidden data.
+/// It doesn't run or open anything it finds: it only reads bytes.
 /// </summary>
 public static partial class ImageInspector
 {
@@ -24,27 +24,27 @@ public static partial class ImageInspector
             r.ExtensionFormat = info.Extension.TrimStart('.').ToUpperInvariant();
             if (info.Length > MaxFileBytes)
             {
-                r.Error = $"El archivo ocupa {Bytes.Size(info.Length)}; el análisis se limita a {Bytes.Size(MaxFileBytes)}.";
+                r.Error = $"The file is {Bytes.Size(info.Length)}; the analysis is limited to {Bytes.Size(MaxFileBytes)}.";
                 return r;
             }
-            b = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (tamaño comprobado arriba (MaxFileBytes))
+            b = File.ReadAllBytes(path); // nosemgrep: unbounded-file-read (size checked above (MaxFileBytes))
         }
         catch (Exception ex)
         {
-            r.Error = $"No se pudo leer el archivo: {ex.Message}";
+            r.Error = $"Couldn't read the file: {ex.Message}";
             return r;
         }
 
         try
         {
             r.Format = Detect(b);
-            r.Header.Add(new HeaderField("Formato real (firma)", r.Format));
-            r.Header.Add(new HeaderField("Extensión", r.ExtensionFormat.Length > 0 ? "." + r.ExtensionFormat.ToLowerInvariant() : "(ninguna)"));
-            r.Header.Add(new HeaderField("Tamaño del archivo", $"{Bytes.Size(b.Length)} ({b.Length:N0} bytes)"));
-            r.Header.Add(new HeaderField("Primeros bytes", Bytes.Hex(b, 0, 16)));
+            r.Header.Add(new HeaderField("Actual format (signature)", r.Format));
+            r.Header.Add(new HeaderField("Extension", r.ExtensionFormat.Length > 0 ? "." + r.ExtensionFormat.ToLowerInvariant() : "(none)"));
+            r.Header.Add(new HeaderField("File size", $"{Bytes.Size(b.Length)} ({b.Length:N0} bytes)"));
+            r.Header.Add(new HeaderField("First bytes", Bytes.Hex(b, 0, 16)));
             if (!ExtensionMatches(r.Format, r.ExtensionFormat))
-                r.Findings.Add(new Finding(Severity.Warning, "La extensión no coincide con el contenido",
-                    $"El archivo se llama .{r.ExtensionFormat.ToLowerInvariant()} pero sus bytes son de un {r.Format}."));
+                r.Findings.Add(new Finding(Severity.Warning, "The extension doesn't match the content",
+                    $"The file is named .{r.ExtensionFormat.ToLowerInvariant()} but its bytes are a {r.Format}."));
 
             switch (r.Format)
             {
@@ -54,18 +54,18 @@ public static partial class ImageInspector
                 case "BMP": ParseBmp(b, r); break;
                 case "WebP": ParseWebp(b, r); break;
                 case "ICO": case "CUR": ParseIco(b, r); break;
-                case "TIFF" or "HEIF" or "AVIF" or "CR3" or "RAF" or "Vídeo MP4" or "Vídeo QuickTime" or "Vídeo AVI" or "Vídeo Matroska/WebM" or "Vídeo WMV":
-                    r.IsLossy = r.Format.StartsWith("Vídeo") || r.Format is "HEIF" or "AVIF";
-                    r.Header.Add(new HeaderField("Estructura", "Formato reconocido por su firma; Picatron no analiza su estructura interna."));
-                    if (r.Format == "TIFF") ExifReader.Read(b, 0, b.Length, r); // TIFF y RAW basados en TIFF: mismo formato que EXIF
+                case "TIFF" or "HEIF" or "AVIF" or "CR3" or "RAF" or "MP4 video" or "QuickTime video" or "AVI video" or "Matroska/WebM video" or "WMV video":
+                    r.IsLossy = r.Format.StartsWith("Video") || r.Format is "HEIF" or "AVIF";
+                    r.Header.Add(new HeaderField("Structure", "Format recognized by its signature; Picatron doesn't analyze its internal structure."));
+                    if (r.Format == "TIFF") ExifReader.Read(b, 0, b.Length, r); // TIFF and TIFF-based RAW: same format as EXIF
                     break;
                 default:
-                    r.Findings.Add(new Finding(Severity.Warning, "Formato no reconocido",
-                        "La firma del archivo no corresponde a ningún formato de imagen soportado."));
+                    r.Findings.Add(new Finding(Severity.Warning, "Unrecognized format",
+                        "The file signature doesn't match any supported image format."));
                     break;
             }
             if (r.StructureOverflow > 0)
-                r.Structure.Add(new StructureEntry(-1, 0, "…", $"{r.StructureOverflow:N0} bloques más no mostrados"));
+                r.Structure.Add(new StructureEntry(-1, 0, "…", $"{r.StructureOverflow:N0} more blocks not shown"));
 
             AnalyzeTrailing(b, r);
             CheckMetadata(b, r);
@@ -79,9 +79,9 @@ public static partial class ImageInspector
                 {
                     r.Dct = JpegDctAnalyzer.Analyze(b);
                     if (r.Dct is { Applicable: true, JstegP: > 0.95 })
-                        r.Findings.Add(new Finding(Severity.Warning, "Indicio de esteganografía en los coeficientes DCT (JSteg)",
-                            $"Las parejas de coeficientes están casi igualadas (p = {r.Dct.JstegP:F3}). Es lo que deja JSteg al insertar datos. " +
-                            "Es un indicio, no una prueba."));
+                        r.Findings.Add(new Finding(Severity.Warning, "Sign of steganography in the DCT coefficients (JSteg)",
+                            $"The coefficient pairs are almost equal (p = {r.Dct.JstegP:F3}). That's what JSteg leaves when embedding data. " +
+                            "It's a sign, not proof."));
                 }
                 ExtractStrings(b, r);
                 r.EntropyMap = EntropyMap(b, 160);
@@ -90,12 +90,12 @@ public static partial class ImageInspector
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            r.Error = $"Error al analizar: {ex.Message}";
+            r.Error = $"Error while analyzing: {ex.Message}";
         }
         return r;
     }
 
-    // ── Detección ────────────────────────────────────────────────
+    // ── Detection ────────────────────────────────────────────────
 
     private static string Detect(byte[] b)
     {
@@ -115,18 +115,18 @@ public static partial class ImageInspector
                 "heic" or "heix" or "hevc" or "heim" or "heis" or "mif1" or "msf1" => "HEIF",
                 "avif" or "avis" => "AVIF",
                 "crx " => "CR3",
-                "qt  " => "Vídeo QuickTime",
-                _ => "Vídeo MP4",
+                "qt  " => "QuickTime video",
+                _ => "MP4 video",
             };
         }
-        if (Bytes.Matches(b, 0, "RIFF"u8) && Bytes.Matches(b, 8, "AVI "u8)) return "Vídeo AVI";
-        if (Bytes.Matches(b, 0, [0x1A, 0x45, 0xDF, 0xA3])) return "Vídeo Matroska/WebM";
-        if (Bytes.Matches(b, 0, [0x30, 0x26, 0xB2, 0x75])) return "Vídeo WMV";
+        if (Bytes.Matches(b, 0, "RIFF"u8) && Bytes.Matches(b, 8, "AVI "u8)) return "AVI video";
+        if (Bytes.Matches(b, 0, [0x1A, 0x45, 0xDF, 0xA3])) return "Matroska/WebM video";
+        if (Bytes.Matches(b, 0, [0x30, 0x26, 0xB2, 0x75])) return "WMV video";
         if (Bytes.Matches(b, 0, "FUJIFILMCCD-RAW"u8)) return "RAF";
-        if (Bytes.Matches(b, 0, "MZ"u8)) return "Ejecutable de Windows (MZ)";
+        if (Bytes.Matches(b, 0, "MZ"u8)) return "Windows executable (MZ)";
         if (Bytes.Matches(b, 0, "PK\u0003\u0004"u8)) return "ZIP";
         if (Bytes.Matches(b, 0, "%PDF"u8)) return "PDF";
-        return "Desconocido";
+        return "Unknown";
     }
 
     private static bool ExtensionMatches(string format, string ext) => (format, ext) switch
@@ -134,11 +134,11 @@ public static partial class ImageInspector
         ("PNG", "PNG") or ("GIF", "GIF") or ("BMP", "BMP") or ("WebP", "WEBP") or ("ICO", "ICO") or ("CUR", "CUR") => true,
         ("JPEG", "JPG" or "JPEG" or "JPE" or "JFIF") => true,
         ("ICO", "CUR") or ("BMP", "WBMP") => true,
-        // Muchos RAW de cámara son TIFF por dentro.
+        // Many camera RAW files are TIFF inside.
         ("TIFF", "TIF" or "TIFF" or "DNG" or "CR2" or "NEF" or "ARW" or "ORF" or "RW2" or "SRW" or "PEF") => true,
         ("HEIF", "HEIC" or "HEIF") or ("AVIF", "AVIF") or ("CR3", "CR3") or ("RAF", "RAF") => true,
-        ("Vídeo MP4", "MP4" or "M4V" or "3GP" or "MOV") or ("Vídeo QuickTime", "MOV" or "MP4") => true,
-        ("Vídeo AVI", "AVI") or ("Vídeo Matroska/WebM", "MKV" or "WEBM") or ("Vídeo WMV", "WMV") => true,
+        ("MP4 video", "MP4" or "M4V" or "3GP" or "MOV") or ("QuickTime video", "MOV" or "MP4") => true,
+        ("AVI video", "AVI") or ("Matroska/WebM video", "MKV" or "WEBM") or ("WMV video", "WMV") => true,
         _ => false,
     };
 
@@ -153,7 +153,7 @@ public static partial class ImageInspector
 
     private static void ParsePng(byte[] b, InspectionResult r)
     {
-        r.AddStructure(0, 8, "Firma PNG");
+        r.AddStructure(0, 8, "PNG signature");
         long pos = 8;
         int idat = 0, frames = 0;
         long idatBytes = 0;
@@ -166,30 +166,30 @@ public static partial class ImageInspector
             long data = pos + 8;
             if (len > b.Length - pos - 12)
             {
-                r.Findings.Add(new Finding(Severity.Warning, "Chunk PNG truncado",
-                    $"El chunk «{type}» en 0x{pos:X} declara {len:N0} bytes, más de lo que queda en el archivo."));
-                r.AddStructure(pos, b.Length - pos, type, "truncado");
+                r.Findings.Add(new Finding(Severity.Warning, "Truncated PNG chunk",
+                    $"The «{type}» chunk at 0x{pos:X} declares {len:N0} bytes, more than what's left in the file."));
+                r.AddStructure(pos, b.Length - pos, type, "truncated");
                 pos = b.Length;
                 break;
             }
             uint crc = Bytes.BE32(b, data + len);
             bool crcOk = crc == Bytes.Crc32(b, pos + 4, len + 4);
-            string note = crcOk ? "" : "CRC incorrecto";
+            string note = crcOk ? "" : "Bad CRC";
 
             switch (type)
             {
                 case "IHDR":
-                    r.Header.Add(new HeaderField("Dimensiones", $"{Bytes.BE32(b, data)} × {Bytes.BE32(b, data + 4)} px"));
-                    r.Header.Add(new HeaderField("Profundidad de bits", b[data + 8].ToString()));
-                    r.Header.Add(new HeaderField("Tipo de color", b[data + 9] switch
+                    r.Header.Add(new HeaderField("Dimensions", $"{Bytes.BE32(b, data)} × {Bytes.BE32(b, data + 4)} px"));
+                    r.Header.Add(new HeaderField("Bit depth", b[data + 8].ToString()));
+                    r.Header.Add(new HeaderField("Color type", b[data + 9] switch
                     {
-                        0 => "Escala de grises", 2 => "RGB", 3 => "Indexado (paleta)", 4 => "Gris + alfa", 6 => "RGBA",
-                        _ => $"Desconocido ({b[data + 9]})",
+                        0 => "Grayscale", 2 => "RGB", 3 => "Indexed (palette)", 4 => "Gray + alpha", 6 => "RGBA",
+                        _ => $"Unknown ({b[data + 9]})",
                     }));
-                    r.Header.Add(new HeaderField("Entrelazado", b[data + 12] == 1 ? "Adam7" : "No"));
+                    r.Header.Add(new HeaderField("Interlaced", b[data + 12] == 1 ? "Adam7" : "No"));
                     break;
                 case "PLTE":
-                    note = $"{len / 3} colores";
+                    note = $"{len / 3} colors";
                     break;
                 case "IDAT":
                     idat++;
@@ -204,35 +204,35 @@ public static partial class ImageInspector
                     ExifReader.Read(b, data, len, r);
                     break;
                 case "tIME":
-                    r.Metadata.Add(new MetadataEntry("PNG", "Última modificación (tIME)",
+                    r.Metadata.Add(new MetadataEntry("PNG", "Last modified (tIME)",
                         $"{Bytes.BE16(b, data):0000}-{b[data + 2]:00}-{b[data + 3]:00} {b[data + 4]:00}:{b[data + 5]:00}:{b[data + 6]:00} UTC"));
                     break;
                 case "pHYs":
-                    var unit = b[data + 8] == 1 ? "px/m" : "(sin unidad)";
-                    r.Header.Add(new HeaderField("Densidad", $"{Bytes.BE32(b, data)} × {Bytes.BE32(b, data + 4)} {unit}"));
+                    var unit = b[data + 8] == 1 ? "px/m" : "(no unit)";
+                    r.Header.Add(new HeaderField("Density", $"{Bytes.BE32(b, data)} × {Bytes.BE32(b, data + 4)} {unit}"));
                     break;
                 case "gAMA":
                     r.Header.Add(new HeaderField("Gamma", (Bytes.BE32(b, data) / 100000.0).ToString("0.#####")));
                     break;
                 case "sRGB":
-                    r.Header.Add(new HeaderField("Espacio de color", "sRGB"));
+                    r.Header.Add(new HeaderField("Color space", "sRGB"));
                     break;
                 case "iCCP":
-                    r.Header.Add(new HeaderField("Perfil ICC", NullTerminated(b, data, len)));
+                    r.Header.Add(new HeaderField("ICC profile", NullTerminated(b, data, len)));
                     break;
                 case "acTL":
-                    r.Header.Add(new HeaderField("Animación (APNG)", $"{Bytes.BE32(b, data)} fotogramas"));
+                    r.Header.Add(new HeaderField("Animation (APNG)", $"{Bytes.BE32(b, data)} frames"));
                     break;
                 case "fcTL":
                     frames++;
                     break;
             }
             if (!crcOk)
-                r.Findings.Add(new Finding(Severity.Warning, "CRC incorrecto en un chunk",
-                    $"El chunk «{type}» en 0x{pos:X} no supera su comprobación CRC: el archivo está dañado o fue modificado a mano."));
+                r.Findings.Add(new Finding(Severity.Warning, "Bad CRC in a chunk",
+                    $"The «{type}» chunk at 0x{pos:X} fails its CRC check: the file is damaged or was modified by hand."));
             if (!StandardPngChunks.Contains(type))
-                r.Findings.Add(new Finding(Severity.Warning, $"Chunk no estándar «{type}»",
-                    $"{Bytes.Size(len)} en 0x{pos:X}. Los chunks desconocidos se ignoran al mostrar la imagen y pueden transportar datos."));
+                r.Findings.Add(new Finding(Severity.Warning, $"Non-standard chunk «{type}»",
+                    $"{Bytes.Size(len)} at 0x{pos:X}. Unknown chunks are ignored when displaying the image and can carry data."));
 
             if (type != "IDAT" || idat <= 3) r.AddStructure(pos, len + 12, type, note);
             pos = data + len + 4;
@@ -243,10 +243,10 @@ public static partial class ImageInspector
             }
         }
 
-        r.Header.Add(new HeaderField("Datos de imagen (IDAT)", $"{idat} chunks, {Bytes.Size(idatBytes)}"));
-        if (idat > 3) r.AddStructure(-1, 0, "IDAT", $"… {idat - 3} chunks IDAT más");
+        r.Header.Add(new HeaderField("Image data (IDAT)", $"{idat} chunks, {Bytes.Size(idatBytes)}"));
+        if (idat > 3) r.AddStructure(-1, 0, "IDAT", $"… {idat - 3} more IDAT chunks");
         if (iend) r.EndOfImage = pos;
-        else r.Findings.Add(new Finding(Severity.Warning, "Falta el final de la imagen (IEND)", "El PNG está truncado o mal formado."));
+        else r.Findings.Add(new Finding(Severity.Warning, "Missing image end (IEND)", "The PNG is truncated or malformed."));
     }
 
     private static void ReadPngText(byte[] b, long data, long len, string type, InspectionResult r)
@@ -276,7 +276,7 @@ public static partial class ImageInspector
             p = transEnd + 1;
             text = compressed ? Inflate(b, p, end - p, latin1: false) : Bytes.Text(b, p, end - p);
         }
-        var group = keyword == "XML:com.adobe.xmp" ? "XMP" : $"PNG · texto ({type})";
+        var group = keyword == "XML:com.adobe.xmp" ? "XMP" : $"PNG · text ({type})";
         r.Metadata.Add(new MetadataEntry(group, keyword, text));
     }
 
@@ -289,14 +289,14 @@ public static partial class ImageInspector
             using var output = new MemoryStream();
             var buffer = new byte[8192];
             int n;
-            // Límite de 2 MB: protege contra "bombas" de descompresión.
+            // 2 MB limit: protects against decompression "bombs".
             while ((n = z.Read(buffer)) > 0 && output.Length < 2 * 1024 * 1024) output.Write(buffer, 0, n);
             var bytes = output.ToArray();
             return latin1 ? Encoding.Latin1.GetString(bytes) : Encoding.UTF8.GetString(bytes);
         }
         catch
         {
-            return "(texto comprimido ilegible)";
+            return "(unreadable compressed text)";
         }
     }
 
@@ -318,7 +318,7 @@ public static partial class ImageInspector
     private static void ParseJpeg(byte[] b, InspectionResult r)
     {
         r.IsLossy = true;
-        r.AddStructure(0, 2, "SOI", "inicio de imagen");
+        r.AddStructure(0, 2, "SOI", "start of image");
         long pos = 2;
         bool eoi = false;
         int scans = 0;
@@ -327,8 +327,8 @@ public static partial class ImageInspector
         {
             if (b[pos] != 0xFF)
             {
-                r.Findings.Add(new Finding(Severity.Warning, "Estructura JPEG inesperada",
-                    $"Se esperaba un marcador en 0x{pos:X} y hay 0x{b[pos]:X2}."));
+                r.Findings.Add(new Finding(Severity.Warning, "Unexpected JPEG structure",
+                    $"A marker was expected at 0x{pos:X} and there's 0x{b[pos]:X2}."));
                 break;
             }
             while (pos < b.Length && b[pos] == 0xFF) pos++;
@@ -339,7 +339,7 @@ public static partial class ImageInspector
 
             if (marker == 0xD9)
             {
-                r.AddStructure(markerStart, 2, "EOI", "fin de imagen");
+                r.AddStructure(markerStart, 2, "EOI", "end of image");
                 eoi = true;
                 break;
             }
@@ -348,8 +348,8 @@ public static partial class ImageInspector
             int segLen = Bytes.BE16(b, pos);
             if (segLen < 2 || pos + segLen > b.Length)
             {
-                r.Findings.Add(new Finding(Severity.Warning, "Segmento JPEG truncado",
-                    $"El marcador 0x{marker:X2} en 0x{markerStart:X} declara una longitud imposible."));
+                r.Findings.Add(new Finding(Severity.Warning, "Truncated JPEG segment",
+                    $"Marker 0x{marker:X2} at 0x{markerStart:X} declares an impossible length."));
                 break;
             }
             long data = pos + 2;
@@ -361,7 +361,7 @@ public static partial class ImageInspector
             {
                 case 0xE0 when Bytes.Matches(b, data, "JFIF\0"u8):
                     note = $"JFIF {b[data + 5]}.{b[data + 6]:00}";
-                    r.Header.Add(new HeaderField("JFIF", $"versión {b[data + 5]}.{b[data + 6]:00}, densidad {Bytes.BE16(b, data + 8)}×{Bytes.BE16(b, data + 10)}"));
+                    r.Header.Add(new HeaderField("JFIF", $"version {b[data + 5]}.{b[data + 6]:00}, density {Bytes.BE16(b, data + 8)}×{Bytes.BE16(b, data + 10)}"));
                     break;
                 case 0xE1 when Bytes.Matches(b, data, "Exif\0\0"u8):
                     note = "EXIF";
@@ -369,10 +369,10 @@ public static partial class ImageInspector
                     break;
                 case 0xE1 when Bytes.Matches(b, data, "http://ns.adobe.com/xap/1.0/\0"u8):
                     note = "XMP";
-                    r.Metadata.Add(new MetadataEntry("XMP", "Paquete XMP", Bytes.Text(b, data + 29, dataLen - 29)));
+                    r.Metadata.Add(new MetadataEntry("XMP", "XMP packet", Bytes.Text(b, data + 29, dataLen - 29)));
                     break;
                 case 0xE2 when Bytes.Matches(b, data, "ICC_PROFILE\0"u8):
-                    note = "perfil ICC";
+                    note = "ICC profile";
                     break;
                 case 0xED:
                     note = Bytes.Matches(b, data, "Photoshop 3.0\0"u8) ? "Photoshop (IPTC)" : "";
@@ -381,17 +381,17 @@ public static partial class ImageInspector
                     note = "Adobe";
                     break;
                 case 0xFE:
-                    note = "comentario";
-                    r.Metadata.Add(new MetadataEntry("JPEG", "Comentario (COM)", ExifReader.Readable(b, data, dataLen)));
+                    note = "comment";
+                    r.Metadata.Add(new MetadataEntry("JPEG", "Comment (COM)", ExifReader.Readable(b, data, dataLen)));
                     break;
                 case >= 0xC0 and <= 0xCF and not 0xC4 and not 0xC8 and not 0xCC:
-                    r.Header.Add(new HeaderField("Dimensiones", $"{Bytes.BE16(b, data + 3)} × {Bytes.BE16(b, data + 1)} px"));
-                    r.Header.Add(new HeaderField("Codificación", name));
-                    r.Header.Add(new HeaderField("Componentes de color", b[data + 5] switch
+                    r.Header.Add(new HeaderField("Dimensions", $"{Bytes.BE16(b, data + 3)} × {Bytes.BE16(b, data + 1)} px"));
+                    r.Header.Add(new HeaderField("Encoding", name));
+                    r.Header.Add(new HeaderField("Color components", b[data + 5] switch
                     {
-                        1 => "1 (escala de grises)", 3 => "3 (YCbCr)", 4 => "4 (CMYK)", _ => b[data + 5].ToString(),
+                        1 => "1 (grayscale)", 3 => "3 (YCbCr)", 4 => "4 (CMYK)", _ => b[data + 5].ToString(),
                     }));
-                    r.Header.Add(new HeaderField("Precisión", $"{b[data]} bits"));
+                    r.Header.Add(new HeaderField("Precision", $"{b[data]} bits"));
                     break;
                 case >= 0xE0 and <= 0xEF:
                     var id = NullTerminated(b, data, Math.Min(dataLen, 32));
@@ -403,7 +403,7 @@ public static partial class ImageInspector
 
             if (marker == 0xDA)
             {
-                // Datos comprimidos de la exploración: hasta el siguiente marcador real.
+                // Compressed scan data: up to the next real marker.
                 scans++;
                 long p = data + dataLen;
                 while (p + 1 < b.Length)
@@ -416,40 +416,40 @@ public static partial class ImageInspector
                     }
                     p++;
                 }
-                r.AddStructure(data + dataLen, p - (data + dataLen), "Datos comprimidos", $"exploración {scans}");
+                r.AddStructure(data + dataLen, p - (data + dataLen), "Compressed data", $"scan {scans}");
                 pos = p;
                 continue;
             }
             pos = data + dataLen;
         }
 
-        if (scans > 1) r.Header.Add(new HeaderField("Exploraciones", $"{scans} (JPEG progresivo)"));
-        if (eoi) r.EndOfImage = pos; // pos ya apunta justo después del marcador EOI
-        else r.Findings.Add(new Finding(Severity.Warning, "Falta el final de la imagen (EOI)", "El JPEG está truncado o mal formado."));
+        if (scans > 1) r.Header.Add(new HeaderField("Scans", $"{scans} (progressive JPEG)"));
+        if (eoi) r.EndOfImage = pos; // pos already points right after the EOI marker
+        else r.Findings.Add(new Finding(Severity.Warning, "Missing image end (EOI)", "The JPEG is truncated or malformed."));
     }
 
     private static string JpegMarkerName(byte m) => m switch
     {
-        0xC0 => "SOF0 (base)", 0xC1 => "SOF1 (extendido)", 0xC2 => "SOF2 (progresivo)", 0xC3 => "SOF3 (sin pérdida)",
-        0xC4 => "DHT (tablas Huffman)", 0xCC => "DAC", 0xDB => "DQT (tablas de cuantización)", 0xDD => "DRI",
-        0xDA => "SOS (inicio de exploración)", 0xFE => "COM (comentario)",
+        0xC0 => "SOF0 (baseline)", 0xC1 => "SOF1 (extended)", 0xC2 => "SOF2 (progressive)", 0xC3 => "SOF3 (lossless)",
+        0xC4 => "DHT (Huffman tables)", 0xCC => "DAC", 0xDB => "DQT (quantization tables)", 0xDD => "DRI",
+        0xDA => "SOS (start of scan)", 0xFE => "COM (comment)",
         >= 0xC5 and <= 0xCF => $"SOF{m - 0xC0}",
         >= 0xE0 and <= 0xEF => $"APP{m - 0xE0}",
-        _ => $"Marcador 0x{m:X2}",
+        _ => $"Marker 0x{m:X2}",
     };
 
     // ── GIF ───────────────────────────────────────────────────────
 
     private static void ParseGif(byte[] b, InspectionResult r)
     {
-        r.Header.Add(new HeaderField("Versión", Bytes.Ascii(b, 0, 6)));
-        r.Header.Add(new HeaderField("Dimensiones", $"{Bytes.LE16(b, 6)} × {Bytes.LE16(b, 8)} px"));
+        r.Header.Add(new HeaderField("Version", Bytes.Ascii(b, 0, 6)));
+        r.Header.Add(new HeaderField("Dimensions", $"{Bytes.LE16(b, 6)} × {Bytes.LE16(b, 8)} px"));
         byte flags = b.Length > 10 ? b[10] : (byte)0;
         bool gct = (flags & 0x80) != 0;
         int gctSize = gct ? 3 * (1 << ((flags & 7) + 1)) : 0;
-        r.Header.Add(new HeaderField("Paleta global", gct ? $"{gctSize / 3} colores" : "No"));
-        r.AddStructure(0, 13, "Cabecera + pantalla lógica");
-        if (gct) r.AddStructure(13, gctSize, "Paleta global");
+        r.Header.Add(new HeaderField("Global palette", gct ? $"{gctSize / 3} colors" : "No"));
+        r.AddStructure(0, 13, "Header + logical screen");
+        if (gct) r.AddStructure(13, gctSize, "Global palette");
         long pos = 13 + gctSize;
         int frames = 0;
         bool trailer = false;
@@ -459,7 +459,7 @@ public static partial class ImageInspector
             byte t = b[pos];
             if (t == 0x3B)
             {
-                r.AddStructure(pos, 1, "Fin (trailer)");
+                r.AddStructure(pos, 1, "End (trailer)");
                 r.EndOfImage = pos + 1;
                 trailer = true;
                 break;
@@ -472,29 +472,29 @@ public static partial class ImageInspector
                 switch (label)
                 {
                     case 0xFE:
-                        r.Metadata.Add(new MetadataEntry("GIF", "Comentario", Encoding.Latin1.GetString(payload)));
-                        r.AddStructure(start, next - start, "Extensión de comentario");
+                        r.Metadata.Add(new MetadataEntry("GIF", "Comment", Encoding.Latin1.GetString(payload)));
+                        r.AddStructure(start, next - start, "Comment extension");
                         break;
                     case 0xFF:
                         var appId = payload.Length >= 11 ? Encoding.ASCII.GetString(payload, 0, 11) : "?";
-                        r.AddStructure(start, next - start, "Extensión de aplicación", appId);
+                        r.AddStructure(start, next - start, "Application extension", appId);
                         if (appId.StartsWith("NETSCAPE") && payload.Length >= 14)
                         {
-                            // Segundo sub-bloque: 0x01 + número de repeticiones (little-endian).
+                            // Second sub-block: 0x01 + repeat count (little-endian).
                             int loops = payload[12] | payload[13] << 8;
-                            r.Header.Add(new HeaderField("Repeticiones", loops == 0 ? "Infinitas" : loops.ToString()));
+                            r.Header.Add(new HeaderField("Repetitions", loops == 0 ? "Infinite" : loops.ToString()));
                         }
                         else if (appId.StartsWith("XMP Data"))
-                            r.Metadata.Add(new MetadataEntry("XMP", "Paquete XMP", Encoding.UTF8.GetString(payload, 11, payload.Length - 11)));
+                            r.Metadata.Add(new MetadataEntry("XMP", "XMP packet", Encoding.UTF8.GetString(payload, 11, payload.Length - 11)));
                         else if (!appId.StartsWith("NETSCAPE") && !appId.StartsWith("ANIMEXTS") && !appId.StartsWith("ICCRGBG1"))
-                            r.Findings.Add(new Finding(Severity.Warning, "Extensión de aplicación desconocida",
-                                $"«{appId}» con {Bytes.Size(payload.Length)} de datos."));
+                            r.Findings.Add(new Finding(Severity.Warning, "Unknown application extension",
+                                $"«{appId}» with {Bytes.Size(payload.Length)} of data."));
                         break;
                     case 0xF9:
-                        if (frames < 3) r.AddStructure(start, next - start, "Control de gráfico");
+                        if (frames < 3) r.AddStructure(start, next - start, "Graphic control");
                         break;
                     default:
-                        r.AddStructure(start, next - start, $"Extensión 0x{label:X2}");
+                        r.AddStructure(start, next - start, $"Extension 0x{label:X2}");
                         break;
                 }
                 pos = next;
@@ -504,18 +504,18 @@ public static partial class ImageInspector
             {
                 frames++;
                 byte f = b[pos + 9];
-                long p = pos + 10 + ((f & 0x80) != 0 ? 3 * (1 << ((f & 7) + 1)) : 0) + 1; // + tamaño mínimo LZW
+                long p = pos + 10 + ((f & 0x80) != 0 ? 3 * (1 << ((f & 7) + 1)) : 0) + 1; // + minimum LZW size
                 ReadSubBlocks(b, p, out long next, collect: false);
-                if (frames <= 3) r.AddStructure(pos, next - pos, "Imagen", $"fotograma {frames}");
+                if (frames <= 3) r.AddStructure(pos, next - pos, "Image", $"frame {frames}");
                 pos = next;
                 continue;
             }
-            r.Findings.Add(new Finding(Severity.Warning, "Bloque GIF desconocido", $"Byte 0x{t:X2} en 0x{pos:X}."));
+            r.Findings.Add(new Finding(Severity.Warning, "Unknown GIF block", $"Byte 0x{t:X2} at 0x{pos:X}."));
             break;
         }
-        r.Header.Add(new HeaderField("Fotogramas", frames.ToString()));
-        if (frames > 3) r.AddStructure(-1, 0, "Imagen", $"… {frames - 3} fotogramas más");
-        if (!trailer) r.Findings.Add(new Finding(Severity.Warning, "Falta el final del GIF (0x3B)", "El GIF está truncado o mal formado."));
+        r.Header.Add(new HeaderField("Frames", frames.ToString()));
+        if (frames > 3) r.AddStructure(-1, 0, "Image", $"… {frames - 3} more frames");
+        if (!trailer) r.Findings.Add(new Finding(Severity.Warning, "Missing GIF end (0x3B)", "The GIF is truncated or malformed."));
     }
 
     private static byte[] ReadSubBlocks(byte[] b, long pos, out long next, bool collect = true)
@@ -542,21 +542,21 @@ public static partial class ImageInspector
         ushort res1 = Bytes.LE16(b, 6), res2 = Bytes.LE16(b, 8);
         uint pixelOffset = Bytes.LE32(b, 10);
         uint dib = Bytes.LE32(b, 14);
-        r.AddStructure(0, 14, "Cabecera de archivo");
-        r.AddStructure(14, dib, $"Cabecera DIB ({dib} bytes)");
-        r.Header.Add(new HeaderField("Tamaño declarado", $"{declared:N0} bytes"));
-        r.Header.Add(new HeaderField("Inicio de los píxeles", $"0x{pixelOffset:X}"));
+        r.AddStructure(0, 14, "File header");
+        r.AddStructure(14, dib, $"DIB header ({dib} bytes)");
+        r.Header.Add(new HeaderField("Declared size", $"{declared:N0} bytes"));
+        r.Header.Add(new HeaderField("Pixel data start", $"0x{pixelOffset:X}"));
 
         if (dib >= 40)
         {
             int w = (int)Bytes.LE32(b, 18), h = (int)Bytes.LE32(b, 22);
             int bpp = Bytes.LE16(b, 28);
             uint compression = Bytes.LE32(b, 30), imageSize = Bytes.LE32(b, 34), colors = Bytes.LE32(b, 46);
-            r.Header.Add(new HeaderField("Dimensiones", $"{w} × {Math.Abs(h)} px{(h < 0 ? " (de arriba abajo)" : "")}"));
-            r.Header.Add(new HeaderField("Bits por píxel", bpp.ToString()));
-            r.Header.Add(new HeaderField("Compresión", compression switch
+            r.Header.Add(new HeaderField("Dimensions", $"{w} × {Math.Abs(h)} px{(h < 0 ? " (top-down)" : "")}"));
+            r.Header.Add(new HeaderField("Bits per pixel", bpp.ToString()));
+            r.Header.Add(new HeaderField("Compression", compression switch
             {
-                0 => "Ninguna (BI_RGB)", 1 => "RLE8", 2 => "RLE4", 3 => "Campos de bits", 4 => "JPEG", 5 => "PNG", _ => compression.ToString(),
+                0 => "None (BI_RGB)", 1 => "RLE8", 2 => "RLE4", 3 => "Bit fields", 4 => "JPEG", 5 => "PNG", _ => compression.ToString(),
             }));
 
             long rowSize = ((bpp * (long)Math.Abs(w) + 31) / 32) * 4;
@@ -565,20 +565,20 @@ public static partial class ImageInspector
             long palette = bpp <= 8 ? 4L * paletteColors : 0;
             long expectedStart = 14 + dib + palette + (compression == 3 && dib == 40 ? 12 : 0);
             r.EndOfImage = Math.Max(pixelOffset + pixels, declared);
-            if (palette > 0) r.AddStructure(14 + dib, palette, "Paleta");
-            r.AddStructure(pixelOffset, pixels, "Píxeles");
+            if (palette > 0) r.AddStructure(14 + dib, palette, "Palette");
+            r.AddStructure(pixelOffset, pixels, "Pixels");
 
-            // Huecos pequeños son normales (máscaras de color tras cabeceras V4/V5, alineación).
+            // Small gaps are normal (color masks after V4/V5 headers, alignment).
             if (pixelOffset > expectedStart + 16)
-                r.Findings.Add(new Finding(Severity.Warning, "Hueco antes de los píxeles",
-                    $"Hay {Bytes.Size(pixelOffset - expectedStart)} sin uso entre las cabeceras y los píxeles (0x{expectedStart:X}–0x{pixelOffset:X}). Ese espacio puede ocultar datos."));
+                r.Findings.Add(new Finding(Severity.Warning, "Gap before the pixels",
+                    $"There are {Bytes.Size(pixelOffset - expectedStart)} unused between the headers and the pixels (0x{expectedStart:X}–0x{pixelOffset:X}). That space can hide data."));
         }
         if (res1 != 0 || res2 != 0)
-            r.Findings.Add(new Finding(Severity.Warning, "Campos reservados del BMP no son cero",
-                $"Valores 0x{res1:X4} y 0x{res2:X4}. Deberían ser 0; a veces se usan para marcar o esconder datos."));
+            r.Findings.Add(new Finding(Severity.Warning, "BMP reserved fields are not zero",
+                $"Values 0x{res1:X4} and 0x{res2:X4}. They should be 0; sometimes they're used to mark or hide data."));
         if (declared != b.Length)
-            r.Findings.Add(new Finding(Severity.Info, "El tamaño declarado no coincide",
-                $"La cabecera dice {declared:N0} bytes y el archivo tiene {b.Length:N0}."));
+            r.Findings.Add(new Finding(Severity.Info, "The declared size doesn't match",
+                $"The header says {declared:N0} bytes and the file has {b.Length:N0}."));
     }
 
     // ── WebP ──────────────────────────────────────────────────────
@@ -587,7 +587,7 @@ public static partial class ImageInspector
     {
         long riffSize = Bytes.LE32(b, 4);
         r.EndOfImage = Math.Min(8 + riffSize, b.Length + 1);
-        r.AddStructure(0, 12, "RIFF/WEBP", $"tamaño declarado {riffSize:N0}");
+        r.AddStructure(0, 12, "RIFF/WEBP", $"declared size {riffSize:N0}");
         long pos = 12;
         long end = Math.Min(8 + riffSize, b.Length);
         bool lossy = false, lossless = false;
@@ -600,7 +600,7 @@ public static partial class ImageInspector
             long data = pos + 8;
             if (data + size > b.Length)
             {
-                r.Findings.Add(new Finding(Severity.Warning, "Chunk WebP truncado", $"«{id}» en 0x{pos:X}."));
+                r.Findings.Add(new Finding(Severity.Warning, "Truncated WebP chunk", $"«{id}» at 0x{pos:X}."));
                 break;
             }
             string note = "";
@@ -608,32 +608,32 @@ public static partial class ImageInspector
             {
                 case "VP8 ":
                     lossy = true;
-                    note = "con pérdida";
+                    note = "lossy";
                     if (Bytes.Matches(b, data + 3, [0x9D, 0x01, 0x2A]))
-                        r.Header.Add(new HeaderField("Dimensiones", $"{Bytes.LE16(b, data + 6) & 0x3FFF} × {Bytes.LE16(b, data + 8) & 0x3FFF} px"));
+                        r.Header.Add(new HeaderField("Dimensions", $"{Bytes.LE16(b, data + 6) & 0x3FFF} × {Bytes.LE16(b, data + 8) & 0x3FFF} px"));
                     break;
                 case "VP8L":
                     lossless = true;
-                    note = "sin pérdida";
+                    note = "lossless";
                     uint v = Bytes.LE32(b, data + 1);
-                    r.Header.Add(new HeaderField("Dimensiones", $"{(v & 0x3FFF) + 1} × {((v >> 14) & 0x3FFF) + 1} px"));
+                    r.Header.Add(new HeaderField("Dimensions", $"{(v & 0x3FFF) + 1} × {((v >> 14) & 0x3FFF) + 1} px"));
                     break;
                 case "VP8X":
                     byte f = b[data];
-                    r.Header.Add(new HeaderField("Lienzo", $"{Bytes.LE24(b, data + 4) + 1} × {Bytes.LE24(b, data + 7) + 1} px"));
+                    r.Header.Add(new HeaderField("Canvas", $"{Bytes.LE24(b, data + 4) + 1} × {Bytes.LE24(b, data + 7) + 1} px"));
                     var flags = new List<string>();
                     if ((f & 0x20) != 0) flags.Add("ICC");
-                    if ((f & 0x10) != 0) flags.Add("alfa");
+                    if ((f & 0x10) != 0) flags.Add("alpha");
                     if ((f & 0x08) != 0) flags.Add("EXIF");
                     if ((f & 0x04) != 0) flags.Add("XMP");
-                    if ((f & 0x02) != 0) flags.Add("animación");
-                    r.Header.Add(new HeaderField("Características", flags.Count > 0 ? string.Join(", ", flags) : "ninguna"));
+                    if ((f & 0x02) != 0) flags.Add("animation");
+                    r.Header.Add(new HeaderField("Features", flags.Count > 0 ? string.Join(", ", flags) : "none"));
                     break;
                 case "EXIF":
                     ExifReader.Read(b, data, size, r);
                     break;
                 case "XMP ":
-                    r.Metadata.Add(new MetadataEntry("XMP", "Paquete XMP", Bytes.Text(b, data, size)));
+                    r.Metadata.Add(new MetadataEntry("XMP", "XMP packet", Bytes.Text(b, data, size)));
                     break;
                 case "ANMF":
                     frames++;
@@ -641,23 +641,23 @@ public static partial class ImageInspector
                 case "ICCP": case "ANIM": case "ALPH":
                     break;
                 default:
-                    r.Findings.Add(new Finding(Severity.Warning, $"Chunk WebP no estándar «{id.Trim()}»", $"{Bytes.Size(size)} en 0x{pos:X}."));
+                    r.Findings.Add(new Finding(Severity.Warning, $"Non-standard WebP chunk «{id.Trim()}»", $"{Bytes.Size(size)} at 0x{pos:X}."));
                     break;
             }
             if (id != "ANMF" || frames <= 3) r.AddStructure(pos, size + 8, id.Trim(), note);
             pos = data + size + (size & 1);
         }
-        if (frames > 0) r.Header.Add(new HeaderField("Fotogramas", frames.ToString()));
+        if (frames > 0) r.Header.Add(new HeaderField("Frames", frames.ToString()));
         string compression = (lossless, lossy) switch
         {
-            (true, false) => "Sin pérdida (VP8L)",
-            (_, true) => "Con pérdida (VP8)",
+            (true, false) => "Lossless (VP8L)",
+            (_, true) => "Lossy (VP8)",
             _ => "?",
         };
-        r.Header.Add(new HeaderField("Compresión", compression));
+        r.Header.Add(new HeaderField("Compression", compression));
         r.IsLossy = lossy;
         if (8 + riffSize > b.Length)
-            r.Findings.Add(new Finding(Severity.Warning, "WebP truncado", $"El RIFF declara {8 + riffSize:N0} bytes y el archivo tiene {b.Length:N0}."));
+            r.Findings.Add(new Finding(Severity.Warning, "Truncated WebP", $"The RIFF declares {8 + riffSize:N0} bytes and the file has {b.Length:N0}."));
     }
 
     // ── ICO / CUR ─────────────────────────────────────────────────
@@ -665,8 +665,8 @@ public static partial class ImageInspector
     private static void ParseIco(byte[] b, InspectionResult r)
     {
         int count = Bytes.LE16(b, 4);
-        r.Header.Add(new HeaderField("Imágenes en el icono", count.ToString()));
-        r.AddStructure(0, 6, "Cabecera ICO");
+        r.Header.Add(new HeaderField("Images in the icon", count.ToString()));
+        r.AddStructure(0, 6, "ICO header");
         long end = 6 + 16L * count;
         for (int i = 0; i < Math.Min(count, 64); i++)
         {
@@ -674,13 +674,13 @@ public static partial class ImageInspector
             int w = b[e] == 0 ? 256 : b[e], h = b[e + 1] == 0 ? 256 : b[e + 1];
             long size = Bytes.LE32(b, e + 8), offset = Bytes.LE32(b, e + 12);
             bool png = Bytes.Matches(b, offset, [0x89, 0x50, 0x4E, 0x47]);
-            r.AddStructure(offset, size, $"Imagen {i + 1}", $"{w}×{h}, {Bytes.LE16(b, e + 6)} bpp{(png ? ", PNG" : ", BMP")}");
+            r.AddStructure(offset, size, $"Image {i + 1}", $"{w}×{h}, {Bytes.LE16(b, e + 6)} bpp{(png ? ", PNG" : ", BMP")}");
             end = Math.Max(end, offset + size);
         }
         r.EndOfImage = end;
     }
 
-    // ── Datos tras el final ───────────────────────────────────────
+    // ── Data after the end ───────────────────────────────────────
 
     private static void AnalyzeTrailing(byte[] b, InspectionResult r)
     {
@@ -690,26 +690,26 @@ public static partial class ImageInspector
         r.TrailingEntropy = Bytes.Entropy(b, start, r.TrailingBytes);
         var printable = Bytes.PrintableRatio(b.AsSpan((int)start, (int)Math.Min(r.TrailingBytes, 4096)));
         bool allZero = b.AsSpan((int)start, (int)r.TrailingBytes).IndexOfAnyExcept((byte)0) < 0;
-        r.AddStructure(start, r.TrailingBytes, "Datos tras el final", allZero ? "relleno de ceros" : "");
+        r.AddStructure(start, r.TrailingBytes, "Data after the end", allZero ? "zero padding" : "");
 
         if (allZero)
         {
-            r.Findings.Add(new Finding(Severity.Info, "Relleno tras el final de la imagen",
-                $"{Bytes.Size(r.TrailingBytes)} de ceros después del final. Suele ser inofensivo."));
+            r.Findings.Add(new Finding(Severity.Info, "Padding after the end of the image",
+                $"{Bytes.Size(r.TrailingBytes)} of zeros after the end. Usually harmless."));
             return;
         }
         string kind;
-        if (printable > 0.9) kind = "parecen texto";
-        else if (r.TrailingEntropy > 7.5) kind = "parecen comprimidos o cifrados";
-        else kind = "binarios";
-        r.Findings.Add(new Finding(Severity.Warning, "Hay datos después del final de la imagen",
-            $"{Bytes.Size(r.TrailingBytes)} a partir de 0x{start:X} ({kind}, entropía {r.TrailingEntropy:F2} bits/byte). " +
-            "Los visores los ignoran, por eso es un escondite habitual de archivos y mensajes."));
+        if (printable > 0.9) kind = "look like text";
+        else if (r.TrailingEntropy > 7.5) kind = "look compressed or encrypted";
+        else kind = "binary";
+        r.Findings.Add(new Finding(Severity.Warning, "There's data after the end of the image",
+            $"{Bytes.Size(r.TrailingBytes)} starting at 0x{start:X} ({kind}, entropy {r.TrailingEntropy:F2} bits/byte). " +
+            "Viewers ignore it, which is why it's a common hiding place for files and messages."));
     }
 
-    // ── Textos y mapa de entropía (modo dev) ──────────────────────
+    // ── Strings and entropy map (dev mode) ──────────────────────
 
-    /// <summary>Como el comando «strings»: tramos legibles en ASCII (≥ 6) y UTF-16 (≥ 6 caracteres).</summary>
+    /// <summary>Like the «strings» command: readable runs in ASCII (≥ 6) and UTF-16 (≥ 6 characters).</summary>
     private static void ExtractStrings(byte[] b, InspectionResult r)
     {
         const int max = 500, min = 6;
@@ -721,7 +721,7 @@ public static partial class ImageInspector
             if (start >= 0 && i - start >= min) r.Strings.Add((start, Encoding.ASCII.GetString(b, start, Math.Min(i - start, 200)), "ASCII"));
             start = -1;
         }
-        // UTF-16 LE: carácter imprimible seguido de 0x00
+        // UTF-16 LE: printable character followed by 0x00
         start = -1;
         for (int i = 0; i + 1 <= b.Length && r.Strings.Count < max; i += 2)
         {
@@ -744,7 +744,7 @@ public static partial class ImageInspector
         return map;
     }
 
-    // ── Metadatos raros ──────────────────────────────────────────
+    // ── Odd metadata ──────────────────────────────────────────
 
     private static readonly string[] ScriptTokens =
         ["<script", "javascript:", "<?php", "eval(", "powershell", "cmd.exe", "wscript", "/bin/sh", "/bin/bash", "base64_decode", "<iframe", "onerror="];
@@ -772,46 +772,46 @@ public static partial class ImageInspector
             foreach (var token in ScriptTokens)
                 if (v.Contains(token, StringComparison.OrdinalIgnoreCase))
                 {
-                    r.Findings.Add(new Finding(Severity.Danger, "Código o comandos en los metadatos",
-                        $"{where} contiene «{token}». Los metadatos no deberían llevar código."));
+                    r.Findings.Add(new Finding(Severity.Danger, "Code or commands in the metadata",
+                        $"{where} contains «{token}». Metadata shouldn't carry code."));
                     break;
                 }
 
             if (!xmp)
             {
                 if (Url().Match(v) is { Success: true } url)
-                    r.Findings.Add(new Finding(Severity.Warning, "Enlace en los metadatos", $"{where}: {Truncate(url.Value, 120)}"));
+                    r.Findings.Add(new Finding(Severity.Warning, "Link in the metadata", $"{where}: {Truncate(url.Value, 120)}"));
                 if (v.Length > 300)
-                    r.Findings.Add(new Finding(Severity.Warning, "Campo de metadatos muy largo",
-                        $"{where} tiene {v.Length:N0} caracteres: «{Truncate(v, 80)}»"));
+                    r.Findings.Add(new Finding(Severity.Warning, "Very long metadata field",
+                        $"{where} has {v.Length:N0} characters: «{Truncate(v, 80)}»"));
                 var compact = v.Trim();
                 if (Base64Like().IsMatch(compact))
-                    r.Findings.Add(new Finding(Severity.Warning, "Metadatos que parecen Base64",
-                        $"{where}: {compact.Length:N0} caracteres codificados. Puede ser un archivo o mensaje escondido."));
+                    r.Findings.Add(new Finding(Severity.Warning, "Metadata that looks like Base64",
+                        $"{where}: {compact.Length:N0} encoded characters. It may be a hidden file or message."));
                 else if (HexLike().IsMatch(compact) && !v.Contains("…"))
-                    r.Findings.Add(new Finding(Severity.Warning, "Metadatos que parecen hexadecimal", $"{where}: {compact.Length:N0} caracteres."));
+                    r.Findings.Add(new Finding(Severity.Warning, "Metadata that looks like hexadecimal", $"{where}: {compact.Length:N0} characters."));
                 if (v.Any(ch => char.IsControl(ch) && ch is not '\n' and not '\r' and not '\t'))
-                    r.Findings.Add(new Finding(Severity.Warning, "Caracteres de control en los metadatos",
-                        $"{where} contiene caracteres invisibles."));
+                    r.Findings.Add(new Finding(Severity.Warning, "Control characters in the metadata",
+                        $"{where} contains invisible characters."));
             }
         }
 
-        // Firmas de herramientas de esteganografía en cualquier parte del archivo
+        // Steganography tool signatures anywhere in the file
         var latin = Encoding.Latin1.GetString(b);
         foreach (var tool in StegoTools)
         {
             int i = latin.IndexOf(tool, StringComparison.OrdinalIgnoreCase);
             if (i >= 0)
-                r.Findings.Add(new Finding(Severity.Warning, "Firma de una herramienta de esteganografía",
-                    $"Aparece «{tool}» en 0x{i:X}."));
+                r.Findings.Add(new Finding(Severity.Warning, "Steganography tool signature",
+                    $"«{tool}» appears at 0x{i:X}."));
         }
 
         long metaBytes = r.Structure
-            .Where(s => s.Type.StartsWith("APP") || s.Type is "tEXt" or "zTXt" or "iTXt" or "eXIf" or "EXIF" or "XMP" || s.Type.StartsWith("COM") || s.Type.StartsWith("Extensión de"))
+            .Where(s => s.Type.StartsWith("APP") || s.Type is "tEXt" or "zTXt" or "iTXt" or "eXIf" or "EXIF" or "XMP" || s.Type.StartsWith("COM") || s.Type.EndsWith(" extension"))
             .Sum(s => s.Length);
         if (metaBytes > 100 * 1024 && metaBytes > b.Length * 0.3)
-            r.Findings.Add(new Finding(Severity.Warning, "Metadatos desproporcionados",
-                $"Los metadatos ocupan {Bytes.Size(metaBytes)} ({100.0 * metaBytes / b.Length:F0} % del archivo)."));
+            r.Findings.Add(new Finding(Severity.Warning, "Disproportionate metadata",
+                $"Metadata takes up {Bytes.Size(metaBytes)} ({100.0 * metaBytes / b.Length:F0} % of the file)."));
     }
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max] + "…";

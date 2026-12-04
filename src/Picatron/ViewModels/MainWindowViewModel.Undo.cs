@@ -3,10 +3,10 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-/// <summary>Una operación que se puede deshacer: qué fue, cómo revertirla y qué copias de seguridad usa.</summary>
+/// <summary>An undoable operation: what it was, how to revert it and which backups it uses.</summary>
 public record UndoEntry(string Description, Func<Task<string>> Revert, IReadOnlyList<string> Backups);
 
-// Deshacer (Ctrl+Z): girar, renombrar, mover, copias redimensionadas, álbumes y limpiar metadatos.
+// Undo (Ctrl+Z): rotate, rename, move, resized copies, albums and metadata cleaning.
 public partial class MainWindowViewModel
 {
     private const int MaxUndo = 30;
@@ -16,13 +16,13 @@ public partial class MainWindowViewModel
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Picatron", "undo");
 
     public bool CanUndo => _undo.Count > 0 && !IsBusy;
-    public string UndoTip => _undo.Count > 0 ? $"Deshacer: {_undo[^1].Description} (Ctrl+Z)" : "Nada que deshacer";
+    public string UndoTip => _undo.Count > 0 ? $"Undo: {_undo[^1].Description} (Ctrl+Z)" : "Nothing to undo";
 
-    /// <summary>Las copias de seguridad de la sesión anterior ya no sirven: se borran al arrancar.</summary>
+    /// <summary>Backups from the previous session are no longer useful: deleted at startup.</summary>
     public static void ClearUndoFolder()
     {
         try { if (Directory.Exists(UndoFolder)) Directory.Delete(UndoFolder, recursive: true); }
-        catch { /* en uso o sin permiso: no es grave */ }
+        catch { /* in use or no permission: not a big deal */ }
     }
 
     private void PushUndo(string description, Func<Task<string>> revert, IReadOnlyList<string>? backups = null)
@@ -49,7 +49,7 @@ public partial class MainWindowViewModel
         var entry = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
         NotifyUndo();
-        await RunBusy($"Deshaciendo: {entry.Description}…", async () =>
+        await RunBusy($"Undoing: {entry.Description}…", async () =>
         {
             Status = await entry.Revert();
             DeleteBackups(entry);
@@ -60,10 +60,10 @@ public partial class MainWindowViewModel
     private static void DeleteBackups(UndoEntry entry)
     {
         foreach (var b in entry.Backups)
-            try { File.Delete(b); } catch { /* ignorar */ }
+            try { File.Delete(b); } catch { /* ignore */ }
     }
 
-    /// <summary>Copia un archivo antes de modificarlo, para poder restaurarlo.</summary>
+    /// <summary>Copies a file before modifying it, so it can be restored.</summary>
     private static string Backup(string path)
     {
         Directory.CreateDirectory(UndoFolder);
@@ -74,7 +74,7 @@ public partial class MainWindowViewModel
 
     private ImageItemViewModel? ItemByPath(string path) => _byPath.GetValueOrDefault(path);
 
-    /// <summary>Deshacer para archivos modificados en su sitio: restaura las copias de seguridad.</summary>
+    /// <summary>Undo for files modified in place: restores the backups.</summary>
     private void PushRestoreUndo(string description, List<(string Path, string Backup)> backups)
     {
         if (backups.Count == 0) return;
@@ -85,16 +85,16 @@ public partial class MainWindowViewModel
                 int n = 0;
                 foreach (var (path, backup) in backups)
                 {
-                    try { File.Copy(backup, path, overwrite: true); n++; } catch { /* sigue con las demás */ }
+                    try { File.Copy(backup, path, overwrite: true); n++; } catch { /* continue with the rest */ }
                 }
                 return n;
             });
             ApplyFileChanges(backups.Select(b => ItemByPath(b.Path)).Where(i => i is not null).Select(i => (i!, (string?)i!.Path)), reselect: true);
-            return $"Deshecho: {Count(ok)} restaurada(s).";
+            return $"Undone: {Count(ok)} restored.";
         }, backups.Select(b => b.Backup).ToList());
     }
 
-    /// <summary>Deshacer para archivos movidos o renombrados: los devuelve a su ruta anterior.</summary>
+    /// <summary>Undo for moved or renamed files: returns them to their previous path.</summary>
     private void PushMoveUndo(string description, List<(string From, string To)> moves)
     {
         if (moves.Count == 0) return;
@@ -103,14 +103,14 @@ public partial class MainWindowViewModel
             var back = await Task.Run(() =>
             {
                 var done = new List<(string Now, string Back)>();
-                // Primero a temporales, por si se intercambiaron nombres entre sí.
+                // Temporary names first, in case names were swapped among them.
                 var temps = new List<(string Temp, string From, string To)>();
                 foreach (var (from, to) in moves)
                 {
                     if (!File.Exists(to)) continue;
                     var tmp = Path.Combine(Path.GetDirectoryName(to)!, $".picatron-{Guid.NewGuid():N}{Path.GetExtension(to)}");
                     try { File.Move(to, tmp); temps.Add((tmp, from, to)); }
-                    catch (Exception) { /* bloqueado o sin permiso: ese archivo se queda como está y no cuenta como deshecho */ }
+                    catch (Exception) { /* locked or no permission: that file stays as it is and doesn't count as undone */ }
                 }
                 foreach (var (tmp, from, to) in temps)
                 {
@@ -118,20 +118,20 @@ public partial class MainWindowViewModel
                     try { Directory.CreateDirectory(Path.GetDirectoryName(target)!); File.Move(tmp, target); done.Add((to, target)); }
                     catch (Exception)
                     {
-                        // No se pudo llevar a su nombre anterior: se intenta dejarlo donde estaba; si tampoco se puede,
-                        // queda con el nombre temporal (oculto por empezar con punto) y el archivo no se pierde.
+                        // Couldn't restore its previous name: try to leave it where it was; if that fails too,
+                        // it keeps the temporary name (hidden because it starts with a dot) and the file isn't lost.
                         try { File.Move(tmp, to); }
-                        catch (Exception) { /* ver arriba */ }
+                        catch (Exception) { /* see above */ }
                     }
                 }
                 return done;
             });
             ApplyFileChanges(back.Select(m => (ItemByPath(m.Now), m.Back)).Where(x => x.Item1 is not null).Select(x => (x.Item1!, (string?)x.Back)), reselect: true);
-            return $"Deshecho: {Count(back.Count)} devuelta(s) a su sitio.";
+            return $"Undone: {Count(back.Count)} returned to their place.";
         });
     }
 
-    /// <summary>Deshacer para álbumes: vuelve a la copia de los álbumes tomada antes del cambio.</summary>
+    /// <summary>Undo for albums: goes back to the albums snapshot taken before the change.</summary>
     private void PushAlbumUndo(string description, List<Album> snapshot)
     {
         PushUndo(description, () =>
@@ -140,7 +140,7 @@ public partial class MainWindowViewModel
             _albums.AddRange(snapshot);
             SaveAlbums();
             RebuildCatalogs(reapplyFilter: true);
-            return Task.FromResult("Deshecho: álbumes como estaban.");
+            return Task.FromResult("Undone: albums as they were.");
         });
     }
 
