@@ -27,6 +27,7 @@ foreach ($arch in 'win-x86', 'win-arm64') {
 }
 
 Copy-Item (Join-Path $root 'README.md') $out
+Copy-Item (Join-Path $root 'LICENSE') (Join-Path $out 'LICENSE.txt')
 @"
 Picatron $version — portable version for Windows 10/11 (x64)
 

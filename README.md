@@ -1,138 +1,293 @@
-<p align="center"><img src="docs/logo/picatron-256.png" width="128" alt="Picatron logo" /></p>
+<p align="center"><img src="docs/logo/picatron-256.png" width="112" alt="Picatron logo" /></p>
 
 # Picatron
 
-Desktop image viewer and organizer inspired by Picasa, built with **.NET 8** and **Avalonia UI**.
-Designed for Windows; the core also works on macOS and Linux.
+**A fast, offline photo and video organizer for Windows, built with .NET 8 and Avalonia.**
+It indexes every drive on your machine, opens a browsable gallery in about two seconds, and includes a forensic analyzer that detects hidden data inside image files.
+
+![Status](https://img.shields.io/badge/status-active%20development-blue)
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)
+![Avalonia](https://img.shields.io/badge/Avalonia-11.3-8B44AC)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+**Download:** _[latest release — link placeholder](#)_ · **Demo video:** _[placeholder](#)_
+
+---
+
+## Visual Preview
 
 ![Gallery](docs/gallery.png)
 
-## What it does
-
-### Library
-- **Indexes the computer's drives** (or only the folders you choose) in the background, skipping system,
-  program and development folders (`Windows`, `AppData`, `node_modules`, `bin`, `.git`…; the list is editable in Settings).
-- **Instant startup**: the index is saved to disk and only the differences are checked on launch.
-- **Watches folders**: anything copied, renamed or deleted from outside shows up on its own.
-- **Drive tree** with only the folders that contain images, and their counts.
-- **Formats**: JPG, PNG, GIF, BMP, WebP and ICO; on Windows also **HEIC/HEIF, AVIF, TIFF, camera RAW**
-  (DNG, CR2, CR3, NEF, ARW…) and **videos** (MP4, MOV, MKV, AVI…), using the system thumbnails
-  (they depend on the installed codecs, e.g. «HEIF Image Extensions» from the Microsoft Store).
-
-### Gallery
-- **Virtualized** Pinterest-style mosaic: shows tens of thousands of images with stable memory.
-- Four sizes, **sorting** by date, name (natural order), size or folder, and a monthly **timeline**.
-- **Search** by name, folder or tag, and **filters** by date, file size and shape.
-- **Catalogs**: recent, screenshots, favorites, by rating, by tag, by year, by format and **albums**.
-- **Ratings** (0–5 ★), **favorites** and **tags**, which follow the image when it's renamed or moved.
-- EXIF orientation respected: phone photos display upright.
-
-### Actions (on one or many images)
-- **Lossless** rotation (JPEG: only the orientation tag changes), resized copies, batch rename,
-  move, copy/paste, **drag** to a tree folder or to other apps, export to a folder or ZIP,
-  print, **clean metadata** (GPS, camera, dates) and send to the recycle bin.
-- **Undo** (Ctrl+Z) for rotate, rename, move, copies, edits, albums and metadata cleaning.
-- **Duplicates**: a perceptual fingerprint groups identical or nearly identical copies and suggests which ones are extra.
-- Non-destructive **editor**: crop with aspect ratios, brightness, contrast, saturation and auto adjust;
-  saves a new copy.
-- **View on map** (OpenStreetMap) for photos with a GPS location.
-
-### Viewer
-- Wheel zoom and drag to pan, double click 1×/2×, full screen, **slideshow**,
-  a photo details panel (camera, exposure, GPS…) and side-by-side **comparison** of two images.
-
 ![Viewer](docs/viewer.png)
 
-### File analysis
-- **Header** (real format from its signature, fields and block structure) and **metadata** (EXIF, PNG texts, XMP…).
-- **Dev mode**: odd metadata findings, **hidden messages** in the low bits (LSB) and in JPEG DCT
-  coefficients (JSteg test), **embedded content** (executables, ZIP, RAR, PDF, scripts, data after the end),
-  **entropy** map, file **strings**, SHA-256 and an HTML and JSON report.
+_Screenshots use a synthetic sample library._
 
-## Keyboard shortcuts
+---
 
-| Key | Action |
-|---|---|
-| Click · Ctrl+click · Shift+click | Select · add/remove · range |
-| Arrows · Home/End | Move through the gallery (Shift extends the selection) |
-| Enter · double click | Open in the viewer |
-| Ctrl+A · Esc | Select all · clear selection / close |
-| Ctrl+F | Search |
-| Ctrl+Z | Undo |
-| Ctrl+C · Ctrl+V | Copy files · paste into the chosen folder |
-| Del · F2 | Send to recycle bin · rename |
-| 0–5 · F | Rating · favorite |
-| Viewer: ← → · Space · I · F11 · 0 | Previous/next · slideshow · details · full screen · reset zoom |
+## The Problem & Why It Matters
 
-## Where it stores its data
+Most people have tens of thousands of photos spread across drives, download folders, phone backups and old disks. Google discontinued Picasa years ago, and nothing local has really replaced it:
 
-| File | Contents |
-|---|---|
-| `%APPDATA%\Picatron\settings.json` | Settings and window state |
-| `%APPDATA%\Picatron\albums.json` | Albums |
-| `%APPDATA%\Picatron\library.json` | Ratings, favorites and tags |
-| `%LOCALAPPDATA%\Picatron\index.bin` | Image index (can be deleted: it's rebuilt) |
-| `%LOCALAPPDATA%\Picatron\undo\` | Undo backups (emptied at startup) |
+- **The Windows Photos app** only shows the folders you add to it, gets slow on large libraries, and has no real organizing tools.
+- **Cloud services** require you to upload everything, which costs money and privacy, and they lose your folder structure.
+- **Pro tools (Lightroom and similar)** are built around catalogs and imports. That is heavy if you just want to find, view and tidy up your files.
 
-## Requirements and usage
+A naive viewer also breaks down at scale: it creates one UI element per image, decodes full-resolution files for thumbnails, and walks every drive on every launch. With 20,000+ images that means multi-GB memory use and a minute-long startup.
 
+Picatron works on your files exactly where they live: no import step, no account, nothing leaves your machine.
+
+---
+
+## Key Features
+
+**Finding and browsing**
+- Indexes every drive (or only the folders you choose) and skips system, program and dev folders (`Windows`, `AppData`, `node_modules`…).
+- **Instant reopen:** a binary index on disk lets the gallery show immediately; only the differences are checked in the background.
+- **Stays in sync:** files copied, renamed or deleted by other programs show up without a manual refresh.
+- Virtualized mosaic gallery that stays smooth with 20,000+ images, plus a monthly timeline, search, filters (date, size, shape) and smart catalogs (recent, screenshots, by year, by format).
+- HEIC, AVIF, TIFF, camera RAW and video thumbnails through the Windows shell; built-in video playback with LibVLC.
+
+**Organizing**
+- Ratings, favorites, tags and albums. Your notes follow an image when it's renamed or moved.
+- Batch actions: **lossless JPEG rotation**, resized copies, batch rename, move, drag and drop to other apps, export to a folder or ZIP.
+- **Undo (Ctrl+Z)** for every file-changing action.
+- **Duplicate finder** based on perceptual hashing: it finds resized or re-encoded copies too, not just byte-identical ones.
+- Non-destructive editor (crop, brightness, contrast, saturation, auto-levels) that always saves a new file.
+
+**Privacy and security**
+- **Metadata cleaner:** removes GPS, camera and date data without re-encoding the pixels.
+- **File analyzer (dev mode):** checks the real format from the file signature, flags tampered EXIF and finds data appended after the image end, embedded executables or archives, and LSB / JPEG-DCT steganography. Exports HTML and JSON reports with SHA-256 hashes.
+
+---
+
+## Architecture & System Design
+
+Picatron is a **single-process desktop monolith** using **MVVM**. That's a deliberate choice: there is no server, no multi-user state and no deployment pipeline to justify more layers. What matters is a strict separation between **UI (Views)**, **UI state (ViewModels)** and **pure file and image logic (Services)**, so the heavy code can be tested and reused without a window.
+
+```mermaid
+flowchart LR
+    subgraph UI["Views (Avalonia XAML)"]
+        MW[MainWindow<br/>gallery · viewer · HUD]
+        VG[VirtualGallery<br/>custom virtualizing panel]
+        LV[LazyView<br/>dialogs · analysis window]
+    end
+
+    subgraph VM["ViewModels (CommunityToolkit.Mvvm)"]
+        MWVM["MainWindowViewModel<br/>partial classes by area:<br/>Index · Filters · Selection · Actions<br/>Transfer · Undo · Viewer · Tools"]
+        IVM[InspectorViewModel]
+    end
+
+    subgraph SV["Services (no UI dependencies)"]
+        SCAN[ImageScanner<br/>drive walker]
+        IDX[IndexCache<br/>binary index]
+        WATCH[LibraryWatcher<br/>FileSystemWatcher + batching]
+        THUMB[ThumbnailLoader<br/>SkiaSharp · EXIF orientation]
+        SHELL[ShellThumbnails<br/>Windows COM, STA threads]
+        FILES[FileOperations · JpegOrientation<br/>MetadataTools · ImageEditor]
+        ANA[Analysis/*<br/>format · EXIF · LSB · DCT · embedded]
+        VID[VideoEngine<br/>LibVLC, warmed up at startup]
+    end
+
+    subgraph DISK["Persistence"]
+        JSON[(settings · albums · library<br/>JSON in %APPDATA%)]
+        BIN[(index.bin<br/>%LOCALAPPDATA%)]
+        UNDO[(undo backups)]
+    end
+
+    MW --> MWVM
+    VG --> MWVM
+    LV --> IVM
+    MWVM --> SCAN & IDX & WATCH & THUMB & FILES & VID
+    THUMB --> SHELL
+    IVM --> ANA
+    IDX --> BIN
+    MWVM --> JSON
+    FILES --> UNDO
+```
+
+**Data flow at startup**
+1. The splash window shows while `IndexCache` loads `index.bin`, so the gallery opens with the last known state.
+2. `ImageScanner` walks the drives on a background thread and applies only additions, removals and modified files. On the very first run it scans the user's Pictures folder before anything else, so the gallery has content within a second or two.
+3. `LibraryWatcher` takes over from there. It batches file system events and falls back to a full re-check when Windows reports a buffer overflow.
+4. Thumbnails are decoded on demand, only for cards near the viewport, and released again when they scroll far away.
+
+**State and persistence**
+- All UI state lives in observable ViewModel properties. The ViewModel is split into partial classes per feature area, so each file stays readable without introducing artificial service boundaries.
+- User data uses small, human-readable JSON files written atomically (temp file + rename). The image index uses a compact binary format, because it holds tens of thousands of entries and is read on every launch.
+- Every destructive action records an undo entry, either a backup copy or a path mapping, before it touches the disk.
+
+---
+
+## Tech Stack & Key Decisions
+
+| Layer / Area | Technology | Why it was chosen |
+|---|---|---|
+| Runtime | **.NET 8** (C# 12) | Long-term support, fast startup with ReadyToRun, and good native interop for Windows shell APIs. |
+| UI framework | **Avalonia 11.3** | Cross-platform XAML with a Skia renderer and full control over custom panels. Chosen over WPF (Windows-only, older rendering stack) and over MAUI, whose desktop story and custom layout control were weaker for a gallery-style app. |
+| MVVM | **CommunityToolkit.Mvvm** | Source generators replace hand-written `INotifyPropertyChanged` and command boilerplate, with no runtime reflection cost. |
+| Image decoding | **SkiaSharp** (bundled with Avalonia) | Already in the process; supports native JPEG downscaled decoding (1/2, 1/4, 1/8), which is much faster than decoding at full size. |
+| Exotic formats | **Windows Shell (IShellItemImageFactory)** | Gives HEIC, RAW, AVIF and video thumbnails using the codecs the user already has, instead of bundling large native libraries. |
+| Video | **LibVLCSharp + LibVLC 3** | Plays almost anything without depending on the system's codecs. |
+| Metadata and forensics | **Custom parsers** (PNG, JPEG, GIF, BMP, WebP, ICO, TIFF/EXIF) | They have to tolerate tampered and malformed files and report byte offsets. General-purpose metadata libraries hide exactly the anomalies the analyzer needs to see. |
+| Static analysis | **Semgrep** (custom rules) + SonarAnalyzer | Project-specific rules (async void, unbounded file reads, relative process paths) catch the bugs that matter for this codebase. |
+| Packaging | PowerShell scripts, `dotnet publish` | Two options: a portable framework-dependent ZIP (~64 MB) and self-contained single-file builds. |
+
+---
+
+## Engineering Challenges & How They Were Solved
+
+### 1. Memory and smoothness with 20,000+ images
+
+- **Challenge:** Show a whole drive (21,000+ images in testing) in one scrollable masonry gallery without memory growing with the library size.
+- **Root cause:** The straightforward approach creates one UI control per image and keeps every decoded thumbnail in memory, so memory grows with the library. Avalonia's built-in virtualizing panels are list- and grid-oriented and don't fit a masonry layout where every column has different heights.
+- **Solution & trade-off:**
+  - Wrote **`VirtualGallery`**, a custom panel that computes the full mosaic layout from the known aspect ratios but only realizes controls near the viewport, recycling them while scrolling.
+  - Thumbnails are decoded at the card's on-screen width, rounded to multiples of 80 px so a small resize doesn't trigger a re-decode.
+  - Thumbnails are released with **hysteresis**: the release distance is larger than the load distance, so scrolling back and forth doesn't thrash.
+  - Rendering defaults to the CPU, which uses about 150 MB less than Direct3D.
+  - **Trade-off:** the layout code is hand-written and has to handle group headers, keyboard navigation and focus quirks itself. For example, Avalonia's "bring into view" request would jump a single huge control back to the top.
+
+### 2. Startup went from ~6 s to ~1.8 s
+
+- **Challenge:** The app took around 6 seconds to show the gallery, even when nothing had changed on disk.
+- **Root cause:** Measuring each phase showed four separate costs:
+  - a fixed minimum splash duration;
+  - JIT compilation of the large main window;
+  - eager creation of rarely used views (settings, dialogs, the analysis window);
+  - on first run, waiting for the whole system drive before showing anything.
+- **Solution & trade-off:**
+  - The splash minimum is now counted from when the splash appeared.
+  - Added a `LazyView` control that builds dialogs and the analysis window on first use.
+  - Release builds use **ReadyToRun**.
+  - On first run, the Pictures folder is indexed first and the rest of its drive is walked afterwards without scanning it twice.
+  - **Trade-off:** the published package is larger because of precompiled code. The viewer itself is intentionally *not* lazy: it hosts the native LibVLC view and many named controls, and deferring it moved the delay to the first photo open, which felt worse.
+
+### 3. First video open took over 20 seconds
+
+- **Challenge:** Opening the first video of a session froze the viewer for 20+ seconds on a cold disk.
+- **Root cause:** On startup LibVLC scans its ~320 plugin DLLs to build a capability list. Without a cache file it repeats that scan every time.
+- **Solution & trade-off:**
+  - `VideoEngine` creates LibVLC once, on a background thread right after the window appears, with `--reset-plugins-cache` the first time. That writes `plugins.dat` next to the plugins, and later starts take tens of milliseconds.
+  - Playback errors are contained in the viewer, so a broken file can't crash the app.
+  - **Trade-off:** if the install folder isn't writable, the cache can't be written and the first video stays slow. The app checks this and keeps working without the cache.
+
+**Also worth a look:**
+- **Lossless rotation:** JPEGs are rotated by editing only the EXIF orientation tag (or inserting a minimal EXIF block), never by re-encoding.
+- **Atomic file writes:** files are written to a temp file and then renamed.
+- **Undo for batch renames that swap names:** renames go through temporary names first, so swapping names between files can be undone safely.
+
+---
+
+## Getting Started (Local Setup)
+
+**Prerequisites**
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- Windows 10/11 x64 for the full feature set. macOS and Linux run the core, but without HEIC/RAW/video thumbnails or printing.
+
+**Run from source**
 
 ```bash
+git clone <repository-url>
+cd picatron
 dotnet run --project src/Picatron
 ```
 
-It renders with the CPU by default (less memory); Settings lets you switch to the GPU (smoother).
+No `.env` file, API keys or external services are needed: everything runs locally. On first launch Picatron indexes your Pictures folder first, then the rest of your drives. Settings let you limit indexing to specific folders.
 
-## Tests
+**Optional environment variable**
 
-No external dependencies: a console executable that generates test images (with hidden messages,
-embedded files, suspicious metadata…) and checks the analysis, lossless rotation, metadata cleaning,
-duplicates and natural sorting.
+| Variable | Purpose |
+|---|---|
+| `PICATRON_STARTUP_LOG` | Path to a file where the app appends how many milliseconds the gallery took to show (startup profiling). |
+
+**Build a release**
+
+```powershell
+# Portable ZIP for Windows x64 (needs the .NET 8 Desktop Runtime on the target machine)
+powershell -ExecutionPolicy Bypass -File build/publish-portable.ps1   # → dist/
+
+# Self-contained single-file builds (no .NET install needed)
+./scripts/publish.ps1 -Runtimes win-x64,linux-x64,osx-arm64 -Version 1.0.0   # → artifacts/
+```
+
+**Where the app stores data:** `%APPDATA%\Picatron` (settings, albums, ratings and tags as JSON) and `%LOCALAPPDATA%\Picatron` (image index, undo backups). You can delete the index at any time; it is rebuilt.
+
+---
+
+## Project Structure
+
+```
+picatron/
+├── src/Picatron/
+│   ├── Controls/          # Custom controls: VirtualGallery (masonry virtualization), LazyView,
+│   │                      #   DateRangePicker, EntropyChart, LogoMark
+│   ├── Services/          # UI-independent logic: scanning, index, watcher, thumbnails,
+│   │   │                  #   file operations, metadata, duplicates, editor, themes, video engine
+│   │   └── Analysis/      # Forensic parsers: format detection, EXIF, LSB and JPEG-DCT
+│   │                      #   steganalysis, embedded-content scanner
+│   ├── ViewModels/        # MVVM state; MainWindowViewModel is split into partial classes per area
+│   ├── Views/             # Avalonia XAML: main window, viewer HUD, dialogs, analysis window, splash
+│   └── Assets/            # Font Awesome icon fonts, app icon
+├── tests/Picatron.Tests/  # Dependency-free test runner that generates its own test images
+├── build/                 # Portable ZIP publishing script
+├── scripts/               # Self-contained multi-platform publishing script
+├── docs/                  # Screenshots and logo
+└── .semgrep/              # Project-specific static analysis rules
+```
+
+---
+
+## Testing & Quality Assurance
+
+**Unit and integration tests:** 16 tests, all passing.
 
 ```bash
 dotnet run --project tests/Picatron.Tests
 ```
 
-## Publishing
+The test project is a small console runner with no external dependencies. It **generates its own fixtures**: images with hidden LSB messages, ZIP files appended after the JPEG end, PE headers inside PNGs, suspicious metadata, and rotated and EXIF-oriented JPEGs. It then checks:
+- the analyzers;
+- lossless rotation;
+- metadata stripping;
+- perceptual duplicate grouping;
+- natural sort order.
 
-```powershell
-./scripts/publish.ps1                                   # Windows x64
-./scripts/publish.ps1 -Runtimes win-x64,linux-x64,osx-arm64 -Version 1.0.0
+**Static analysis**
+
+```bash
+semgrep scan --config .semgrep/picatron.yml src
 ```
 
-Builds self-contained executables (no .NET install needed) and one ZIP per system in `artifacts/`.
+The custom rules flag `async void` outside event handlers, unbounded `File.ReadAllBytes`, relative executable paths in `Process.Start`, recursive deletes and undisposed Skia bitmaps. The codebase has also been reviewed with SonarAnalyzer for C#.
 
-`build/publish-portable.ps1` builds the lighter portable ZIP for Windows x64 (requires the .NET 8 desktop runtime)
-in `dist/`.
+**UI checks:** UI flows were verified with an in-process Avalonia harness. It renders windows to bitmaps and drives the ViewModels; it lives outside this repo for now.
 
-## Structure
+**Not set up yet:** there is no CI pipeline. Adding GitHub Actions is the first item on the roadmap.
 
-```
-src/Picatron/
-  Controls/VirtualGallery.cs        Virtualized mosaic with group headers
-  Controls/EntropyChart.cs          Entropy chart for the analysis
-  Services/ImageScanner.cs          Drive walking and formats
-  Services/IndexCache.cs            On-disk index
-  Services/LibraryWatcher.cs        Folder watching
-  Services/ThumbnailLoader.cs       Decoding with EXIF orientation
-  Services/ShellThumbnails.cs       Windows thumbnails (HEIC, RAW, video…)
-  Services/FileOperations.cs        Recycle bin, rotation, resized copies
-  Services/JpegOrientation.cs       Lossless JPEG rotation
-  Services/MetadataTools.cs         Keep or clean metadata without touching pixels
-  Services/DuplicateFinder.cs       Perceptual fingerprint (dHash)
-  Services/ImageEditor.cs           Crop and color adjustments
-  Services/Analysis/                Format, EXIF, LSB, DCT and embedded content analyzers
-  ViewModels/MainWindowViewModel.*  Window logic, split by area
-  Views/MainWindow.axaml            User interface
-tests/Picatron.Tests/               Tests
-scripts/publish.ps1                 Publishing
-build/publish-portable.ps1          Portable ZIP for Windows
-```
+---
 
-## Known limitations
+## Roadmap & Future Improvements
 
-- HEIC, RAW and video thumbnails depend on Windows codecs; on macOS and Linux those formats aren't shown.
-- The DCT analysis only supports sequential (non-progressive) JPEG and doesn't detect histogram-preserving methods (OutGuess).
-- The interface is in English only.
-- No auto-update or installer; `publish.ps1` builds portable executables.
+1. **CI on GitHub Actions:** build, run tests and Semgrep on every push; attach the portable ZIP to tagged releases automatically.
+2. **Bring the UI test harness into the repo:** turn it into a headless Avalonia test project so UI regressions are caught in CI.
+3. **Cross-platform format support:** decode HEIC and RAW with libheif or LibRaw on macOS and Linux instead of relying on Windows codecs.
+4. **Localization and installer:** move UI strings to resource files (the UI is English-only today), and add an MSIX or Velopack installer with auto-updates.
+
+**Known limitations**
+- HEIC, RAW and video thumbnails depend on the codecs installed on Windows.
+- The DCT steganalysis only supports baseline (non-progressive) JPEG and doesn't detect histogram-preserving methods such as OutGuess. Its results are signals, not proof.
+- No auto-update yet: releases are portable ZIPs.
+
+---
+
+## License & Contact
+
+Released under the [MIT License](LICENSE).
+
+Third-party components keep their own licenses:
+- Font Awesome Free icons: SIL OFL 1.1 (see `src/Picatron/Assets/FontAwesome/LICENSE.txt`).
+- LibVLC: LGPL 2.1+.
+
+Feedback, bug reports and ideas are welcome. Open an issue or reach out:
+**LinkedIn:** _[your-profile](#)_ · **Portfolio:** _[your-site](#)_
