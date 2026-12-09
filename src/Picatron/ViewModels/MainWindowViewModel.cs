@@ -31,6 +31,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public string PicturesFolder { get; } = ImageScanner.GetPicturesFolder();
     public string DesktopFolder { get; } = ImageScanner.GetDesktopFolder();
+    /// <summary>The Desktop Windows uses plus the local one when OneDrive redirects it (see ImageScanner).</summary>
+    private List<string> DesktopFolders => ImageScanner.GetDesktopFolders();
     [ObservableProperty] private string _status = L.T("Looking for images…");
 
     // Gallery sizes (column width in px), from smallest to largest.

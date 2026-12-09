@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Picatron.Services;
 
 namespace Picatron.Tests;
 
@@ -23,6 +24,16 @@ public static class LocalizationTests
             .Select(kv => kv.Key)
             .ToList();
         Assert.True(bad.Count == 0, "translations with different placeholders: " + string.Join(" | ", bad.Take(5)));
+    }
+
+    [Test]
+    public static void DesktopFoldersIncludeWindowsDesktopOnce()
+    {
+        var folders = ImageScanner.GetDesktopFolders();
+        var main = Path.TrimEndingDirectorySeparator(ImageScanner.GetDesktopFolder());
+        Assert.True(folders.Count > 0 && string.Equals(folders[0], main, StringComparison.OrdinalIgnoreCase), "the Desktop Windows uses goes first");
+        Assert.True(folders.Distinct(StringComparer.OrdinalIgnoreCase).Count() == folders.Count, "no duplicates");
+        Assert.True(folders.All(Directory.Exists), "only folders that exist");
     }
 
     [Test]

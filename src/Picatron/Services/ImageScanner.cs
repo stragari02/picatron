@@ -63,6 +63,26 @@ public static class ImageScanner
     /// <summary>The user's Desktop folder (empty if the system has none).</summary>
     public static string GetDesktopFolder() => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
 
+    /// <summary>
+    /// Every Desktop folder of the user that exists. When OneDrive backs up the Desktop, Windows points the
+    /// Desktop at "OneDrive\Desktop", but the local "%USERPROFILE%\Desktop" usually still exists with files in
+    /// it: both are returned, the one Windows uses first.
+    /// </summary>
+    public static List<string> GetDesktopFolders()
+    {
+        var folders = new List<string>();
+        void Add(string? path)
+        {
+            if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
+            var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+            if (!folders.Any(f => string.Equals(f, full, StringComparison.OrdinalIgnoreCase))) folders.Add(full);
+        }
+        Add(GetDesktopFolder());
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!string.IsNullOrEmpty(profile)) Add(Path.Combine(profile, "Desktop"));
+        return folders;
+    }
+
     /// <summary>Available fixed and removable drives, with the system one first.</summary>
     public static List<DriveInfo> GetDrives()
     {

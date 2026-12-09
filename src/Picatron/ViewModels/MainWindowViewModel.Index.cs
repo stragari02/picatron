@@ -60,6 +60,7 @@ public partial class MainWindowViewModel
         _tree = new FolderTree();
         var roots = new List<(string Path, FolderNodeViewModel Node)>();
         var drives = ImageScanner.GetDrives();
+        var desktops = DesktopFolders;
         StartDriveMonitor(drives);
         if (Settings.IndexedFolders.Count == 0)
         {
@@ -70,13 +71,14 @@ public partial class MainWindowViewModel
             }
             if (!roots.Any(r => IsUnder(PicturesFolder, r.Path)))
                 roots.Insert(0, (PicturesFolder, _tree.Ensure(PicturesFolder)));
-            // The Desktop is where screenshots and downloads often land: it's always loaded and visible in the tree.
-            if (Directory.Exists(DesktopFolder) && !roots.Any(r => IsUnder(DesktopFolder, r.Path)))
-                roots.Insert(Math.Min(1, roots.Count), (DesktopFolder, _tree.Ensure(DesktopFolder)));
-            if (Directory.Exists(DesktopFolder))
+            // The Desktop is where screenshots and downloads often land: it's always loaded and visible in the tree
+            // (both of them when OneDrive redirects it and the local one is still there).
+            foreach (var desktop in desktops)
             {
-                _tree.Pin(DesktopFolder);
-                FolderTree.Reveal(_tree.Ensure(DesktopFolder));
+                if (!roots.Any(r => IsUnder(desktop, r.Path)))
+                    roots.Insert(Math.Min(1, roots.Count), (desktop, _tree.Ensure(desktop)));
+                _tree.Pin(desktop);
+                FolderTree.Reveal(_tree.Ensure(desktop));
             }
         }
         else
@@ -126,7 +128,7 @@ public partial class MainWindowViewModel
         // with the user's photos in a second or two; then their drive is walked without entering them again.
         var first = new List<string>();
         if (!fromCache)
-            foreach (var folder in new[] { PicturesFolder, DesktopFolder })
+            foreach (var folder in desktops.Prepend(PicturesFolder))
             {
                 if (!Directory.Exists(folder) || first.Any(f => IsUnder(folder, f))
                     || !roots.Any(r => IsUnder(folder, r.Path) && !SamePath(r.Path, folder))) continue;
