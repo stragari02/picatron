@@ -25,13 +25,13 @@ public partial class MainWindow : Window
         // Delete dialog: Ctrl held = delete permanently. Released (or the window loses focus) = recycle bin again.
         AddHandler(KeyUpEvent, (_, e) =>
         {
-            if (Vm is { IsDeleteDialog: true } vm && e.Key is Key.LeftCtrl or Key.RightCtrl) vm.DeletePermanently = false;
+            if (Vm is { IsDeleteDialog: true, IsRecycleMode: false } vm && e.Key is Key.LeftCtrl or Key.RightCtrl) vm.DeletePermanently = false;
         }, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, (_, e) =>
         {
-            if (Vm is { IsDeleteDialog: true } vm) vm.DeletePermanently = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            if (Vm is { IsDeleteDialog: true, IsRecycleMode: false } vm) vm.DeletePermanently = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
-        Deactivated += (_, _) => { if (Vm is { } vm) vm.DeletePermanently = false; };
+        Deactivated += (_, _) => { if (Vm is { IsRecycleMode: false } vm) vm.DeletePermanently = false; };
 
         EditorImage.SizeChanged += (_, _) => SyncCropRect();
         FolderTreeView.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
@@ -45,6 +45,8 @@ public partial class MainWindow : Window
             if (o is ImageItemViewModel item && Vm is { } v && v.Current != item && v.Selected != item) item.ReleaseThumbnail();
         };
 
+        // Cards are only realized near the view: each one loads its thumbnail as soon as it gets an image.
+        Gallery.ItemRealized = (o, card) => ((ImageItemViewModel)o).EnsureThumbnail(ThumbnailWidthFor(card));
         DataContextChanged += (_, _) =>
         {
             if (Vm is not { } vm) return;
@@ -239,6 +241,17 @@ public partial class MainWindow : Window
         int n = vm.SelectionCount;
 
         var menu = new ContextMenu();
+        if (vm.IsRecycleMode)
+        {
+            // In the recycle bin: look at it, put it back, or delete it for good.
+            if (n == 1) menu.Items.Add(WithIcon(Item(L.T("Open"), async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
+            menu.Items.Add(WithIcon(Item(L.T("Restore to its folder"), async () => await vm.RestoreSelectedCommand.ExecuteAsync(null)), "I.Undo"));
+            menu.Items.Add(new Separator());
+            menu.Items.Add(WithIcon(Item(L.T("Delete permanently"), () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
+            menu.Open(card);
+            e.Handled = true;
+            return;
+        }
         if (n == 1)
         {
             menu.Items.Add(WithIcon(Item(L.T("Open"), async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));

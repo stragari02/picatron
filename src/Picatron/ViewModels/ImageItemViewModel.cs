@@ -18,11 +18,26 @@ public partial class ImageItemViewModel : ObservableObject
     public ImageItemViewModel(CachedImage c)
         : this(c.Path, c.Size, new DateTime(c.ModifiedTicks), c.Width, c.Height, c.Hash) { }
 
-    private ImageItemViewModel(string path, long size, DateTime modified, int width, int height, ulong hash)
+    /// <summary>
+    /// A file in the recycle bin: shown with its original name and folder and its deletion date, while the
+    /// thumbnail and the viewer read the recycled copy («$R…»).
+    /// </summary>
+    public ImageItemViewModel(RecycledFile file)
+        : this(file.DataPath, file.Size, file.DeletedAt, 0, 0, 0, file.OriginalName, file.OriginalFolder)
+    {
+        Recycled = file;
+    }
+
+    /// <summary>Set for the items of the recycle bin view.</summary>
+    public RecycledFile? Recycled { get; }
+    public bool IsRecycled => Recycled is not null;
+
+    private ImageItemViewModel(string path, long size, DateTime modified, int width, int height, ulong hash,
+        string? name = null, string? folder = null)
     {
         Path = path;
-        Name = System.IO.Path.GetFileName(path);
-        Folder = System.IO.Path.GetDirectoryName(path) ?? string.Empty;
+        Name = name ?? System.IO.Path.GetFileName(path);
+        Folder = folder ?? System.IO.Path.GetDirectoryName(path) ?? string.Empty;
         Modified = modified;
         Size = size;
         var ext = System.IO.Path.GetExtension(path).TrimStart('.').ToUpperInvariant();

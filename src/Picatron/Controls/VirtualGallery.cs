@@ -43,6 +43,9 @@ public class VirtualGallery : Panel
     /// <summary>Called when a card is no longer near the view (to release its thumbnail).</summary>
     public Action<object>? ItemRecycled { get; set; }
 
+    /// <summary>Called when an item gets a card (it's within a screen of the view).</summary>
+    public Action<object, Control>? ItemRealized { get; set; }
+
     private const double HeaderHeight = 52;
 
     private record struct Entry(object? Item, string? Header, int Count, Rect Rect);
@@ -223,6 +226,8 @@ public class VirtualGallery : Panel
             control.IsVisible = true;
             _realized[item] = control;
             if (item is INotifyPropertyChanged npc) npc.PropertyChanged += OnItemChanged;
+            // A reused card that lands where it already was gets no viewport change: say it's here now.
+            ItemRealized?.Invoke(item, control);
         }
         foreach (var i in wantedHeaders)
         {

@@ -766,5 +766,16 @@
   "Hold Ctrl to delete them permanently instead.": "Mantén pulsado Ctrl para eliminarlas permanentemente.",
   "Deleting {0} permanently…": "Eliminando {0} permanentemente…",
   "{0} deleted permanently.": "{0} eliminada(s) permanentemente.",
-  "{0} deleted permanently; {1} couldn't be deleted (in use or no permission).": "{0} eliminada(s) permanentemente; {1} no se pudieron eliminar (en uso o sin permiso)."
+  "{0} deleted permanently; {1} couldn't be deleted (in use or no permission).": "{0} eliminada(s) permanentemente; {1} no se pudieron eliminar (en uso o sin permiso).",
+  "Recycle bin": "Papelera",
+  "The recycle bin has no images or videos.": "La papelera no tiene imágenes ni videos.",
+  "Reading the recycle bin…": "Leyendo la papelera…",
+  "{0:N0} images and videos in the recycle bin": "{0:N0} imágenes y videos en la papelera",
+  "Restoring {0}…": "Restaurando {0}…",
+  "{0} restored to their folder.": "{0} restaurada(s) a su carpeta.",
+  "{0} restored; {1} couldn't be restored.": "{0} restaurada(s); {1} no se pudieron restaurar.",
+  "Delete {0} from the recycle bin permanently? They can't be recovered.": "¿Eliminar {0} de la papelera permanentemente? No se podrán recuperar.",
+  "{0} sent to the recycle bin. To recover them, open Catalogs → Recycle bin.": "{0} enviada(s) a la papelera. Para recuperarlas, abre Catálogos → Papelera.",
+  "Restore to its folder": "Restaurar a su carpeta",
+  "Delete permanently (Del)": "Eliminar permanentemente (Supr)"
 }

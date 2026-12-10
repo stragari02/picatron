@@ -41,11 +41,14 @@ public partial class MainWindowViewModel
 
     [ObservableProperty] private string? _dialogError;
 
-    private bool CanAct() => HasSelection && !IsBusy;
+    // Editing actions don't apply to files in the recycle bin: there only restore and delete do.
+    private bool CanAct() => HasSelection && !IsBusy && !IsRecycleMode;
+    private bool CanDelete() => HasSelection && !IsBusy;
 
     private void NotifySelectionCommands()
     {
         AskDeleteCommand.NotifyCanExecuteChanged();
+        RestoreSelectedCommand.NotifyCanExecuteChanged();
         AskRotateCommand.NotifyCanExecuteChanged();
         OpenResizeCommand.NotifyCanExecuteChanged();
         OpenRenameCommand.NotifyCanExecuteChanged();
@@ -89,14 +92,16 @@ public partial class MainWindowViewModel
 
     public string DeleteTitle => DeletePermanently ? L.T("Delete permanently") : L.T("Delete");
     public string DeleteButtonText => DeletePermanently ? L.T("Delete permanently") : L.T("Send to recycle bin");
-    public string DeletePrompt => DeletePermanently
+    public string DeletePrompt => IsRecycleMode
+        ? L.F($"Delete {Count(SelectionCount)} from the recycle bin permanently? They can't be recovered.")
+        : DeletePermanently
         ? L.F($"Delete {Count(SelectionCount)} permanently? They won't go to the recycle bin and can't be recovered.")
         : L.F($"Send {Count(SelectionCount)} to the recycle bin? You can recover them from there.");
 
-    [RelayCommand(CanExecute = nameof(CanAct))]
+    [RelayCommand(CanExecute = nameof(CanDelete))]
     private void AskDelete()
     {
-        DeletePermanently = false;
+        DeletePermanently = IsRecycleMode; // already in the recycle bin: the only way left is for good
         OnPropertyChanged(nameof(DeletePrompt));
         Dialog = DialogKind.Delete;
     }
@@ -108,6 +113,11 @@ public partial class MainWindowViewModel
         bool permanent = DeletePermanently; // as it was at the moment of the click
         Dialog = DialogKind.None;
         DeletePermanently = false;
+        if (IsRecycleMode)
+        {
+            await DeleteRecycledAsync(items);
+            return;
+        }
         var busy = permanent ? L.F($"Deleting {Count(items.Count)} permanently…") : L.F($"Sending {Count(items.Count)} to the recycle bin…");
         await RunBusy(busy, async () =>
         {
@@ -120,10 +130,11 @@ public partial class MainWindowViewModel
             {
                 (true, true) => L.F($"{Count(deleted.Count)} deleted permanently."),
                 (true, false) => L.F($"{Count(deleted.Count)} deleted permanently; {failed} couldn't be deleted (in use or no permission)."),
-                (false, true) => L.F($"{Count(deleted.Count)} sent to the recycle bin. To recover them, open it from the desktop."),
+                (false, true) => L.F($"{Count(deleted.Count)} sent to the recycle bin. To recover them, open Catalogs → Recycle bin."),
                 _ => L.F($"{Count(deleted.Count)} sent to the recycle bin; {failed} couldn't be deleted (in use or no permission)."),
             };
         });
+        if (!permanent) _ = RefreshRecycleBinAsync(); // its counter in Catalogs
     }
 
     // ── Rotate ─────────────────────────────────────────────────────

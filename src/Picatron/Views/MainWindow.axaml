@@ -1062,7 +1062,7 @@
           <PathIcon Data="{StaticResource I.Search}" Width="24" Height="24" Foreground="{DynamicResource T.Accent}" />
         </Border>
         <TextBlock Text="{l:Tr 'Nothing here'}" Classes="brand" FontSize="22" HorizontalAlignment="Center" />
-        <TextBlock Text="{l:Tr 'No images match this filter.'}" Foreground="{DynamicResource T.TextTer}"
+        <TextBlock Text="{Binding GalleryEmptyText}" Foreground="{DynamicResource T.TextTer}"
                    HorizontalAlignment="Center" />
         <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding ClearFiltersCommand}"
                 IsVisible="{Binding HasActiveFilters}" Content="{l:Tr 'Clear filters'}" />
@@ -1086,6 +1086,23 @@
             </StackPanel>
           </Border>
           <Border Classes="divider" />
+          <!-- Recycle bin view: only restore and delete for good -->
+          <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsRecycleMode}">
+            <Button Classes="icon" x:Name="RestoreButton" ToolTip.Tip="{l:Tr 'Restore to its folder'}" AutomationProperties.Name="Restore"
+                    Command="{Binding RestoreSelectedCommand}">
+              <PathIcon Data="{StaticResource I.Undo}" />
+            </Button>
+            <Button Classes="icon danger" ToolTip.Tip="{l:Tr 'Delete permanently (Del)'}" AutomationProperties.Name="Delete permanently"
+                    Command="{Binding AskDeleteCommand}">
+              <PathIcon Data="{StaticResource I.Delete}" />
+            </Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !IsRecycleMode}">
+            <StackPanel.Styles>
+              <Style Selector="StackPanel > Border.divider">
+                <Setter Property="Margin" Value="6,0" />
+              </Style>
+            </StackPanel.Styles>
             <!-- Transform -->
             <Button Classes="icon" ToolTip.Tip="{l:Tr 'Rotate 90° left'}" AutomationProperties.Name="Rotate left"
                     Command="{Binding AskRotateCommand}" CommandParameter="left">
@@ -1157,6 +1174,7 @@
                     Command="{Binding AskDeleteCommand}">
               <PathIcon Data="{StaticResource I.Delete}" />
             </Button>
+          </StackPanel>
           <Border Classes="divider" />
           <Button Classes="icon flat" ToolTip.Tip="{l:Tr 'Select all (Ctrl+A)'}" AutomationProperties.Name="Select all"
                   Command="{Binding SelectAllCommand}">

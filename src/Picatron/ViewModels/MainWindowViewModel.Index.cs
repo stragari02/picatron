@@ -105,7 +105,7 @@ public partial class MainWindowViewModel
         }
         WithoutFilter(() =>
         {
-            Catalogs = new ObservableCollection<CatalogViewModel>(CatalogViewModel.Build(_all, _albums));
+            Catalogs = new ObservableCollection<CatalogViewModel>(CatalogViewModel.Build(_all, _albums, _recycleCount));
             SelectedCatalog = Catalogs.FirstOrDefault(c => c.IsAll);
             SelectedFolder = start;
         });
@@ -159,6 +159,7 @@ public partial class MainWindowViewModel
 
         SaveIndex();
         StartWatcher();
+        _ = RefreshRecycleBinAsync();
         _ = FillDimensionsAsync(ct);
     }
 

@@ -23,6 +23,8 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Prevents selection changes made by code from filtering again.</summary>
     private bool _suppressFilter;
 
+    private bool _wasRecycleMode;
+
     private readonly List<Album> _albums = AlbumStore.Load();
     public IReadOnlyList<Album> Albums => _albums;
 
@@ -89,6 +91,8 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedCatalogChanged(CatalogViewModel? value)
     {
         if (value is not { IsAlbum: true }) IsConfirmingDelete = false;
+        // While the catalog list is rebuilt the selection passes through null for a moment: that mustn't read the bin again.
+        if (IsRecycleMode != _wasRecycleMode) { _wasRecycleMode = IsRecycleMode; OnRecycleModeChanged(refresh: !_suppressFilter); }
         if (_suppressFilter || value is { IsHeader: true }) return;
         // A catalog shows all its images, whatever folder they're in (as its counter says).
         if (value is { IsAll: false } && SelectedFolder is not null)
@@ -130,7 +134,8 @@ public partial class MainWindowViewModel : ObservableObject
             _duplicateGroups = new();
             GalleryLayoutChanged?.Invoke();
         }
-        var visible = Sorted(_all.Where(Matches));
+        // The recycle bin view lists its own items (only the search and the filters apply).
+        var visible = IsRecycleMode ? Sorted(_recycled.Where(MatchesFilters)) : Sorted(_all.Where(Matches));
         _matchCount = visible.Count;
         var keep = visible.ToHashSet();
         // Cards that disappear no longer get scroll notifications: release their thumbnails here.
@@ -141,11 +146,18 @@ public partial class MainWindowViewModel : ObservableObject
         UpdateStatus();
     }
 
-    public bool IsGalleryEmpty => Images.Count == 0 && _all.Count > 0 && _scanningDrive is null;
+    public bool IsGalleryEmpty => Images.Count == 0 && (IsRecycleMode ? !_recycleLoading : _all.Count > 0 && _scanningDrive is null);
 
     private void UpdateStatus()
     {
         OnPropertyChanged(nameof(IsGalleryEmpty));
+        OnPropertyChanged(nameof(GalleryEmptyText));
+        if (IsRecycleMode)
+        {
+            Status = _recycleLoading && _recycled.Count == 0 ? L.T("Reading the recycle bin…")
+                : L.F($"{_matchCount:N0} images and videos in the recycle bin") + (HasActiveFilters ? " · " + L.T("with filters") : string.Empty);
+            return;
+        }
         var scanning = _scanningDrive is { } d ? L.F($" · indexing {d}…") : string.Empty;
         if (_all.Count == 0)
         {
@@ -174,7 +186,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void RebuildCatalogs(string? selectKey = null, bool reapplyFilter = false)
     {
         var key = selectKey ?? SelectedCatalog?.Key ?? CatalogViewModel.AllKey;
-        var list = CatalogViewModel.Build(_all, _albums);
+        var list = CatalogViewModel.Build(_all, _albums, _recycleCount);
         WithoutFilter(() =>
         {
             Catalogs = new ObservableCollection<CatalogViewModel>(list);

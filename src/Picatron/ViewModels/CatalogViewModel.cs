@@ -1,4 +1,4 @@
-﻿using Picatron.Services;
+using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
@@ -33,14 +33,15 @@ public class CatalogViewModel
     public Avalonia.Media.Geometry? Icon => Picatron.Services.Icons.Get(IconKey);
     public bool IsAlbum => Album is not null;
     public bool IsAll => Key == AllKey;
-    public string CountText => IsHeader ? string.Empty : Count.ToString("N0");
+    public string CountText => IsHeader ? string.Empty : Count < 0 ? "…" : Count.ToString("N0");
 
     public const string AllKey = "all";
+    public const string RecycleKey = "recycle";
 
     private static CatalogViewModel Header(string name) => new("header:" + name, name, 0, null, isHeader: true);
 
     /// <summary>Builds the catalog list from all indexed images and the albums.</summary>
-    public static List<CatalogViewModel> Build(IReadOnlyCollection<ImageItemViewModel> images, IEnumerable<Album> albums)
+    public static List<CatalogViewModel> Build(IReadOnlyCollection<ImageItemViewModel> images, IEnumerable<Album> albums, int recycleCount = -1)
     {
         var list = new List<CatalogViewModel>
         {
@@ -57,6 +58,8 @@ public class CatalogViewModel
 
         Func<ImageItemViewModel, bool> favorites = i => i.IsFavorite;
         list.Add(new("favorites", L.T("Favorites"), images.Count(favorites), favorites, icon: "I.Heart"));
+        // The Windows recycle bin: its items aren't in the library, the gallery reads them apart (no filter here).
+        if (RecycleBin.IsSupported) list.Add(new(RecycleKey, L.T("Recycle bin"), recycleCount, null, icon: "I.Delete"));
 
         var rated = images.Where(i => i.Rating > 0).GroupBy(i => i.Rating).OrderByDescending(g => g.Key).ToList();
         if (rated.Count > 0)
