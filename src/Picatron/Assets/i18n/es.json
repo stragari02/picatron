@@ -760,5 +760,11 @@
   "Folder name": "Nombre de la carpeta",
   "New folder…": "Nueva carpeta…",
   "Open in Explorer": "Abrir en el Explorador",
-  "New folder inside the selected one": "Nueva carpeta dentro de la seleccionada"
+  "New folder inside the selected one": "Nueva carpeta dentro de la seleccionada",
+  "Delete permanently": "Eliminar permanentemente",
+  "Delete {0} permanently? They won't go to the recycle bin and can't be recovered.": "¿Eliminar {0} permanentemente? No irán a la papelera y no se podrán recuperar.",
+  "Hold Ctrl to delete them permanently instead.": "Mantén pulsado Ctrl para eliminarlas permanentemente.",
+  "Deleting {0} permanently…": "Eliminando {0} permanentemente…",
+  "{0} deleted permanently.": "{0} eliminada(s) permanentemente.",
+  "{0} deleted permanently; {1} couldn't be deleted (in use or no permission).": "{0} eliminada(s) permanentemente; {1} no se pudieron eliminar (en uso o sin permiso)."
 }

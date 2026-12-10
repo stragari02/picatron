@@ -55,6 +55,7 @@ Picatron works on your files exactly where they live: no import step, no account
 **Organizing**
 - Ratings, favorites, tags and albums. Your notes follow an image when it's renamed or moved.
 - Batch actions: **lossless JPEG rotation**, resized copies, batch rename, move, drag and drop to other apps, export to a folder or ZIP.
+- Deleting sends images to the recycle bin; hold **Ctrl** in the confirmation dialog to delete them permanently instead.
 - **Undo (Ctrl+Z)** for every file-changing action.
 - **Duplicate finder** based on perceptual hashing: it finds resized or re-encoded copies too, not just byte-identical ones.
 - Non-destructive editor (crop, brightness, contrast, saturation, auto-levels) that always saves a new file.

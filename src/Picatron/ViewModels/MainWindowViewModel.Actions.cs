@@ -72,17 +72,31 @@ public partial class MainWindowViewModel
     {
         Dialog = DialogKind.None;
         DialogError = null;
+        DeletePermanently = false;
     }
 
     private string Count(int n) => n == 1 ? L.T("1 image") : L.F($"{n:N0} images");
 
     // ── Delete (to the recycle bin) ─────────────────────────────────
 
-    public string DeletePrompt => L.F($"Send {Count(SelectionCount)} to the recycle bin? You can recover them from there.");
+    /// <summary>
+    /// Ctrl held while the delete dialog is open (set by the view): the files are deleted for good instead of
+    /// going to the recycle bin. Releasing Ctrl goes back to the recycle bin.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DeletePrompt), nameof(DeleteTitle), nameof(DeleteButtonText))]
+    private bool _deletePermanently;
+
+    public string DeleteTitle => DeletePermanently ? L.T("Delete permanently") : L.T("Delete");
+    public string DeleteButtonText => DeletePermanently ? L.T("Delete permanently") : L.T("Send to recycle bin");
+    public string DeletePrompt => DeletePermanently
+        ? L.F($"Delete {Count(SelectionCount)} permanently? They won't go to the recycle bin and can't be recovered.")
+        : L.F($"Send {Count(SelectionCount)} to the recycle bin? You can recover them from there.");
 
     [RelayCommand(CanExecute = nameof(CanAct))]
     private void AskDelete()
     {
+        DeletePermanently = false;
         OnPropertyChanged(nameof(DeletePrompt));
         Dialog = DialogKind.Delete;
     }
@@ -91,16 +105,24 @@ public partial class MainWindowViewModel
     private async Task ConfirmDelete()
     {
         var items = GetSelectedItems();
+        bool permanent = DeletePermanently; // as it was at the moment of the click
         Dialog = DialogKind.None;
-        await RunBusy(L.F($"Sending {Count(items.Count)} to the recycle bin…"), async () =>
+        DeletePermanently = false;
+        var busy = permanent ? L.F($"Deleting {Count(items.Count)} permanently…") : L.F($"Sending {Count(items.Count)} to the recycle bin…");
+        await RunBusy(busy, async () =>
         {
-            var deleted = (await Task.Run(() => FileOperations.MoveToRecycleBin(items.Select(i => i.Path).ToList())))
+            var paths = items.Select(i => i.Path).ToList();
+            var deleted = (await Task.Run(() => permanent ? FileOperations.DeletePermanently(paths) : FileOperations.MoveToRecycleBin(paths)))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             ApplyFileChanges(items.Where(i => deleted.Contains(i.Path)).Select(i => (i, (string?)null)));
             int failed = items.Count - deleted.Count;
-            Status = failed == 0
-                ? L.F($"{Count(deleted.Count)} sent to the recycle bin. To recover them, open it from the desktop.")
-                : L.F($"{Count(deleted.Count)} sent to the recycle bin; {failed} couldn't be deleted (in use or no permission).");
+            Status = (permanent, failed == 0) switch
+            {
+                (true, true) => L.F($"{Count(deleted.Count)} deleted permanently."),
+                (true, false) => L.F($"{Count(deleted.Count)} deleted permanently; {failed} couldn't be deleted (in use or no permission)."),
+                (false, true) => L.F($"{Count(deleted.Count)} sent to the recycle bin. To recover them, open it from the desktop."),
+                _ => L.F($"{Count(deleted.Count)} sent to the recycle bin; {failed} couldn't be deleted (in use or no permission)."),
+            };
         });
     }
 

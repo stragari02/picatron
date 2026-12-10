@@ -112,6 +112,26 @@ public static class FileToolTests
     }
 
     [Test]
+    public static void DeletePermanentlyReportsWhatIsGone()
+    {
+        var dir = Directory.CreateTempSubdirectory("picatron-del-").FullName;
+        try
+        {
+            var a = Path.Combine(dir, "a.jpg");
+            File.WriteAllBytes(a, [1, 2, 3]);
+            var locked = Path.Combine(dir, "locked.jpg");
+            File.WriteAllBytes(locked, [1]);
+            using (new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                var gone = FileOperations.DeletePermanently([a, locked]);
+                Assert.True(gone.Count == 1 && gone[0] == a && !File.Exists(a), "the free file is deleted");
+                Assert.True(File.Exists(locked), "a file in use is kept and not reported");
+            }
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Test]
     public static void UniquePathAddsCounter()
     {
         var path = TestFiles.NewPath("repeated.png");

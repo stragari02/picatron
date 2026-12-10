@@ -19,6 +19,17 @@ public static class FileOperations
         return paths.Where(p => !File.Exists(p)).ToList();
     }
 
+    /// <summary>Deletes the files for good (no recycle bin). Returns those that no longer exist afterwards.</summary>
+    public static List<string> DeletePermanently(IReadOnlyList<string> paths)
+    {
+        foreach (var p in paths)
+        {
+            try { File.Delete(p); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* reported as not deleted */ }
+        }
+        return paths.Where(p => !File.Exists(p)).ToList();
+    }
+
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct SHFILEOPSTRUCT
     {

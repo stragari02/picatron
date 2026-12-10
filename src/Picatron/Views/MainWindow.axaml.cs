@@ -22,6 +22,16 @@ public partial class MainWindow : Window
         InitializeComponent();
         // Tunnel: the viewer gets the arrow keys before the focused control (e.g. the slider).
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        // Delete dialog: Ctrl held = delete permanently. Released (or the window loses focus) = recycle bin again.
+        AddHandler(KeyUpEvent, (_, e) =>
+        {
+            if (Vm is { IsDeleteDialog: true } vm && e.Key is Key.LeftCtrl or Key.RightCtrl) vm.DeletePermanently = false;
+        }, RoutingStrategies.Tunnel);
+        AddHandler(PointerMovedEvent, (_, e) =>
+        {
+            if (Vm is { IsDeleteDialog: true } vm) vm.DeletePermanently = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        Deactivated += (_, _) => { if (Vm is { } vm) vm.DeletePermanently = false; };
 
         EditorImage.SizeChanged += (_, _) => SyncCropRect();
         FolderTreeView.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
@@ -674,6 +684,7 @@ public partial class MainWindow : Window
         // On top of everything: dialogs and the analysis window close with Esc.
         if (vm.IsDialogOpen)
         {
+            if (vm.IsDeleteDialog && e.Key is Key.LeftCtrl or Key.RightCtrl) vm.DeletePermanently = true;
             if (e.Key == Key.Escape) { vm.CloseDialogCommand.Execute(null); e.Handled = true; }
             return;
         }

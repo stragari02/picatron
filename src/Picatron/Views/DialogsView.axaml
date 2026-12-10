@@ -7,6 +7,16 @@
              x:Class="Picatron.Views.DialogsView"
              x:DataType="vm:MainWindowViewModel">
   <!-- Action and settings dialogs. Created the first time one opens (see LazyView). -->
+  <UserControl.Styles>
+    <!-- Delete button: red for the recycle bin, brighter red when Ctrl turns it into a permanent delete -->
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="#9B3B3B" />
+    </Style>
+    <Style Selector="Button.danger.permanent">
+      <Setter Property="Background" Value="#D93636" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
   <Grid Background="#B0000000">
     <Border Background="{DynamicResource T.Dialog}" CornerRadius="14" Padding="24" Width="{Binding DialogWidth}"
             HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource T.Border}" BorderThickness="1"
@@ -15,11 +25,15 @@
 
         <!-- Delete -->
         <StackPanel Spacing="12" IsVisible="{Binding IsDeleteDialog}">
-          <TextBlock Text="{l:Tr 'Delete'}" Classes="brand" FontSize="21" />
+          <TextBlock Text="{Binding DeleteTitle}" Classes="brand" FontSize="21" />
           <TextBlock Text="{Binding DeletePrompt}" TextWrapping="Wrap" />
+          <!-- Hold Ctrl: delete for good (the view sets DeletePermanently while Ctrl is down) -->
+          <TextBlock Text="{l:Tr 'Hold Ctrl to delete them permanently instead.'}" FontSize="12"
+                     Foreground="{DynamicResource T.TextTer}" TextWrapping="Wrap" IsVisible="{Binding !DeletePermanently}" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Content="{l:Tr 'Cancel'}" Command="{Binding CloseDialogCommand}" />
-            <Button Content="{l:Tr 'Send to recycle bin'}" Background="#9B3B3B" Foreground="White" Command="{Binding ConfirmDeleteCommand}" />
+            <Button x:Name="DeleteButton" Content="{Binding DeleteButtonText}" Classes="danger" Classes.permanent="{Binding DeletePermanently}"
+                    Foreground="White" Command="{Binding ConfirmDeleteCommand}" />
           </StackPanel>
         </StackPanel>
 
