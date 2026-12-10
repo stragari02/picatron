@@ -26,7 +26,7 @@
     <!-- Gallery card (created and reused by VirtualGallery) -->
     <DataTemplate x:Key="CardTemplate" x:DataType="vm:ImageItemViewModel">
       <Border Classes="card" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped" ToolTip.Tip="{Binding Path}"
-              ContextRequested="OnCardContextRequested" PointerPressed="OnCardPointerPressed"
+              ContextRequested="OnCardContextRequested" PointerPressed="OnCardPointerPressed" PointerEntered="OnCardPointerEntered"
               PointerMoved="OnCardPointerMoved" PointerReleased="OnCardPointerReleased"
               EffectiveViewportChanged="OnCardViewportChanged" SizeChanged="OnCardSizeChanged"
               AutomationProperties.Name="{Binding Name}">
@@ -53,6 +53,29 @@
             </Border>
             <Image Source="{Binding Thumbnail}" Stretch="Uniform"
                    RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <!-- Hover veil over the top half: frosted glass (a blurred copy of the photo) under black at 84%,
+                 both fading out towards the middle of the card -->
+            <Panel Classes="veil" IsHitTestVisible="False">
+              <Image Source="{Binding Thumbnail}" Stretch="Uniform">
+                <Image.Effect>
+                  <BlurEffect Radius="16" />
+                </Image.Effect>
+                <Image.OpacityMask>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,50%">
+                    <GradientStop Color="#FF000000" Offset="0" />
+                    <GradientStop Color="#00000000" Offset="1" />
+                  </LinearGradientBrush>
+                </Image.OpacityMask>
+              </Image>
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,50%">
+                    <GradientStop Color="#D6000000" Offset="0" />
+                    <GradientStop Color="#00000000" Offset="1" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+            </Panel>
             <Border Classes="caption" VerticalAlignment="Bottom" Padding="10,6">
               <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -62,16 +85,28 @@
               </Border.Background>
               <TextBlock Text="{Binding Name}" Foreground="White" FontSize="12" TextTrimming="CharacterEllipsis" />
             </Border>
-            <!-- Favorite and rating -->
-            <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,8" HorizontalAlignment="Left" VerticalAlignment="Top">
-              <Border Background="#A0000000" CornerRadius="9" Padding="6,4" IsVisible="{Binding IsFavorite}">
-                <PathIcon Data="{StaticResource I.Heart}" Width="12" Height="12" Foreground="#FF5C7A" />
-              </Border>
-              <Border Background="#A0000000" CornerRadius="9" Padding="6,1" IsVisible="{Binding HasRating}">
-                <TextBlock Text="{Binding RatingText}" Foreground="#F2C94C" FontSize="12" />
-              </Border>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,8" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <Grid ColumnDefinitions="*,Auto" Margin="10,8" VerticalAlignment="Top">
+              <StackPanel HorizontalAlignment="Left">
+                <!-- Album (or folder) of the image: only on hover, above the favorite and rating marks -->
+                <DockPanel Classes="origin" Margin="2,2,0,6">
+                  <Panel DockPanel.Dock="Left" Margin="0,0,6,0" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource I.Album}" Width="12" Height="12" Foreground="White" IsVisible="{Binding OriginIsAlbum}" />
+                    <PathIcon Data="{StaticResource I.Folder}" Width="12" Height="12" Foreground="White" IsVisible="{Binding !OriginIsAlbum}" />
+                  </Panel>
+                  <TextBlock Text="{Binding Origin}" Foreground="White" FontSize="12" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+                <!-- Favorite and rating -->
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+                  <Border Background="#A0000000" CornerRadius="9" Padding="6,4" IsVisible="{Binding IsFavorite}">
+                    <PathIcon Data="{StaticResource I.Heart}" Width="12" Height="12" Foreground="#FF5C7A" />
+                  </Border>
+                  <Border Background="#A0000000" CornerRadius="9" Padding="6,1" IsVisible="{Binding HasRating}">
+                    <TextBlock Text="{Binding RatingText}" Foreground="#F2C94C" FontSize="12" />
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Top">
               <Border Background="#B0000000" CornerRadius="9" Padding="7,2" IsVisible="{Binding IsVideo}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <PathIcon Data="{StaticResource I.Video}" Width="12" Height="12" Foreground="White" />
@@ -83,6 +118,7 @@
                 <PathIcon Data="{StaticResource I.Check}" Width="11" Height="11" Foreground="{DynamicResource T.OnAccent}" />
               </Border>
             </StackPanel>
+            </Grid>
             <!-- Light ring on hover and frame of the selected image -->
             <Border Classes="ring" CornerRadius="14" BorderThickness="1.5" BorderBrush="{DynamicResource T.Accent}" IsHitTestVisible="False" />
             <Border CornerRadius="14" BorderThickness="3" BorderBrush="{DynamicResource T.Accent}" IsVisible="{Binding IsSelected}" />
@@ -121,6 +157,27 @@
     </Style>
     <Style Selector="Border.card:pointerover Border.caption">
       <Setter Property="Opacity" Value="1" />
+    </Style>
+    <!-- Hover veil (top half) and the album/folder label -->
+    <!-- Hidden (not only transparent) off hover, so the blur is only drawn for the card under the pointer -->
+    <Style Selector="Border.card Panel.veil">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover Panel.veil">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Border.card DockPanel.origin">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.card:pointerover DockPanel.origin">
+      <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="Border.card Border.ring">
       <Setter Property="Opacity" Value="0" />

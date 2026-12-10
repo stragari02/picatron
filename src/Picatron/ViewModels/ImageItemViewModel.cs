@@ -81,6 +81,27 @@ public partial class ImageItemViewModel : ObservableObject
         _ => $"{Size / 1024.0:N0} KB",
     };
 
+    /// <summary>Names of the albums an image is in (set by the main view model); none → the folder is shown.</summary>
+    public static Func<ImageItemViewModel, IReadOnlyList<string>>? AlbumsOf { get; set; }
+
+    /// <summary>Label shown on the card under the pointer: its album (or albums) or, if in none, its folder.</summary>
+    [ObservableProperty] private string? _origin;
+    [ObservableProperty] private bool _originIsAlbum;
+
+    /// <summary>Recomputed each time the pointer enters the card, so album changes show at once.</summary>
+    public void RefreshOrigin()
+    {
+        var albums = AlbumsOf?.Invoke(this) ?? [];
+        OriginIsAlbum = albums.Count > 0;
+        if (OriginIsAlbum)
+            Origin = albums.Count == 1 ? albums[0] : $"{albums[0]} +{albums.Count - 1}";
+        else
+        {
+            var name = System.IO.Path.GetFileName(Folder.TrimEnd('\\', '/'));
+            Origin = string.IsNullOrEmpty(name) ? Folder : name;
+        }
+    }
+
     /// <summary>Image selected in the gallery (highlighted and shown in the info panel).</summary>
     [ObservableProperty] private bool _isSelected;
 

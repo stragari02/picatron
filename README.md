@@ -47,6 +47,7 @@ Picatron works on your files exactly where they live: no import step, no account
 - **Instant reopen:** a binary index on disk lets the gallery show immediately; only the differences are checked in the background.
 - **Stays in sync:** files copied, renamed or deleted by other programs show up without a manual refresh.
 - Virtualized mosaic gallery that stays smooth with 20,000+ images, plus a monthly timeline, search, filters (date, size, shape) and smart catalogs (recent, screenshots, by year, by format).
+- Hovering a photo frosts its top half and shows the **album it belongs to** (or its folder).
 - HEIC, AVIF, TIFF, camera RAW and video thumbnails through the Windows shell; built-in video playback with LibVLC.
 - **English and Spanish** UI (Settings → Language), four color themes and an optional translucent selection bar.
 

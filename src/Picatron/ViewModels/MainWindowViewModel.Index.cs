@@ -30,6 +30,7 @@ public partial class MainWindowViewModel
     {
         SizeLevel = Settings.SizeLevel;
         DevMode = Settings.DevMode;
+        ImageItemViewModel.AlbumsOf = item => _albums.Where(a => a.Contains(item.Path)).Select(a => a.Name).ToList();
         InitBrowsing();
     }
 

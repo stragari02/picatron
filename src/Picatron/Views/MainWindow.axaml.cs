@@ -119,6 +119,12 @@ public partial class MainWindow : Window
     // ── Gallery ──
 
     // Click: selects. Ctrl (or Cmd) + click: adds or removes. Shift + click: range.
+    /// <summary>The card's album/folder label is worked out when the pointer arrives (albums may have changed).</summary>
+    private void OnCardPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control { DataContext: ImageItemViewModel item }) item.RefreshOrigin();
+    }
+
     private void OnCardTapped(object? sender, TappedEventArgs e)
     {
         if (sender is not Control { DataContext: ImageItemViewModel item } || Vm is not { } vm) return;
