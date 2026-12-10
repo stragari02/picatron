@@ -25,7 +25,7 @@
     <c:FavoriteBrushConverter x:Key="FavoriteBrush" />
     <!-- Gallery card (created and reused by VirtualGallery) -->
     <DataTemplate x:Key="CardTemplate" x:DataType="vm:ImageItemViewModel">
-      <Border Classes="card" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped" ToolTip.Tip="{Binding Path}"
+      <Border Classes="card" Tapped="OnCardTapped" DoubleTapped="OnCardDoubleTapped"
               ContextRequested="OnCardContextRequested" PointerPressed="OnCardPointerPressed" PointerEntered="OnCardPointerEntered"
               PointerMoved="OnCardPointerMoved" PointerReleased="OnCardPointerReleased"
               EffectiveViewportChanged="OnCardViewportChanged" SizeChanged="OnCardSizeChanged"
@@ -172,6 +172,12 @@
     <Style Selector="Border.card:pointerover Panel.veil">
       <Setter Property="Opacity" Value="1" />
       <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- Gallery scrollbar: the window's resize band takes the last 8 px of the client area (extended title bar),
+         so the bar is moved clear of it, and it widens as soon as the pointer arrives -->
+    <Style Selector="ScrollViewer#GalleryScroll /template/ ScrollBar#PART_VerticalScrollBar">
+      <Setter Property="Margin" Value="0,0,8,0" />
+      <Setter Property="ShowDelay" Value="0:0:0.1" />
     </Style>
     <Style Selector="Border.card DockPanel.origin">
       <Setter Property="IsVisible" Value="False" />
@@ -1041,7 +1047,7 @@
       <!-- Mosaic gallery (virtualized: only cards near the view exist).
            Leaves room at the bottom for the selection dock. -->
       <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" x:Name="GalleryScroll">
-        <c:VirtualGallery x:Name="Gallery" Items="{Binding Images}" ColumnWidth="{Binding ColumnWidth}" Spacing="14" Margin="16,10,16,96" />
+        <c:VirtualGallery x:Name="Gallery" Items="{Binding Images}" ColumnWidth="{Binding ColumnWidth}" Spacing="14" Margin="16,10,28,96" />
       </ScrollViewer>
       <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" IsVisible="{Binding IsGalleryEmpty}">
         <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource T.AccentSoft}" HorizontalAlignment="Center">
