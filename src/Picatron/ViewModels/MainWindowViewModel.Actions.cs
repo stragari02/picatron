@@ -1,11 +1,11 @@
-﻿using System.Globalization;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings, Export, Strip }
+public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings, Export, Strip, NewFolder }
 
 // Actions on the selection: delete, rotate, resize, rename, move, albums and analysis.
 public partial class MainWindowViewModel
@@ -24,7 +24,7 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDialogOpen), nameof(IsDeleteDialog), nameof(IsRotateDialog),
         nameof(IsResizeDialog), nameof(IsRenameDialog), nameof(IsNewAlbumDialog), nameof(IsSettingsDialog),
-        nameof(IsExportDialog), nameof(IsStripDialog), nameof(DialogWidth))]
+        nameof(IsExportDialog), nameof(IsStripDialog), nameof(IsNewFolderDialog), nameof(DialogWidth))]
     private DialogKind _dialog;
 
     public bool IsSettingsDialog => Dialog == DialogKind.Settings;

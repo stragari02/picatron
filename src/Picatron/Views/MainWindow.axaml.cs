@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -26,6 +26,7 @@ public partial class MainWindow : Window
         EditorImage.SizeChanged += (_, _) => SyncCropRect();
         FolderTreeView.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
         FolderTreeView.AddHandler(DragDrop.DropEvent, OnTreeDrop);
+        FolderTreeView.ContextRequested += OnTreeContextRequested;
         Gallery.ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)Resources["CardTemplate"]!;
         Gallery.AspectSelector = o => ((ImageItemViewModel)o).AspectRatio;
         // A card that leaves the area near the view releases its thumbnail (except the active image).
@@ -95,6 +96,14 @@ public partial class MainWindow : Window
             Avalonia.Threading.Dispatcher.UIThread.Post(() => AlbumNameBox.Focus());
         if (e.PropertyName == nameof(MainWindowViewModel.Dialog) && Vm is { IsNewAlbumDialog: true })
             Avalonia.Threading.Dispatcher.UIThread.Post(() => DialogsHost.Ensure<DialogsView>().SelectionAlbumBox.Focus());
+        // New folder: the name field gets the focus with the suggested name selected, ready to be overwritten.
+        if (e.PropertyName == nameof(MainWindowViewModel.Dialog) && Vm is { IsNewFolderDialog: true })
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                var box = DialogsHost.Ensure<DialogsView>().NewFolderBox;
+                box.Focus();
+                box.SelectAll();
+            });
         if (e.PropertyName is nameof(MainWindowViewModel.EditCrop) or nameof(MainWindowViewModel.EditorPreview)) SyncCropRect();
         // The viewer glow is computed from the first image that arrives (the thumbnail, instantly).
         if (e.PropertyName == nameof(MainWindowViewModel.FullImage) && Vm is { FullImage: { } shown, Selected: not null }
@@ -244,6 +253,19 @@ public partial class MainWindow : Window
         menu.Items.Add(new Separator());
         menu.Items.Add(WithIcon(Item(n == 1 ? L.T("Delete") : L.F($"Delete {n} images"), () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
         menu.Open(card);
+        e.Handled = true;
+    }
+
+    // Folder tree context menu: new folder inside the one under the pointer, and open it in the Explorer.
+    private void OnTreeContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (e.Source is not Control source || Vm is not { } vm) return;
+        var row = source.FindAncestorOfType<TreeViewItem>(includeSelf: true);
+        if (row?.DataContext is not FolderNodeViewModel node) return;
+        var menu = new ContextMenu();
+        menu.Items.Add(WithIcon(Item(L.T("New folder…"), () => vm.OpenNewFolderCommand.Execute(node)), "I.FolderPlus"));
+        menu.Items.Add(WithIcon(Item(L.T("Open in Explorer"), () => Services.SystemExplorer.Reveal(node.Path)), "I.FolderOpen"));
+        menu.Open(row);
         e.Handled = true;
     }
 

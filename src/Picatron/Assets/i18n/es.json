@@ -744,5 +744,21 @@
   "… {0} more IDAT chunks": "… {0} chunks IDAT más",
   "… {0} more frames": "… {0} fotogramas más",
   "✓ Add to «{0}»": "✓ Añadir a «{0}»",
-  "✨ Auto": "✨ Automático"
+  "✨ Auto": "✨ Automático",
+  "Choose a folder in the tree first.": "Elige primero una carpeta en el árbol.",
+  "New folder": "Nueva carpeta",
+  "«{0}» already exists in this folder.": "«{0}» ya existe en esta carpeta.",
+  "Windows doesn't allow creating folders here.": "Windows no permite crear carpetas aquí.",
+  "The folder couldn't be created: {0}": "No se pudo crear la carpeta: {0}",
+  "Folder «{0}» created in {1}.": "Carpeta «{0}» creada en {1}.",
+  "Write a name for the folder.": "Escribe un nombre para la carpeta.",
+  "That name isn't valid for a folder.": "Ese nombre no es válido para una carpeta.",
+  "A folder name can't contain \\ / : * ? \" < > |": "El nombre de una carpeta no puede contener \\ / : * ? \" < > |",
+  "A folder name can't end with a dot.": "El nombre de una carpeta no puede terminar en punto.",
+  "That name is reserved by Windows.": "Ese nombre está reservado por Windows.",
+  "The name is too long.": "El nombre es demasiado largo.",
+  "Folder name": "Nombre de la carpeta",
+  "New folder…": "Nueva carpeta…",
+  "Open in Explorer": "Abrir en el Explorador",
+  "New folder inside the selected one": "Nueva carpeta dentro de la seleccionada"
 }

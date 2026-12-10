@@ -19,6 +19,7 @@ public static class Icons
         ("Grid", [0xf009]),            // table-cells-large
         ("FolderOpen", [0xf07c]),      // folder-open
         ("Folder", [0xf07b]),          // folder
+        ("FolderPlus", [0xf65e]),      // folder-plus
         ("Drive", [0xf0a0]),           // hard-drive
         ("Refresh", [0xf021]),         // arrows-rotate
         ("Settings", [0xf1de]),        // sliders

@@ -91,6 +91,9 @@ public partial class MainWindowViewModel
     private void ResetExcluded() =>
         SettingsExcluded = string.Join(Environment.NewLine, ImageScanner.DefaultSkippedFolders.Order());
 
+    /// <summary>Videos are indexed (Settings): otherwise the media type filter has nothing to choose and is hidden.</summary>
+    public bool VideosIncluded => Settings.IncludeVideos;
+
     [RelayCommand]
     private async Task SaveSettings()
     {
@@ -106,6 +109,8 @@ public partial class MainWindowViewModel
                             || !excluded.Order().SequenceEqual(Settings.ExcludedFolders.Order(), StringComparer.OrdinalIgnoreCase)
                             || SettingsIncludeVideos != Settings.IncludeVideos;
         Settings.IncludeVideos = SettingsIncludeVideos;
+        OnPropertyChanged(nameof(VideosIncluded));
+        if (!VideosIncluded) MediaFilter = 0; // the media type filter is hidden: it must not keep filtering
         bool gpuChanged = (SettingsRenderIndex == 1) != Settings.UseGpu;
 
         Settings.IndexedFolders = folders;

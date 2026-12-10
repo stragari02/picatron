@@ -255,6 +255,24 @@
             <Button Content="{l:Tr 'Create and add'}" Classes="accent" Command="{Binding ConfirmNewAlbumForSelectionCommand}" />
           </StackPanel>
         </StackPanel>
+
+        <!-- New folder (from the folder tree) -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsNewFolderDialog}">
+          <TextBlock Text="{l:Tr 'New folder'}" Classes="brand" FontSize="21" />
+          <TextBlock Text="{Binding NewFolderParent.Path, FallbackValue=''}" Foreground="{DynamicResource T.TextTer}"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NewFolderParent.Path, FallbackValue=''}" />
+          <TextBox x:Name="NewFolderBox" Text="{Binding NewFolderName}" Watermark="{l:Tr 'Folder name'}">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding ConfirmNewFolderCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <TextBlock Text="{Binding DialogError}" Foreground="#E08A8A" TextWrapping="Wrap"
+                     IsVisible="{Binding DialogError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="{l:Tr 'Cancel'}" Command="{Binding CloseDialogCommand}" />
+            <Button Content="{l:Tr 'Create'}" Classes="accent" Command="{Binding ConfirmNewFolderCommand}" />
+          </StackPanel>
+        </StackPanel>
       </StackPanel>
     </Border>
   </Grid>

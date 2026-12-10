@@ -37,6 +37,15 @@ public static class LocalizationTests
     }
 
     [Test]
+    public static void FolderNamesAreValidated()
+    {
+        foreach (var ok in new[] { "Vacaciones 2026", "fotos.raw", "Año nuevo", "a" })
+            Assert.True(Picatron.ViewModels.MainWindowViewModel.ValidateFolderName(ok) is null, "valid: " + ok);
+        foreach (var bad in new[] { "", "..", "a/b", "a\\b", "what?", "x:y", "dots.", "CON", "nul.txt", "COM1", "LPT9", new string('x', 201) })
+            Assert.True(Picatron.ViewModels.MainWindowViewModel.ValidateFolderName(bad) is not null, "rejected: " + bad);
+    }
+
+    [Test]
     public static void LanguageSwitchesTextsAndFormats()
     {
         try
