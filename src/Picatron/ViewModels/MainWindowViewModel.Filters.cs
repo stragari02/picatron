@@ -4,20 +4,22 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Picatron.ViewModels;
 
-// Text search and filters (dates, size, shape). Combined with the folder and the catalog.
+// Text search and filters (media type, dates, size, shape). Combined with the folder and the catalog.
 public partial class MainWindowViewModel
 {
+    public string[] MediaFilterOptions { get; } = [L.T("All media"), L.T("Images"), L.T("Videos")];
     public string[] SizeFilterOptions { get; } = [L.T("Any size"), L.T("Over 100 KB"), L.T("Over 1 MB"), L.T("Over 5 MB"), L.T("Under 100 KB")];
     public string[] ShapeFilterOptions { get; } = [L.T("Any shape"), L.T("Landscape"), L.T("Portrait"), L.T("Square"), L.T("Large (≥ 12 MP)"), L.T("Small (< 0.5 MP)")];
 
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private DateTime? _dateFrom;
     [ObservableProperty] private DateTime? _dateTo;
+    [ObservableProperty] private int _mediaFilter;
     [ObservableProperty] private int _sizeFilter;
     [ObservableProperty] private int _shapeFilter;
 
     public bool HasActiveFilters =>
-        !string.IsNullOrWhiteSpace(SearchText) || DateFrom is not null || DateTo is not null || SizeFilter != 0 || ShapeFilter != 0;
+        !string.IsNullOrWhiteSpace(SearchText) || DateFrom is not null || DateTo is not null || MediaFilter != 0 || SizeFilter != 0 || ShapeFilter != 0;
 
     private DispatcherTimer? _searchDebounce;
     private string[] _searchTerms = [];
@@ -41,6 +43,7 @@ public partial class MainWindowViewModel
 
     partial void OnDateFromChanged(DateTime? value) => FiltersChanged();
     partial void OnDateToChanged(DateTime? value) => FiltersChanged();
+    partial void OnMediaFilterChanged(int value) => FiltersChanged();
     partial void OnSizeFilterChanged(int value) => FiltersChanged();
     partial void OnShapeFilterChanged(int value) => FiltersChanged();
 
@@ -55,11 +58,12 @@ public partial class MainWindowViewModel
     {
         _searchTerms = [];
 #pragma warning disable MVVMTK0034 // all are reset to zero and it filters only once
-        _searchText = string.Empty; _dateFrom = null; _dateTo = null; _sizeFilter = 0; _shapeFilter = 0;
+        _searchText = string.Empty; _dateFrom = null; _dateTo = null; _mediaFilter = 0; _sizeFilter = 0; _shapeFilter = 0;
 #pragma warning restore MVVMTK0034
         OnPropertyChanged(nameof(SearchText));
         OnPropertyChanged(nameof(DateFrom));
         OnPropertyChanged(nameof(DateTo));
+        OnPropertyChanged(nameof(MediaFilter));
         OnPropertyChanged(nameof(SizeFilter));
         OnPropertyChanged(nameof(ShapeFilter));
         FiltersChanged();
@@ -76,6 +80,9 @@ public partial class MainWindowViewModel
 
         if (DateFrom is { } from && i.Modified.Date < from.Date) return false;
         if (DateTo is { } to && i.Modified.Date > to.Date) return false;
+
+        if (MediaFilter == 1 && i.IsVideo) return false;
+        if (MediaFilter == 2 && !i.IsVideo) return false;
 
         switch (SizeFilter)
         {

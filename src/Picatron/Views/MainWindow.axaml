@@ -1001,6 +1001,8 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
               </Style>
             </WrapPanel.Styles>
+            <ComboBox Classes="chip" x:Name="MediaFilterBox" ItemsSource="{Binding MediaFilterOptions}" SelectedIndex="{Binding MediaFilter}"
+                      Width="140" ToolTip.Tip="{l:Tr 'Media type'}" AutomationProperties.Name="Media type" />
             <c:DateRangePicker x:Name="DateRange" From="{Binding DateFrom}" To="{Binding DateTo}" />
             <ComboBox Classes="chip" ItemsSource="{Binding SizeFilterOptions}" SelectedIndex="{Binding SizeFilter}" Width="168" />
             <ComboBox Classes="chip" ItemsSource="{Binding ShapeFilterOptions}" SelectedIndex="{Binding ShapeFilter}" Width="170" />
