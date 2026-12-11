@@ -1,0 +1,9 @@
+<Project>
+  <!-- The C# Dev Kit extension for VS Code sets the CustomAfterMicrosoftCommonTargets environment
+       variable in its terminals to hook its own targets into every build. Those targets load a task
+       built for .NET 10, so with the .NET 8 SDK (MSBuild 17) `dotnet build`/`dotnet run` fail with
+       MSB4062. Drop the hook when the running MSBuild is too old to load it. -->
+  <PropertyGroup Condition="$(CustomAfterMicrosoftCommonTargets.Contains('csdevkit')) and $([MSBuild]::VersionLessThan('$(MSBuildVersion)', '18.0'))">
+    <CustomAfterMicrosoftCommonTargets></CustomAfterMicrosoftCommonTargets>
+  </PropertyGroup>
+</Project>

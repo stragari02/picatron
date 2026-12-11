@@ -17,6 +17,7 @@ public static class ShellThumbnails
     private static readonly BlockingCollection<(string Path, int Size, TaskCompletionSource<Bitmap?> Done)> Queue = new();
     private static int _started;
 
+    [System.Runtime.Versioning.SupportedOSPlatformGuard("windows")]
     public static bool IsSupported => OperatingSystem.IsWindows();
 
     /// <summary>Thumbnail of up to <paramref name="size"/> px per side, or null if Windows can't generate it.</summary>
@@ -37,6 +38,7 @@ public static class ShellThumbnails
         return tcs.Task.Wait(TimeSpan.FromSeconds(20)) ? tcs.Task.Result : null;
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static void Worker()
     {
         foreach (var (path, size, done) in Queue.GetConsumingEnumerable())
@@ -46,6 +48,7 @@ public static class ShellThumbnails
         }
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static Bitmap? Render(string path, int size)
     {
         var iid = typeof(IShellItemImageFactory).GUID;

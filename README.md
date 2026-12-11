@@ -191,13 +191,32 @@ flowchart LR
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - Windows 10/11 x64 for the full feature set. macOS and Linux run the core, but without HEIC/RAW/video thumbnails or printing.
 
-**Run from source**
+**Build and run from source**
 
-```bash
-git clone <repository-url>
-cd picatron
-dotnet run --project src/Picatron
-```
+1. Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and check it with `dotnet --list-sdks` (an `8.0.x` line must appear).
+2. Get the code:
+   ```powershell
+   git clone <repository-url>
+   cd picatron
+   ```
+3. Restore the NuGet packages and build (Debug):
+   ```powershell
+   dotnet build src/Picatron
+   ```
+   The app lands in `src/Picatron/bin/Debug/net8.0/Picatron.exe`.
+4. Run it (builds first if needed):
+   ```powershell
+   dotnet run --project src/Picatron
+   ```
+5. Run the tests:
+   ```powershell
+   dotnet run --project tests/Picatron.Tests
+   ```
+
+**Build troubleshooting**
+- *"The process cannot access the file … Picatron.exe"* (MSB3021/MSB3027): Picatron is still open and locks its exe. Close it and build again.
+- *MSB4062 "WriteProjectDataSliceTask could not be loaded … System.Runtime, Version=10.0.0.0"*: the C# Dev Kit extension for VS Code injects its own build targets into its terminals, and they need a .NET 10 MSBuild. `Directory.Build.props` turns that hook off when building with the .NET 8 SDK, so a fresh clone builds as is. If you still see it, build from a regular PowerShell window or install the .NET 10 SDK.
+- *CA1416 warnings* about Windows-only APIs: the shell thumbnail code is marked Windows-only; if new warnings appear, guard the call with `OperatingSystem.IsWindows()`.
 
 No `.env` file, API keys or external services are needed: everything runs locally. On first launch Picatron indexes your Pictures and Desktop folders first, then the rest of your drives; drives connected later are picked up automatically. Settings let you limit indexing to specific folders.
 
@@ -239,6 +258,8 @@ picatron/
 │   └── L.cs               # UI language: L.T("text"), L.F($"{n} images"), {l:Tr 'text'} in XAML
 ├── tests/Picatron.Tests/  # Dependency-free test runner that generates its own test images
 ├── build/                 # Portable ZIP publishing script
+├── catalog.md             # Change log: what each commit added, newest first
+├── Directory.Build.props  # Build settings shared by all projects
 ├── scripts/               # Self-contained multi-platform publishing script
 ├── docs/                  # Screenshots and logo
 └── .semgrep/              # Project-specific static analysis rules
@@ -248,7 +269,7 @@ picatron/
 
 ## Testing & Quality Assurance
 
-**Unit and integration tests:** 18 tests, all passing.
+**Unit and integration tests:** 23 tests, all passing.
 
 ```bash
 dotnet run --project tests/Picatron.Tests
