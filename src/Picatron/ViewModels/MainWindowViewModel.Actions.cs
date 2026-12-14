@@ -68,6 +68,7 @@ public partial class MainWindowViewModel
 
     partial void OnIsBusyChanged(bool value)
     {
+        if (!value) RevalidateSearchResults();
         NotifySelectionCommands();
         NotifyUndo();
     }
@@ -551,7 +552,20 @@ public partial class MainWindowViewModel
 
         foreach (var (old, newPath) in changes)
         {
-            if (!index.TryGetValue(old, out var at)) continue;
+            if (!index.TryGetValue(old, out var at))
+            {
+                // A Find copies result outside the index (renamed, moved, deleted from there): it follows its file.
+                if (SimilarSearch.IsOpen && SimilarSearch.Results.Any(r => r.Item == old))
+                {
+                    old.IsSelected = false;
+                    ImageItemViewModel? moved = null;
+                    if (newPath is not null && File.Exists(newPath))
+                        moved = _byPath.GetValueOrDefault(newPath) ?? new ImageItemViewModel(new FileInfo(newPath));
+                    MoveNotes(old, moved);
+                    replaced[old] = moved;
+                }
+                continue;
+            }
             old.ReleaseThumbnail();
             old.IsSelected = false;
             _tree.AddImages(old.Folder, -1);
@@ -592,6 +606,12 @@ public partial class MainWindowViewModel
         // The selection is kept: changed images switch to their new version and deleted ones leave it.
         // With reselect, all the ones just modified also end up selected.
         var visible = Images.ToHashSet();
+        // With the Find copies window open, its results count as visible (they're what's selected there).
+        if (SimilarSearch.IsOpen)
+        {
+            SimilarSearch.OnItemsReplaced(replaced);
+            visible.UnionWith(SimilarSearch.Results.Select(r => r.Item));
+        }
         var keep = _selection
             .Select(s => replaced.TryGetValue(s, out var f) ? f : s)
             .Where(s => s is not null && visible.Contains(s)).Cast<ImageItemViewModel>();

@@ -50,7 +50,7 @@ Picatron works on your files exactly where they live: no import step, no account
 - **Compare two folders** (right-click a folder → Compare with another folder…): the gallery shows both, and the images and videos they share are highlighted in orange, by **same name**, **identical content** or **visually similar** image.
 - **Stays in sync:** files copied, renamed or deleted by other programs show up without a manual refresh.
 - Virtualized mosaic gallery that stays smooth with 20,000+ images, plus a monthly timeline, search, filters (media type, date, size, shape) and smart catalogs (recent, screenshots, by year, by format).
-- **Find copies of one image** (right-click → Find copies of this image…): a split window shows the image and its details on the left and, on the right, a drive and folder browser to choose where to look; it lists files with the same name and images that look more than 90 % alike (resized, re-encoded or converted), with their similarity.
+- **Find copies of one image** (right-click → Find copies of this image…): a split window shows the image and its details on the left and, on the right, a drive and folder browser to choose where to look; it lists files with the same name and images that look more than 90 % alike (resized, re-encoded or converted), with their similarity. The image itself is never listed, even when searching its own folder or reaching it by another path. Results can be selected (click, Ctrl, Shift) and the main selection bar floats over the window to rotate, rename, move, delete, rate them and more; the list follows the changes, and the gallery selection comes back on close.
 - Hovering a photo frosts its top half and shows the **album it belongs to** (or its folder).
 - HEIC, AVIF, TIFF, camera RAW and video thumbnails through the Windows shell; built-in video playback with LibVLC.
 - **English and Spanish** UI (Settings → Language), four color themes and an optional translucent selection bar.
@@ -272,7 +272,7 @@ picatron/
 
 ## Testing & Quality Assurance
 
-**Unit and integration tests:** 26 tests, all passing.
+**Unit and integration tests:** 27 tests, all passing.
 
 ```bash
 dotnet run --project tests/Picatron.Tests

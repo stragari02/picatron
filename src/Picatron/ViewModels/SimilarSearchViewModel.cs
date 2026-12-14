@@ -20,20 +20,28 @@ public sealed record FolderEntry(string Name, string Path, bool IsDrive)
 /// <summary>A copy found: its thumbnail, where it is and why it matches.</summary>
 public partial class SimilarResultViewModel : ObservableObject
 {
-    public SimilarResultViewModel(SimilarMatch match)
+    public SimilarResultViewModel(SimilarMatch match, ImageItemViewModel item)
     {
         Match = match;
+        Item = item;
         Name = System.IO.Path.GetFileName(match.Path);
         Folder = System.IO.Path.GetDirectoryName(match.Path) ?? string.Empty;
         try
         {
             var info = new FileInfo(match.Path);
+            Written = info.LastWriteTimeUtc;
             Details = $"{(info.Length >= 1048576 ? $"{info.Length / 1048576.0:N1} MB" : $"{info.Length / 1024.0:N0} KB")} · {info.LastWriteTime:g}";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Details = string.Empty; }
     }
 
     public SimilarMatch Match { get; }
+
+    /// <summary>The image as the rest of Picatron sees it (the indexed one, or one made for this search): selection and actions use it.</summary>
+    public ImageItemViewModel Item { get; }
+
+    /// <summary>File time when found: if it changes (rotated, cleaned…) the thumbnail is loaded again.</summary>
+    public DateTime Written { get; }
     public string Path => Match.Path;
     public string Name { get; }
     public string Folder { get; }
@@ -107,6 +115,10 @@ public partial class SimilarSearchViewModel : ObservableObject
     /// <summary>Set by the main view model: folder picker, known fingerprints and where to save new ones.</summary>
     public Func<string, Task<string?>>? PickFolder { get; set; }
     private Func<string, IReadOnlyDictionary<string, ulong>>? _knownHashes;
+    private Func<string, ImageItemViewModel>? _itemFor;
+
+    /// <summary>Raised when the window closes (the main view gives back the selection it had).</summary>
+    public event Action? Closed;
     private Action<IReadOnlyList<(string Path, ulong Hash)>>? _storeHashes;
     private HashSet<string> _excluded = new(StringComparer.OrdinalIgnoreCase);
     private ulong _sourceHash;
@@ -151,7 +163,8 @@ public partial class SimilarSearchViewModel : ObservableObject
     partial void OnSearchedChanged(bool value) => OnPropertyChanged(nameof(NoResults));
 
     public void Start(ImageItemViewModel item, HashSet<string> excluded,
-        Func<string, IReadOnlyDictionary<string, ulong>> knownHashes, Action<IReadOnlyList<(string Path, ulong Hash)>> storeHashes)
+        Func<string, IReadOnlyDictionary<string, ulong>> knownHashes, Action<IReadOnlyList<(string Path, ulong Hash)>> storeHashes,
+        Func<string, ImageItemViewModel> itemFor)
     {
         CancelSearch();
         ClearResults();
@@ -159,6 +172,7 @@ public partial class SimilarSearchViewModel : ObservableObject
         Progress = string.Empty;
         _excluded = excluded;
         _knownHashes = knownHashes;
+        _itemFor = itemFor;
         _storeHashes = storeHashes;
         Source = item;
         _sourceHash = item.Hash;
@@ -364,7 +378,8 @@ public partial class SimilarSearchViewModel : ObservableObject
     /// <summary>Inserted in order: the most alike first, then same-name-only matches.</summary>
     private void AddResult(SimilarMatch match)
     {
-        var result = new SimilarResultViewModel(match);
+        if (_itemFor is null) return;
+        var result = new SimilarResultViewModel(match, _itemFor(match.Path));
         int Score(SimilarResultViewModel r) => (r.LooksSame ? 1000 : 0) + r.Match.Similarity + (r.SameName ? 1 : 0);
         int i = 0;
         while (i < Results.Count && Score(Results[i]) >= Score(result)) i++;
@@ -377,6 +392,55 @@ public partial class SimilarSearchViewModel : ObservableObject
     private void CancelSearch()
     {
         _searchCts?.Cancel();
+    }
+
+    // ── Keeping results in step with actions done on them (from the main selection bar) ──
+
+    /// <summary>Indexed images that were deleted (null), moved or renamed (new item), or changed in place (same path).</summary>
+    public void OnItemsReplaced(IReadOnlyDictionary<ImageItemViewModel, ImageItemViewModel?> replaced)
+    {
+        for (int i = Results.Count - 1; i >= 0; i--)
+        {
+            var r = Results[i];
+            if (!replaced.TryGetValue(r.Item, out var fresh)) continue;
+            r.Release();
+            if (fresh is null) { Results.RemoveAt(i); continue; }
+            var moved = new SimilarResultViewModel(r.Match with { Path = fresh.Path }, fresh);
+            Results[i] = moved;
+            moved.LoadThumbnail();
+        }
+        OnPropertyChanged(nameof(NoResults));
+    }
+
+    /// <summary>
+    /// After any action: results whose file is gone (deleted, moved away) leave the list, and those modified on disk
+    /// (rotated, cleaned) load their thumbnail again. Covers images that aren't in the index too.
+    /// Returns the items that left.
+    /// </summary>
+    public List<ImageItemViewModel> Revalidate()
+    {
+        var gone = new List<ImageItemViewModel>();
+        for (int i = Results.Count - 1; i >= 0; i--)
+        {
+            var r = Results[i];
+            if (!File.Exists(r.Path))
+            {
+                r.Release();
+                Results.RemoveAt(i);
+                gone.Add(r.Item);
+                continue;
+            }
+            DateTime written;
+            try { written = File.GetLastWriteTimeUtc(r.Path); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            if (written == r.Written) continue;
+            r.Release();
+            var fresh = new SimilarResultViewModel(r.Match, r.Item);
+            Results[i] = fresh;
+            fresh.LoadThumbnail();
+        }
+        OnPropertyChanged(nameof(NoResults));
+        return gone;
     }
 
     private void ClearResults()
@@ -396,5 +460,6 @@ public partial class SimilarSearchViewModel : ObservableObject
         ClearResults();
         Source = null;
         SetPreview(null, owned: false);
+        Closed?.Invoke();
     }
 }

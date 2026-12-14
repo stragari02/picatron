@@ -67,6 +67,10 @@ public partial class MainWindow : Window
                 Gallery.InvalidateLayout();
             };
             RestoreWindowState(vm.Settings);
+            vm.SimilarSearch.PropertyChanged += (_, pe) =>
+            {
+                if (pe.PropertyName == nameof(SimilarSearchViewModel.IsOpen)) MoveSelectionDock(vm.SimilarSearch.IsOpen);
+            };
             vm.RestartRequested += () =>
             {
                 _restart = true;
@@ -92,6 +96,19 @@ public partial class MainWindow : Window
     }
 
     private bool _restart;
+
+    /// <summary>
+    /// The selection dock lives in the gallery; while the Find copies window is open it moves on top of it (into
+    /// DockOverlayHost) so the selected results can use the same actions, and goes back when it closes.
+    /// </summary>
+    private void MoveSelectionDock(bool overSearch)
+    {
+        var target = overSearch ? (Panel)DockOverlayHost : GalleryPane;
+        if (SelectionDock.Parent == target || SelectionDock.Parent is not Panel from) return;
+        from.Children.Remove(SelectionDock);
+        target.Children.Add(SelectionDock);
+        Grid.SetRow(SelectionDock, overSearch ? 0 : 2);
+    }
 
     private void RestoreWindowState(Services.AppSettings s)
     {
@@ -763,13 +780,6 @@ public partial class MainWindow : Window
             if (e.Key == Key.Escape) { vm.Inspector.CloseCommand.Execute(null); e.Handled = true; }
             return;
         }
-        // Find copies window: Esc closes it; other keys belong to its own fields (path box, folder list).
-        if (vm.SimilarSearch.IsOpen)
-        {
-            if (e.Key == Key.Escape) { vm.SimilarSearch.CloseCommand.Execute(null); e.Handled = true; }
-            return;
-        }
-
         if (vm.IsEditorOpen)
         {
             if (e.Key == Key.Escape) { vm.CloseEditorCommand.Execute(null); e.Handled = true; }
@@ -806,7 +816,33 @@ public partial class MainWindow : Window
             return;
         }
 
-        bool ctrlKey = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+        // Find copies window (under the viewer and editor its actions open). Esc unselects, then closes it;
+        // the selection bar's keys work on the selected results; the rest belong to its fields.
+        if (vm.SimilarSearch.IsOpen)
+        {
+            bool ctrlDown = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+            if (e.Key == Key.Escape)
+            {
+                if (vm.HasSelection) vm.ClearSelectionCommand.Execute(null);
+                else vm.SimilarSearch.CloseCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+            if (e.Source is TextBox) return;
+            switch (e.Key)
+            {
+                case Key.Z when ctrlDown && vm.UndoCommand.CanExecute(null): await vm.UndoCommand.ExecuteAsync(null); break;
+                case Key.C when ctrlDown && vm.CopyToClipboardCommand.CanExecute(null): await vm.CopyToClipboardCommand.ExecuteAsync(null); break;
+                case Key.Delete when vm.AskDeleteCommand.CanExecute(null): vm.AskDeleteCommand.Execute(null); break;
+                case Key.F2 when vm.OpenRenameCommand.CanExecute(null): vm.OpenRenameCommand.Execute(null); break;
+                case >= Key.D0 and <= Key.D5 when !ctrlDown && vm.HasSelection: vm.SetRatingCommand.Execute(((int)(e.Key - Key.D0)).ToString()); break;
+                default: return;
+            }
+            e.Handled = true;
+            return;
+        }
+
+        bool ctrlKey =e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         if (e.Key == Key.F && ctrlKey) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
 
         // Gallery. Don't interfere while typing in a text field.

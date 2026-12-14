@@ -1107,7 +1107,7 @@
       </StackPanel>
 
       <!-- Selection dock: floats at the bottom, centered, and slides in -->
-      <Viewbox Grid.Row="2" Classes="dock" StretchDirection="DownOnly" Stretch="Uniform" IsVisible="{Binding HasSelection}"
+      <Viewbox Grid.Row="2" Classes="dock" x:Name="SelectionDock" StretchDirection="DownOnly" Stretch="Uniform" IsVisible="{Binding HasSelection}"
                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,18">
       <Viewbox.RenderTransform><TranslateTransform /></Viewbox.RenderTransform>
       <Border Classes="selbar dockbar" x:Name="SelectionBar" Classes.glass="{Binding TranslucentSelectionBar}">
@@ -1230,6 +1230,12 @@
       </Viewbox>
       </Grid>
     </Grid>
+
+    <!-- Find copies of one image. Under the viewer, editor and analysis, which its actions can open. -->
+    <c:LazyView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding SimilarSearch.IsOpen}" x:Name="SimilarSearchHost"
+                ViewType="{x:Type v:SimilarSearchView}" />
+    <!-- While it's open the selection dock moves here, so it floats over its results (see MainWindow.axaml.cs) -->
+    <Panel Grid.Row="1" Grid.RowSpan="2" x:Name="DockOverlayHost" IsVisible="{Binding SimilarSearch.IsOpen}" />
 
     <!-- Enlarged viewer: «HUD». Near-black background with the glow of the photo's colors, dot grid,
          translucent floating panels, framing corners around the image and a thumbnail strip. -->
@@ -1491,10 +1497,6 @@
     <!-- Analysis window -->
     <c:LazyView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding Inspector.IsOpen}" x:Name="InspectorHost"
                 ViewType="{x:Type v:InspectorView}" />
-
-    <!-- Find copies of one image -->
-    <c:LazyView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding SimilarSearch.IsOpen}" x:Name="SimilarSearchHost"
-                ViewType="{x:Type v:SimilarSearchView}" />
 
     <!-- Action dialogs (created the first time one opens) -->
     <c:LazyView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsDialogOpen}" x:Name="DialogsHost"

@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using Picatron.ViewModels;
 
 namespace Picatron.Views;
@@ -14,5 +16,14 @@ public partial class SimilarSearchView : UserControl
     {
         if (DataContext is MainWindowViewModel vm && (e.Source as Control)?.DataContext is FolderEntry entry)
             vm.SimilarSearch.OpenEntryCommand.Execute(entry);
+    }
+
+    /// <summary>Click on a result selects it like a gallery card (Ctrl toggles, Shift selects a range); its buttons don't.</summary>
+    private void OnResultTapped(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || (sender as Control)?.DataContext is not SimilarResultViewModel result) return;
+        if (e.Source is Visual source && source.FindAncestorOfType<Button>(includeSelf: true) is not null) return;
+        vm.ClickSearchResult(result, ctrl: e.KeyModifiers.HasFlag(KeyModifiers.Control), shift: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+        e.Handled = true;
     }
 }

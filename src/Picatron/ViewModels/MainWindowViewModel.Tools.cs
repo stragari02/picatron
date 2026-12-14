@@ -106,6 +106,14 @@ public partial class MainWindowViewModel
     private void FindCopies()
     {
         if (FirstSelected() is not { } item) return;
+        // The gallery selection is put aside while the window is open (results are selected instead) and given back on close.
+        if (!SimilarSearch.IsOpen)
+        {
+            _beforeSearchSelection = GetSelectedItems();
+            _beforeSearchCurrent = Current;
+            SimilarSearch.Closed -= OnSimilarSearchClosed;
+            SimilarSearch.Closed += OnSimilarSearchClosed;
+        }
         SimilarSearch.PickFolder = PickFolder;
         SimilarSearch.Start(item, _excluded,
             // Fingerprints already in the index aren't computed again…
@@ -117,7 +125,60 @@ public partial class MainWindowViewModel
             {
                 foreach (var (path, hash) in computed)
                     if (_byPath.TryGetValue(path, out var known) && known.Hash == 0) { known.Hash = hash; _indexDirty = true; }
+            },
+            // Results are the indexed images when they are (ratings, tags…), or ones made just for the search.
+            path =>
+            {
+                if (_byPath.TryGetValue(path, out var known)) return known;
+                var transient = new ImageItemViewModel(new FileInfo(path));
+                ApplyNotes(transient);
+                return transient;
             });
+        SetSelection([], null);
+    }
+
+    private List<ImageItemViewModel>? _beforeSearchSelection;
+    private ImageItemViewModel? _beforeSearchCurrent;
+
+    private void OnSimilarSearchClosed()
+    {
+        var visible = Images.ToHashSet();
+        var previous = (_beforeSearchSelection ?? []).Where(visible.Contains).ToList();
+        var current = _beforeSearchCurrent is { } c && visible.Contains(c) ? c : previous.LastOrDefault();
+        _beforeSearchSelection = null;
+        _beforeSearchCurrent = null;
+        SetSelection(previous, current);
+    }
+
+    /// <summary>Click on a result card: same rules as the gallery (Ctrl toggles, Shift selects a range), in results order.</summary>
+    public void ClickSearchResult(SimilarResultViewModel result, bool ctrl, bool shift)
+    {
+        var order = SimilarSearch.Results.Select(r => r.Item).ToList();
+        var item = result.Item;
+        int a = shift && _anchor is not null ? order.IndexOf(_anchor) : -1;
+        if (a >= 0)
+        {
+            int b = order.IndexOf(item);
+            var range = order.Skip(Math.Min(a, b)).Take(Math.Abs(a - b) + 1);
+            SetSelection(ctrl ? _selection.Concat(range) : range, item, keepAnchor: true);
+            return;
+        }
+        if (ctrl)
+        {
+            SetSelection(_selection.Contains(item) ? _selection.Where(i => i != item) : _selection.Append(item), item);
+            return;
+        }
+        SetSelection([item], item);
+    }
+
+    /// <summary>After an action, results whose file is gone leave the list and the selection.</summary>
+    private void RevalidateSearchResults()
+    {
+        if (!SimilarSearch.IsOpen) return;
+        var gone = SimilarSearch.Revalidate().ToHashSet();
+        if (gone.Count == 0 || !_selection.Any(gone.Contains)) return;
+        var keep = _selection.Where(i => !gone.Contains(i)).ToList();
+        SetSelection(keep, Current is { } c && keep.Contains(c) ? c : keep.LastOrDefault());
     }
 
     // ── Editor ──

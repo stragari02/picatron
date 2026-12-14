@@ -36,4 +36,31 @@ public static class SimilarSearchTests
         Assert.True(SimilarSearch.Check(src, source, @"D:\x\photo.mp4", _ => throw new InvalidOperationException()) is { SameName: true },
             "videos are matched by name only (no fingerprint)");
     }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern bool CreateHardLink(string newFile, string existingFile, IntPtr security);
+
+    [Test]
+    public static void TheSourceImageIsNeverItsOwnCopy()
+    {
+        var dir = Directory.CreateTempSubdirectory("picatron-same-").FullName;
+        try
+        {
+            var photo = Path.Combine(dir, "photo.jpg");
+            File.WriteAllBytes(photo, [1, 2, 3, 4]);
+            var copy = Path.Combine(dir, "sub", "photo.jpg");
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(photo, copy);
+
+            Assert.True(SimilarSearch.IsSameFile(photo, photo.ToUpperInvariant()), "the same path written differently");
+            Assert.True(!SimilarSearch.IsSameFile(photo, copy), "a real copy is another file");
+            // The same file reached by another path (here a hard link; also junctions, mapped drives…) is still the source.
+            var link = Path.Combine(dir, "sub2", "photo.jpg");
+            Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+            if (OperatingSystem.IsWindows() && CreateHardLink(link, photo, IntPtr.Zero))
+                Assert.True(SimilarSearch.IsSameFile(photo, link), "another path to the same file");
+            Assert.True(SimilarSearch.Check(photo, 1, photo, _ => 1) is null, "the source isn't listed as its own copy");
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
 }

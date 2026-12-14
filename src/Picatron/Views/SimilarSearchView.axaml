@@ -143,7 +143,8 @@
 
         <Panel Grid.Row="6">
           <ScrollViewer>
-            <ItemsControl ItemsSource="{Binding SimilarSearch.Results}">
+            <!-- Bottom margin: room for the main selection bar, which floats over this window -->
+            <ItemsControl ItemsSource="{Binding SimilarSearch.Results}" Margin="0,0,0,96">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <WrapPanel />
@@ -151,7 +152,8 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:SimilarResultViewModel">
-                  <Border Classes="resultcard" ToolTip.Tip="{Binding Path}">
+                  <Border Classes="resultcard" ToolTip.Tip="{Binding Path}" Tapped="OnResultTapped" Cursor="Hand">
+                    <Panel>
                     <StackPanel>
                       <Panel Height="130" Background="#20000000">
                         <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -174,6 +176,14 @@
                         </Button>
                       </StackPanel>
                     </StackPanel>
+                    <!-- Selected: same frame and check as the gallery cards (the main selection bar acts on it) -->
+                    <Border CornerRadius="12" BorderThickness="3" BorderBrush="{DynamicResource T.Accent}" IsHitTestVisible="False"
+                            IsVisible="{Binding Item.IsSelected}" />
+                    <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource T.Accent}" Margin="8"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" IsVisible="{Binding Item.IsSelected}">
+                      <PathIcon Data="{StaticResource I.Check}" Width="11" Height="11" Foreground="{DynamicResource T.OnAccent}" />
+                    </Border>
+                    </Panel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

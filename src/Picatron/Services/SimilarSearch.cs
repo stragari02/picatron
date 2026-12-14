@@ -31,10 +31,47 @@ public static class SimilarSearch
     /// </summary>
     public static SimilarMatch? Check(string source, ulong sourceHash, string candidate, Func<string, ulong> hashOf)
     {
-        if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(candidate), StringComparison.OrdinalIgnoreCase)) return null;
+        if (IsSameFile(source, candidate)) return null;
         bool sameName = SameName(source, candidate);
         int similarity = sourceHash != 0 && !ImageScanner.IsVideo(candidate) ? Similarity(sourceHash, hashOf(candidate)) : 0;
         var match = new SimilarMatch(candidate, similarity, sameName);
         return sameName || match.LooksSame ? match : null;
+    }
+
+    /// <summary>
+    /// Is <paramref name="candidate"/> the very same file as <paramref name="source"/>? Besides the path, on Windows it
+    /// compares the file's identity (volume + file number), so the image isn't listed as a copy of itself when it's
+    /// reached through another path (a folder link, a mapped drive, a redirected Desktop…). The identity is only
+    /// read when name and size already match, which keeps the search fast.
+    /// </summary>
+    public static bool IsSameFile(string source, string candidate)
+    {
+        try
+        {
+            if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(candidate), StringComparison.OrdinalIgnoreCase)) return true;
+            if (!string.Equals(Path.GetFileName(source), Path.GetFileName(candidate), StringComparison.OrdinalIgnoreCase)) return false;
+            if (new FileInfo(source).Length != new FileInfo(candidate).Length) return false;
+            return OperatingSystem.IsWindows() && FileId(source) is { } a && FileId(candidate) is { } b && a == b;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct BY_HANDLE_FILE_INFORMATION
+    {
+        public uint Attributes;
+        public long CreationTime, LastAccessTime, LastWriteTime;
+        public uint VolumeSerialNumber, FileSizeHigh, FileSizeLow, NumberOfLinks, FileIndexHigh, FileIndexLow;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle handle, out BY_HANDLE_FILE_INFORMATION info);
+
+    private static (uint Volume, ulong Index)? FileId(string path)
+    {
+        using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return GetFileInformationByHandle(handle, out var info)
+            ? (info.VolumeSerialNumber, ((ulong)info.FileIndexHigh << 32) | info.FileIndexLow)
+            : null;
     }
 }
