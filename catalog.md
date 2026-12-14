@@ -5,6 +5,13 @@ app grew. Add a new entry at the top with each commit (short hash, date, summary
 
 ---
 
+### 71efd5f · 2026-12-14 · Find this face in other photos
+- With one photo selected: right-click → **Find this face in other photos…** (also in the selection bar's More menu). It opens the Find copies window in face mode.
+- The photo's faces are found and numbered, both as boxes on the image and as small crops. A click on either leaves a face out of the search.
+- **Search** lists the photos in the chosen folder or drive where any chosen face appears with 90 % or more similarity (the model's same-person threshold), showing how many faces match. Results can be selected and acted on like any Find copies result.
+- Recognition runs offline: FaceAiSharp (SCRFD detector + ArcFace embeddings on ONNX Runtime, CPU). The models are loaded on first use and add about 80 MB.
+- Fix: the status after **Move to folder** was always in Spanish; it now follows the UI language.
+
 ### 5674773 · 2026-12-14 · Find copies: select results and act on them
 - The searched image is never listed as its own copy, even when searching its own folder or reaching the same file by another path (compared by file identity).
 - Results can be selected like gallery cards (click, Ctrl, Shift): they get the accent frame and check, and the main selection bar floats over the window with all its actions (rotate, rename, move, delete, rate, find copies…). Delete, F2, Ctrl+Z and 0–5 work too; Esc unselects, then closes.
