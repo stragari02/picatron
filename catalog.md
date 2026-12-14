@@ -5,6 +5,16 @@ app grew. Add a new entry at the top with each commit (short hash, date, summary
 
 ---
 
+### fe4b587 · 2026-12-14 · Drag folders and compare folders
+- Tree folders can be dragged onto another folder to move them; Ctrl copies. A confirmation shows what moves where, the target lights up while dragging, and Ctrl+Z undoes it (an undone copy goes to the recycle bin).
+- Images inside a moved folder keep their ratings, tags and albums; folders dragged in from Explorer are indexed.
+- Indexed roots, Pictures and Desktop can be copied but not moved.
+- New **Compare folders** (button next to the tree title, or right-click a folder → Compare with another folder…): the gallery shows folder A and folder B as two groups, and files the other folder also has get a translucent orange veil with a badge: *same name*, *identical* (same bytes) or *similar* (resized or re-encoded image).
+- Buttons to select the duplicates of A or of B (e.g. to delete them), and options to include subfolders and to compare names only.
+
+### fe7bb07 · 2026-12-10 · Change catalog
+- Added this file: every commit with what it changed, newest first.
+
 ### 26b5719 · 2026-12-10 · Build fix for VS Code terminals
 - `Directory.Build.props` turns off the C# Dev Kit build hook when building with the .NET 8 SDK; that hook needs a .NET 10 MSBuild and made `dotnet build` / `dotnet run` fail with MSB4062.
 - Shell thumbnails are marked Windows-only (no more CA1416 warnings).
