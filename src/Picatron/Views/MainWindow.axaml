@@ -1095,6 +1095,8 @@
       <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" x:Name="GalleryScroll">
         <c:VirtualGallery x:Name="Gallery" Items="{Binding Images}" ColumnWidth="{Binding ColumnWidth}" Spacing="14" Margin="16,10,28,96" />
       </ScrollViewer>
+      <!-- Drag-selection rectangle (see MarqueeSelector) -->
+      <Canvas Grid.Row="2" x:Name="GalleryMarquee" IsHitTestVisible="False" />
       <StackPanel Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" IsVisible="{Binding IsGalleryEmpty}">
         <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource T.AccentSoft}" HorizontalAlignment="Center">
           <PathIcon Data="{StaticResource I.Search}" Width="24" Height="24" Foreground="{DynamicResource T.Accent}" />

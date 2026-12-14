@@ -63,6 +63,29 @@ public partial class MainWindowViewModel
         SetSelection([item], item);
     }
 
+    // ── Drag selection (rectangle), like Explorer ──
+
+    private HashSet<ImageItemViewModel> _boxBase = new();
+
+    /// <summary>The drag starts: the current selection is the base Ctrl and Shift work against.</summary>
+    public void BeginBoxSelect() => _boxBase = _selection.ToHashSet();
+
+    /// <summary>
+    /// The images the rectangle touches become the selection; with Ctrl they're toggled against the selection there
+    /// was before the drag, with Shift they're added to it.
+    /// </summary>
+    public void BoxSelect(IReadOnlyList<ImageItemViewModel> touched, bool toggle, bool add)
+    {
+        var touchedSet = touched.ToHashSet();
+        IEnumerable<ImageItemViewModel> next = toggle
+            ? _boxBase.Where(i => !touchedSet.Contains(i)).Concat(touched.Where(t => !_boxBase.Contains(t)))
+            : add ? _boxBase.Concat(touched) : touched;
+        var list = next.ToList();
+        var listSet = list.ToHashSet();
+        var current = touched.LastOrDefault(listSet.Contains);
+        SetSelection(list, current, keepAnchor: current is null);
+    }
+
     /// <summary>Selects only this image (or none).</summary>
     public void Select(ImageItemViewModel? item) => SetSelection(item is null ? [] : [item], item);
 

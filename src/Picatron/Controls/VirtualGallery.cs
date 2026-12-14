@@ -295,6 +295,19 @@ public class VirtualGallery : Panel
         sv.Offset = new Vector(sv.Offset.X, Math.Max(0, y));
     }
 
+    /// <summary>
+    /// Items whose card touches an area (in this control's coordinates), in gallery order. Works from the layout,
+    /// so cards far from the view, which don't exist as controls, count too (drag selection).
+    /// </summary>
+    public List<object> ItemsIn(Rect area)
+    {
+        if (_layoutDirty) BuildLayout(Bounds.Width > 0 ? Bounds.Width : _layoutWidth);
+        var items = new List<object>();
+        foreach (var e in _entries)
+            if (e.Item is not null && e.Rect.Intersects(area)) items.Add(e.Item);
+        return items;
+    }
+
     /// <summary>Neighboring item in a direction (for moving with the arrow keys).</summary>
     public object? Neighbor(object item, int dx, int dy)
     {

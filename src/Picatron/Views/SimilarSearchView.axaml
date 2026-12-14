@@ -229,9 +229,9 @@
         <TextBlock Grid.Row="5" Text="{Binding SimilarSearch.Progress}" Foreground="{DynamicResource T.TextSec}" Margin="2,10,0,10" TextWrapping="Wrap" />
 
         <Panel Grid.Row="6">
-          <ScrollViewer>
+          <ScrollViewer x:Name="ResultsScroll">
             <!-- Bottom margin: room for the main selection bar, which floats over this window -->
-            <ItemsControl ItemsSource="{Binding SimilarSearch.Results}" Margin="0,0,0,96">
+            <ItemsControl x:Name="ResultsList" ItemsSource="{Binding SimilarSearch.Results}" Margin="0,0,0,96">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <WrapPanel />
@@ -276,6 +276,8 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
+          <!-- Drag-selection rectangle over the results (see MarqueeSelector) -->
+          <Canvas x:Name="ResultsMarquee" IsHitTestVisible="False" />
           <TextBlock Text="{Binding SimilarSearch.NoResultsText}" Foreground="{DynamicResource T.TextTer}"
                      HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding SimilarSearch.NoResults}" />
           <TextBlock Text="{Binding SimilarSearch.IntroText}"

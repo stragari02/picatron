@@ -44,6 +44,15 @@ public partial class MainWindow : Window
         FolderTreeView.AddHandler(PointerReleasedEvent, (_, _) => _treeDrag = null, RoutingStrategies.Bubble, handledEventsToo: true);
         FolderTreeView.ContextRequested += OnTreeContextRequested;
         Gallery.ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)Resources["CardTemplate"]!;
+        // Drag on an empty spot of the gallery: rectangle selection, like Explorer.
+        var marquee = new Controls.MarqueeSelector(GalleryScroll, Gallery, GalleryMarquee, Gallery.ItemsIn, (items, mods) =>
+            Vm?.BoxSelect(items.Cast<ImageItemViewModel>().ToList(),
+                toggle: mods.HasFlag(KeyModifiers.Control) || mods.HasFlag(KeyModifiers.Meta), add: mods.HasFlag(KeyModifiers.Shift)));
+        marquee.Started += () =>
+        {
+            Vm?.BeginBoxSelect();
+            Gallery.Focus();
+        };
         Gallery.AspectSelector = o => ((ImageItemViewModel)o).AspectRatio;
         // A card that leaves the area near the view releases its thumbnail (except the active image).
         Gallery.ItemRecycled = o =>

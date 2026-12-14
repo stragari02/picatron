@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Picatron.ViewModels;
@@ -9,7 +10,29 @@ namespace Picatron.Views;
 /// <summary>«Find copies» window: an image on the left; folder browser and results on the right.</summary>
 public partial class SimilarSearchView : UserControl
 {
-    public SimilarSearchView() => InitializeComponent();
+    public SimilarSearchView()
+    {
+        InitializeComponent();
+        // Drag on an empty spot of the results: rectangle selection, like Explorer (and like the gallery).
+        var marquee = new Controls.MarqueeSelector(ResultsScroll, ResultsList, ResultsMarquee, ResultsIn, (items, mods) =>
+            (DataContext as MainWindowViewModel)?.BoxSelect(items.Cast<SimilarResultViewModel>().Select(r => r.Item).ToList(),
+                toggle: mods.HasFlag(KeyModifiers.Control) || mods.HasFlag(KeyModifiers.Meta), add: mods.HasFlag(KeyModifiers.Shift)));
+        marquee.Started += () => (DataContext as MainWindowViewModel)?.BeginBoxSelect();
+    }
+
+    /// <summary>Results whose card touches an area of the list, in list order.</summary>
+    private IReadOnlyList<object> ResultsIn(Rect area)
+    {
+        var touched = new List<object>();
+        foreach (var container in ResultsList.GetRealizedContainers())
+        {
+            // The card itself (without the gap around it)
+            var card = (container as ContentPresenter)?.Child ?? container;
+            if (card.DataContext is not SimilarResultViewModel result || card.TranslatePoint(default, ResultsList) is not { } at) continue;
+            if (new Rect(at, card.Bounds.Size).Intersects(area)) touched.Add(result);
+        }
+        return touched;
+    }
 
     /// <summary>Double-click on a drive or folder opens it (a single click selects it as the place to search).</summary>
     private void OnFolderDoubleTapped(object? sender, TappedEventArgs e)
