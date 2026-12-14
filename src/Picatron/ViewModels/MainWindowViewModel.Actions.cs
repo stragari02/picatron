@@ -63,6 +63,7 @@ public partial class MainWindowViewModel
         CopyToClipboardCommand.NotifyCanExecuteChanged();
         OpenEditorCommand.NotifyCanExecuteChanged();
         ShowOnMapCommand.NotifyCanExecuteChanged();
+        FindCopiesCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsBusyChanged(bool value)

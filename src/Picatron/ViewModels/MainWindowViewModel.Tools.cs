@@ -96,6 +96,30 @@ public partial class MainWindowViewModel
         GalleryLayoutChanged?.Invoke();
     }
 
+    // ── Find copies of one image (special search window) ──
+
+    public SimilarSearchViewModel SimilarSearch { get; } = new();
+
+    private bool CanFindCopies() => SelectionCount == 1 && !IsBusy && !IsRecycleMode;
+
+    [RelayCommand(CanExecute = nameof(CanFindCopies))]
+    private void FindCopies()
+    {
+        if (FirstSelected() is not { } item) return;
+        SimilarSearch.PickFolder = PickFolder;
+        SimilarSearch.Start(item, _excluded,
+            // Fingerprints already in the index aren't computed again…
+            root => _all.Where(i => i.Hash != 0 && IsUnder(i.Path, root))
+                        .GroupBy(i => i.Path, StringComparer.OrdinalIgnoreCase)
+                        .ToDictionary(g => g.Key, g => g.First().Hash, StringComparer.OrdinalIgnoreCase),
+            // …and the new ones are kept for next time.
+            computed =>
+            {
+                foreach (var (path, hash) in computed)
+                    if (_byPath.TryGetValue(path, out var known) && known.Hash == 0) { known.Hash = hash; _indexDirty = true; }
+            });
+    }
+
     // ── Editor ──
 
     [ObservableProperty]

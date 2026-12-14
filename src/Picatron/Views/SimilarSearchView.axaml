@@ -1,0 +1,191 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Picatron"
+             xmlns:vm="using:Picatron.ViewModels"
+             x:Class="Picatron.Views.SimilarSearchView"
+             x:DataType="vm:MainWindowViewModel">
+  <!-- «Find copies» window: the image on the left, where to search and what was found on the right.
+       Created the first time it opens (see LazyView). -->
+  <UserControl.Styles>
+    <Style Selector="Border.resultcard">
+      <Setter Property="Width" Value="196" />
+      <Setter Property="Margin" Value="0,0,12,12" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="{DynamicResource T.Card}" />
+      <Setter Property="BoxShadow" Value="0 3 10 0 #40000000" />
+    </Style>
+    <Style Selector="Button.place">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Background="{DynamicResource T.Window}" RowDefinitions="Auto,*">
+    <Border Grid.Row="0" Background="{DynamicResource T.Bar}" Padding="16,10">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="{l:Tr 'Find copies'}" Classes="brand" FontSize="21" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding SimilarSearch.Source.Name, FallbackValue=''}" Foreground="{DynamicResource T.TextSec}"
+                   VerticalAlignment="Center" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="2" Classes="icon" Command="{Binding SimilarSearch.CloseCommand}" ToolTip.Tip="{l:Tr 'Close (Esc)'}"
+                AutomationProperties.Name="Close find copies">
+          <PathIcon Data="{StaticResource I.Close}" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="2*,3*">
+      <!-- ── Left: the image and its basic information ── -->
+      <Grid RowDefinitions="*,Auto" Margin="16,16,8,16">
+        <Border Background="{DynamicResource T.Panel}" CornerRadius="14" ClipToBounds="True" Padding="8">
+          <Image Source="{Binding SimilarSearch.Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Border>
+        <Border Grid.Row="1" Background="{DynamicResource T.Panel}" CornerRadius="14" Padding="14,10" Margin="0,12,0,0">
+          <ItemsControl ItemsSource="{Binding SimilarSearch.Info}" Grid.IsSharedSizeScope="True">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SearchInfoRow">
+                <Grid Margin="0,3">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="InfoName" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource T.TextTer}" Margin="0,0,16,0" />
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </Grid>
+
+      <!-- ── Right: where to search, and the copies found ── -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,200,Auto,Auto,*" Margin="8,16,16,16">
+        <TextBlock Classes="caps" Text="{l:Tr 'Where to search'}" Margin="2,0,0,8" />
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+          <Button Classes="place" Margin="0,0,6,6" Command="{Binding SimilarSearch.GoToPlaceCommand}" CommandParameter="pc">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource I.Drive}" Width="12" Height="12" />
+              <TextBlock Text="{l:Tr 'This PC'}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="place" Margin="0,0,6,6" Command="{Binding SimilarSearch.GoToPlaceCommand}" CommandParameter="pictures">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource I.Images}" Width="12" Height="12" />
+              <TextBlock Text="{l:Tr 'Pictures'}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="place" Margin="0,0,6,6" Command="{Binding SimilarSearch.GoToPlaceCommand}" CommandParameter="desktop">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource I.Desktop}" Width="12" Height="12" />
+              <TextBlock Text="{l:Tr 'Desktop'}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="place" Margin="0,0,6,6" Command="{Binding SimilarSearch.GoToPlaceCommand}" CommandParameter="image">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource I.FolderOpen}" Width="12" Height="12" />
+              <TextBlock Text="{l:Tr 'This image\'s folder'}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="place" Margin="0,0,6,6" Command="{Binding SimilarSearch.PickSearchFolderCommand}" Content="{l:Tr 'Choose…'}" />
+        </WrapPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,0,0,8">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Button Classes="icon" Command="{Binding SimilarSearch.GoUpCommand}" ToolTip.Tip="{l:Tr 'Up one level'}" AutomationProperties.Name="Up">
+              <PathIcon Data="{StaticResource I.ChevronLeft}" Width="14" Height="14" />
+            </Button>
+            <TextBox Grid.Column="1" x:Name="SearchPathBox" Text="{Binding SimilarSearch.PathText}" Margin="8,0"
+                     Watermark="{l:Tr 'This PC: choose a drive'}">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding SimilarSearch.GoToPathCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="2" Content="{l:Tr 'Go'}" Command="{Binding SimilarSearch.GoToPathCommand}" />
+          </Grid>
+          <TextBlock Text="{Binding SimilarSearch.BrowserError}" Foreground="#E08A8A" Margin="46,6,0,0" TextWrapping="Wrap"
+                     IsVisible="{Binding SimilarSearch.BrowserError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <ListBox Grid.Row="3" x:Name="SearchFolderList" ItemsSource="{Binding SimilarSearch.Entries}" SelectedItem="{Binding SimilarSearch.SelectedEntry}"
+                 Background="{DynamicResource T.Panel}" CornerRadius="12" DoubleTapped="OnFolderDoubleTapped"
+                 ToolTip.Tip="{l:Tr 'Double-click to open a folder; select one to search in it'}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FolderEntry">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <PathIcon Data="{StaticResource I.Drive}" Width="14" Height="14" IsVisible="{Binding IsDrive}" />
+                <PathIcon Classes="folder" Data="{StaticResource I.Folder}" Width="14" Height="14" IsVisible="{Binding IsFolder}" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{l:Tr 'Search in'}" Foreground="{DynamicResource T.TextTer}" FontSize="12" />
+            <TextBlock Text="{Binding SimilarSearch.SearchTargetText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding SimilarSearch.SearchTargetText}" />
+          </StackPanel>
+          <CheckBox Grid.Column="1" Content="{l:Tr 'Include subfolders'}" IsChecked="{Binding SimilarSearch.IncludeSubfolders}" Margin="12,0" />
+          <Panel Grid.Column="2">
+            <Button Classes="accent" x:Name="SearchCopiesButton" Command="{Binding SimilarSearch.SearchCommand}" IsVisible="{Binding !SimilarSearch.IsSearching}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource I.Search}" Width="14" Height="14" />
+                <TextBlock Text="{l:Tr 'Search'}" />
+              </StackPanel>
+            </Button>
+            <Button Content="{l:Tr 'Stop'}" Command="{Binding SimilarSearch.CancelSearchCommand}" IsVisible="{Binding SimilarSearch.IsSearching}" />
+          </Panel>
+        </Grid>
+
+        <TextBlock Grid.Row="5" Text="{Binding SimilarSearch.Progress}" Foreground="{DynamicResource T.TextSec}" Margin="2,10,0,10" TextWrapping="Wrap" />
+
+        <Panel Grid.Row="6">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding SimilarSearch.Results}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SimilarResultViewModel">
+                  <Border Classes="resultcard" ToolTip.Tip="{Binding Path}">
+                    <StackPanel>
+                      <Panel Height="130" Background="#20000000">
+                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        <Border Background="#F0FFA000" CornerRadius="9" Padding="7,2" Margin="8"
+                                HorizontalAlignment="Left" VerticalAlignment="Top">
+                          <TextBlock Text="{Binding MatchText}" Foreground="#2A1A00" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </Border>
+                      </Panel>
+                      <StackPanel Margin="10,8,10,4" Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Folder}" Foreground="{DynamicResource T.TextTer}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Details}" Foreground="{DynamicResource T.TextTer}" FontSize="11" />
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="4" Margin="6,0,6,8">
+                        <Button Classes="icon flat" Command="{Binding RevealCommand}" ToolTip.Tip="{l:Tr 'Show in folder'}" AutomationProperties.Name="Show in folder">
+                          <PathIcon Data="{StaticResource I.FolderOpen}" Width="14" Height="14" />
+                        </Button>
+                        <Button Classes="icon flat" Command="{Binding OpenFileCommand}" ToolTip.Tip="{l:Tr 'Open with the default app'}" AutomationProperties.Name="Open">
+                          <PathIcon Data="{StaticResource I.OpenImage}" Width="14" Height="14" />
+                        </Button>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <TextBlock Text="{l:Tr 'No copies found there. Try a larger folder or a whole drive.'}" Foreground="{DynamicResource T.TextTer}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding SimilarSearch.NoResults}" />
+          <TextBlock Text="{l:Tr 'Choose where to search and press Search: copies with the same name or that look more than 90 % alike will appear here.'}"
+                     Foreground="{DynamicResource T.TextTer}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !SimilarSearch.Searched}" />
+        </Panel>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

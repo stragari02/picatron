@@ -1198,6 +1198,9 @@
                   <MenuItem Header="{l:Tr 'Clean metadata (privacy)…'}" Command="{Binding AskStripCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Shield}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem Header="{l:Tr 'Find copies of this image…'}" Command="{Binding FindCopiesCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Search}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
                   <MenuItem Header="{l:Tr 'Find duplicates'}" Command="{Binding FindDuplicatesCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Duplicates}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
@@ -1488,6 +1491,10 @@
     <!-- Analysis window -->
     <c:LazyView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding Inspector.IsOpen}" x:Name="InspectorHost"
                 ViewType="{x:Type v:InspectorView}" />
+
+    <!-- Find copies of one image -->
+    <c:LazyView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding SimilarSearch.IsOpen}" x:Name="SimilarSearchHost"
+                ViewType="{x:Type v:SimilarSearchView}" />
 
     <!-- Action dialogs (created the first time one opens) -->
     <c:LazyView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding IsDialogOpen}" x:Name="DialogsHost"

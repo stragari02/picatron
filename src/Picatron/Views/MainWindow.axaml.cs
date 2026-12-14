@@ -311,6 +311,7 @@ public partial class MainWindow : Window
         {
             menu.Items.Add(WithIcon(Item(L.T("Open"), async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
             menu.Items.Add(WithIcon(Item(L.T("Show in folder"), () => Services.SystemExplorer.Reveal(item.Path)), "I.FolderOpen"));
+            menu.Items.Add(WithIcon(Item(L.T("Find copies of this image…"), () => vm.FindCopiesCommand.Execute(null)), "I.Search"));
             menu.Items.Add(new Separator());
         }
         menu.Items.Add(WithIcon(Item(L.T("Rotate left"), () => vm.AskRotateCommand.Execute("left")), "I.RotateLeft"));
@@ -760,6 +761,12 @@ public partial class MainWindow : Window
         if (vm.Inspector.IsOpen)
         {
             if (e.Key == Key.Escape) { vm.Inspector.CloseCommand.Execute(null); e.Handled = true; }
+            return;
+        }
+        // Find copies window: Esc closes it; other keys belong to its own fields (path box, folder list).
+        if (vm.SimilarSearch.IsOpen)
+        {
+            if (e.Key == Key.Escape) { vm.SimilarSearch.CloseCommand.Execute(null); e.Handled = true; }
             return;
         }
 
