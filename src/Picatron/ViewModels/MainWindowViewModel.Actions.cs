@@ -5,7 +5,7 @@ using Picatron.Services;
 
 namespace Picatron.ViewModels;
 
-public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings, Export, Strip, NewFolder }
+public enum DialogKind { None, Delete, Rotate, Resize, Rename, NewAlbum, Settings, Export, Strip, NewFolder, MoveFolder, Compare }
 
 // Actions on the selection: delete, rotate, resize, rename, move, albums and analysis.
 public partial class MainWindowViewModel
@@ -24,11 +24,12 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDialogOpen), nameof(IsDeleteDialog), nameof(IsRotateDialog),
         nameof(IsResizeDialog), nameof(IsRenameDialog), nameof(IsNewAlbumDialog), nameof(IsSettingsDialog),
-        nameof(IsExportDialog), nameof(IsStripDialog), nameof(IsNewFolderDialog), nameof(DialogWidth))]
+        nameof(IsExportDialog), nameof(IsStripDialog), nameof(IsNewFolderDialog), nameof(IsMoveFolderDialog),
+        nameof(IsCompareDialog), nameof(DialogWidth))]
     private DialogKind _dialog;
 
     public bool IsSettingsDialog => Dialog == DialogKind.Settings;
-    public double DialogWidth => Dialog == DialogKind.Settings ? 900 : 480;
+    public double DialogWidth => Dialog switch { DialogKind.Settings => 900, DialogKind.Compare => 600, _ => 480 };
     public bool IsExportDialog => Dialog == DialogKind.Export;
     public bool IsStripDialog => Dialog == DialogKind.Strip;
 

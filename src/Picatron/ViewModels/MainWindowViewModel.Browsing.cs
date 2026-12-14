@@ -38,7 +38,8 @@ public partial class MainWindowViewModel
     {
         Settings.SortMode = SortKeys[Math.Clamp(value, 0, SortKeys.Length - 1)];
         OnPropertyChanged(nameof(CanGroup));
-        Images = new ObservableCollection<ImageItemViewModel>(Sorted(Images));
+        // Duplicates and folder comparison keep their own order (by group).
+        if (!IsCompareMode && !IsDuplicatesMode) Images = new ObservableCollection<ImageItemViewModel>(Sorted(Images));
         GalleryLayoutChanged?.Invoke();
     }
 
@@ -56,6 +57,7 @@ public partial class MainWindowViewModel
     {
         get
         {
+            if (IsCompareMode) return CompareGroupName;
             if (IsDuplicatesMode) return DuplicateGroupName;
             if (!GroupByMonth) return null;
             return SortIndex switch

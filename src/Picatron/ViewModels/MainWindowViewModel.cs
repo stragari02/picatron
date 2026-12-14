@@ -134,6 +134,8 @@ public partial class MainWindowViewModel : ObservableObject
             _duplicateGroups = new();
             GalleryLayoutChanged?.Invoke();
         }
+        // So does folder comparison.
+        LeaveCompareMode();
         // The recycle bin view lists its own items (only the search and the filters apply).
         var visible = IsRecycleMode ? Sorted(_recycled.Where(MatchesFilters)) : Sorted(_all.Where(Matches));
         _matchCount = visible.Count;

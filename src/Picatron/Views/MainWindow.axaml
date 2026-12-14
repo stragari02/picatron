@@ -76,6 +76,9 @@
                 </Border.Background>
               </Border>
             </Panel>
+            <!-- Folder comparison: the other folder has this file too (same name, identical or similar) -->
+            <Border Background="#59FFA000" BorderBrush="#FFB000" BorderThickness="2" CornerRadius="14"
+                    IsVisible="{Binding IsCompareMatch}" IsHitTestVisible="False" />
             <Border Classes="caption" VerticalAlignment="Bottom" Padding="10,6">
               <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -107,6 +110,9 @@
                 </StackPanel>
               </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <Border Background="#F0FFA000" CornerRadius="9" Padding="7,2" IsVisible="{Binding IsCompareMatch}" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CompareText}" Foreground="#2A1A00" FontSize="11" FontWeight="SemiBold" />
+              </Border>
               <Border Background="#B0000000" CornerRadius="9" Padding="7,2" IsVisible="{Binding IsVideo}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="5">
                   <PathIcon Data="{StaticResource I.Video}" Width="12" Height="12" Foreground="White" />
@@ -437,6 +443,15 @@
     <Style Selector="ListBox.side ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
     </Style>
+    <Style Selector="TreeView.side Border.droptarget">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="TreeView.side Border.droptarget.active">
+      <Setter Property="Background" Value="{DynamicResource T.AccentSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
     <Style Selector="TreeView.side TreeViewItem /template/ Border#PART_LayoutRoot">
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Margin" Value="0,1" />
@@ -742,9 +757,13 @@
 
           <!-- ── Folders ── -->
           <DockPanel Grid.Row="1" IsVisible="{Binding #TabFolders.IsChecked}" Margin="6,6,6,8">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="12,0,4,0">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="12,0,4,0">
               <TextBlock Classes="caps" Text="{l:Tr 'Drives and folders'}" VerticalAlignment="Center" Margin="0,6" />
-              <Button Grid.Column="1" Classes="icon flat" x:Name="NewFolderButton" Command="{Binding OpenNewFolderCommand}"
+              <Button Grid.Column="1" Classes="icon flat" x:Name="CompareFoldersButton" Command="{Binding OpenCompareCommand}"
+                      ToolTip.Tip="{l:Tr 'Compare two folders (find duplicates between them)'}" AutomationProperties.Name="Compare folders">
+                <PathIcon Data="{StaticResource I.Compare}" Width="14" Height="14" />
+              </Button>
+              <Button Grid.Column="2" Classes="icon flat" x:Name="NewFolderButton" Command="{Binding OpenNewFolderCommand}"
                       ToolTip.Tip="{l:Tr 'New folder inside the selected one'}" AutomationProperties.Name="New folder">
                 <PathIcon Data="{StaticResource I.FolderPlus}" Width="14" Height="14" />
               </Button>
@@ -759,6 +778,8 @@
               </TreeView.Styles>
               <TreeView.ItemTemplate>
                 <TreeDataTemplate x:DataType="vm:FolderNodeViewModel" ItemsSource="{Binding Children}">
+                  <!-- Drop target highlight while a folder is dragged over it -->
+                  <Border Classes="droptarget" Classes.active="{Binding IsDropTarget}" Margin="-6,-3" Padding="6,3" CornerRadius="7">
                   <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Path}">
                     <PathIcon Classes="folder" Data="{StaticResource I.Folder}" Width="14" Height="14" Margin="0,0,10,0"
                               IsVisible="{Binding IsFolder}" />
@@ -769,6 +790,7 @@
                       <TextBlock Text="{Binding CountText}" />
                     </Border>
                   </Grid>
+                  </Border>
                 </TreeDataTemplate>
               </TreeView.ItemTemplate>
             </TreeView>
@@ -1032,6 +1054,22 @@
           </StackPanel>
         </Border>
       </Grid>
+
+      <!-- Folder comparison -->
+      <Border Grid.Row="1" IsVisible="{Binding IsCompareMode}" Background="#33261A" Padding="14,8" CornerRadius="14"
+              BorderBrush="#66FFA000" BorderThickness="1" Margin="16,8,16,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding CompareSummary}" VerticalAlignment="Center" Foreground="#FFB84D" TextWrapping="Wrap" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="{l:Tr 'Select duplicates in A'}" Command="{Binding SelectCompareDuplicatesCommand}" CommandParameter="A" />
+            <Button Content="{l:Tr 'Select duplicates in B'}" Command="{Binding SelectCompareDuplicatesCommand}" CommandParameter="B" />
+            <Button Classes="icon" Command="{Binding ExitCompareCommand}" ToolTip.Tip="{l:Tr 'Exit comparison'}"
+                    AutomationProperties.Name="Exit comparison">
+              <PathIcon Data="{StaticResource I.Exit}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
 
       <!-- Duplicates mode -->
       <Border Grid.Row="1" IsVisible="{Binding IsDuplicatesMode}" Background="#2E2A1A" Padding="14,8" CornerRadius="14"

@@ -46,6 +46,8 @@ Picatron works on your files exactly where they live: no import step, no account
 - **Plug and browse:** USB sticks, memory cards and portable disks connected while Picatron is open appear in the tree and are indexed on the spot; when unplugged they leave the gallery, and their ratings, tags and albums are kept for next time.
 - **Instant reopen:** a binary index on disk lets the gallery show immediately; only the differences are checked in the background.
 - **New folders** right from the folder tree (right-click a folder, or the button next to its title).
+- **Drag folders in the tree** onto another folder to move them (hold **Ctrl** to copy); ratings, tags and albums follow the files, and **Ctrl+Z** undoes it. Folders dragged in from Explorer work too.
+- **Compare two folders** (right-click a folder → Compare with another folder…): the gallery shows both, and the images and videos they share are highlighted in orange, by **same name**, **identical content** or **visually similar** image.
 - **Stays in sync:** files copied, renamed or deleted by other programs show up without a manual refresh.
 - Virtualized mosaic gallery that stays smooth with 20,000+ images, plus a monthly timeline, search, filters (media type, date, size, shape) and smart catalogs (recent, screenshots, by year, by format).
 - Hovering a photo frosts its top half and shows the **album it belongs to** (or its folder).
@@ -269,7 +271,7 @@ picatron/
 
 ## Testing & Quality Assurance
 
-**Unit and integration tests:** 23 tests, all passing.
+**Unit and integration tests:** 25 tests, all passing.
 
 ```bash
 dotnet run --project tests/Picatron.Tests

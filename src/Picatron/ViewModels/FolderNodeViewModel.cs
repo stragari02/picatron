@@ -36,6 +36,9 @@ public partial class FolderNodeViewModel : ObservableObject
 
     [ObservableProperty] private bool _isExpanded;
 
+    /// <summary>A folder is being dragged over this one and can be dropped here.</summary>
+    [ObservableProperty] private bool _isDropTarget;
+
     public string CountText
     {
         get
@@ -114,6 +117,29 @@ public class FolderTree
     private readonly HashSet<string> _pinned = new(StringComparer.OrdinalIgnoreCase);
 
     public void Pin(string path) => _pinned.Add(Normalize(path));
+
+    /// <summary>
+    /// A folder moved away: its pins follow it to <paramref name="newPath"/> (or are dropped if null) and its
+    /// nodes leave the tree (those with images already left as their images moved).
+    /// </summary>
+    public void MoveFolder(string oldPath, string? newPath)
+    {
+        oldPath = Normalize(oldPath);
+        var prefix = oldPath + System.IO.Path.DirectorySeparatorChar;
+        bool Under(string p) => p.Equals(oldPath, StringComparison.OrdinalIgnoreCase) || p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+
+        foreach (var pin in _pinned.Where(Under).ToList())
+        {
+            _pinned.Remove(pin);
+            if (newPath is not null) _pinned.Add(Normalize(newPath) + pin[oldPath.Length..]);
+        }
+        if (Find(oldPath) is { Parent: { } parent } node && node.ImageCount <= 0)
+        {
+            parent.Children.Remove(node);
+            foreach (var key in _nodes.Keys.Where(Under).ToList()) _nodes.Remove(key);
+            Prune(parent);
+        }
+    }
 
     /// <summary>
     /// Adds (or subtracts) images to a folder and all its parents. Folders left without

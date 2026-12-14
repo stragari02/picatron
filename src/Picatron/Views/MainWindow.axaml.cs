@@ -35,7 +35,13 @@ public partial class MainWindow : Window
 
         EditorImage.SizeChanged += (_, _) => SyncCropRect();
         FolderTreeView.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
+        FolderTreeView.AddHandler(DragDrop.DragLeaveEvent, (_, _) => SetDropTarget(null));
         FolderTreeView.AddHandler(DragDrop.DropEvent, OnTreeDrop);
+        // Tree folders can be dragged too (onto another folder, or out to Explorer). handledEventsToo: the tree
+        // item marks the press as handled when it selects the folder.
+        FolderTreeView.AddHandler(PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
+        FolderTreeView.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Bubble, handledEventsToo: true);
+        FolderTreeView.AddHandler(PointerReleasedEvent, (_, _) => _treeDrag = null, RoutingStrategies.Bubble, handledEventsToo: true);
         FolderTreeView.ContextRequested += OnTreeContextRequested;
         Gallery.ItemTemplate = (Avalonia.Controls.Templates.IDataTemplate)Resources["CardTemplate"]!;
         Gallery.AspectSelector = o => ((ImageItemViewModel)o).AspectRatio;
@@ -204,20 +210,69 @@ public partial class MainWindow : Window
     private static FolderNodeViewModel? NodeAt(DragEventArgs e) =>
         (e.Source as Control)?.DataContext as FolderNodeViewModel;
 
+    // ── Dragging tree folders ──
+
+    private (Point Origin, FolderNodeViewModel Node)? _treeDrag;
+    private FolderNodeViewModel? _dropTarget;
+
+    private void OnTreePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _treeDrag = null;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.Source is not Control source) return;
+        // Not from the expand arrow: only from the folder's own row.
+        if (source.FindAncestorOfType<ToggleButton>(includeSelf: true) is not null) return;
+        if (source.FindAncestorOfType<TreeViewItem>(includeSelf: true)?.DataContext is FolderNodeViewModel { IsFolder: true } node)
+            _treeDrag = (e.GetPosition(this), node);
+    }
+
+    private async void OnTreePointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_treeDrag is not { } drag) return;
+        var delta = e.GetPosition(this) - drag.Origin;
+        if (Math.Abs(delta.X) + Math.Abs(delta.Y) < 10) return;
+        _treeDrag = null;
+        if (await StorageProvider.TryGetFolderFromPathAsync(drag.Node.Path) is not { } folder) return;
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(DataFormat.File, folder));
+        await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Copy | DragDropEffects.Move);
+        SetDropTarget(null);
+    }
+
+    private void SetDropTarget(FolderNodeViewModel? node)
+    {
+        if (_dropTarget == node) return;
+        if (_dropTarget is not null) _dropTarget.IsDropTarget = false;
+        _dropTarget = node;
+        if (node is not null) node.IsDropTarget = true;
+    }
+
+    /// <summary>Dropped paths split into files and folders.</summary>
+    private static (List<string> Files, List<string> Folders) SplitDropped(IDataTransfer data)
+    {
+        var paths = DroppedFiles(data);
+        return (paths.Where(File.Exists).ToList(), paths.Where(Directory.Exists).ToList());
+    }
+
     private void OnTreeDragOver(object? sender, DragEventArgs e)
     {
-        bool accepts = NodeAt(e) is { IsDrive: false } && DroppedFiles(e.DataTransfer).Count > 0;
         bool copy = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var node = NodeAt(e);
+        var (files, folders) = SplitDropped(e.DataTransfer);
+        bool accepts = node is not null && Vm is { } vm &&
+                       ((files.Count > 0 && !node.IsDrive) || (folders.Count > 0 && folders.Any(f => vm.CheckFolderDrop(f, node, copy) is null)));
+        SetDropTarget(accepts && folders.Count > 0 ? node : null);
         if (!accepts) e.DragEffects = DragDropEffects.None;
         else e.DragEffects = copy ? DragDropEffects.Copy : DragDropEffects.Move;
     }
 
     private async void OnTreeDrop(object? sender, DragEventArgs e)
     {
+        SetDropTarget(null);
         if (NodeAt(e) is not { } node || Vm is not { } vm) return;
-        var files = DroppedFiles(e.DataTransfer);
-        if (files.Count == 0) return;
-        await vm.DropFilesAsync(files, node.Path, copy: e.KeyModifiers.HasFlag(KeyModifiers.Control));
+        bool copy = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var (files, folders) = SplitDropped(e.DataTransfer);
+        if (folders.Count > 0) vm.AskFolderDrop(folders, node, copy);
+        else if (files.Count > 0 && !node.IsDrive) await vm.DropFilesAsync(files, node.Path, copy);
     }
 
     private async Task CopyFilesAsync(IReadOnlyList<string> paths)
@@ -287,6 +342,7 @@ public partial class MainWindow : Window
         if (row?.DataContext is not FolderNodeViewModel node) return;
         var menu = new ContextMenu();
         menu.Items.Add(WithIcon(Item(L.T("New folder…"), () => vm.OpenNewFolderCommand.Execute(node)), "I.FolderPlus"));
+        menu.Items.Add(WithIcon(Item(L.T("Compare with another folder…"), () => vm.OpenCompareCommand.Execute(node)), "I.Compare"));
         menu.Items.Add(WithIcon(Item(L.T("Open in Explorer"), () => Services.SystemExplorer.Reveal(node.Path)), "I.FolderOpen"));
         menu.Open(row);
         e.Handled = true;

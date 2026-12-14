@@ -117,6 +117,26 @@ public partial class ImageItemViewModel : ObservableObject
         }
     }
 
+    /// <summary>Folder comparison: what this file shares with the other folder (none = it's only here).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCompareMatch), nameof(CompareText))]
+    private CompareMatch _compareMatch;
+
+    public bool IsCompareMatch => CompareMatch != CompareMatch.None;
+
+    /// <summary>Card badge: «same name · identical», «similar»…</summary>
+    public string CompareText
+    {
+        get
+        {
+            var parts = new List<string>(3);
+            if (CompareMatch.HasFlag(CompareMatch.Name)) parts.Add(L.T("same name"));
+            if (CompareMatch.HasFlag(CompareMatch.Content)) parts.Add(L.T("identical"));
+            if (CompareMatch.HasFlag(CompareMatch.Similar)) parts.Add(L.T("similar"));
+            return string.Join(" · ", parts);
+        }
+    }
+
     /// <summary>Image selected in the gallery (highlighted and shown in the info panel).</summary>
     [ObservableProperty] private bool _isSelected;
 
