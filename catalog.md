@@ -5,6 +5,12 @@ app grew. Add a new entry at the top with each commit (short hash, date, summary
 
 ---
 
+### ad1f4c8 · 2026-12-14 · Drag selection like Explorer
+- Press on an empty spot of the gallery and drag: a translucent accent rectangle follows the pointer and every card it touches is selected (the selection bar appears and works on them).
+- **Ctrl** + drag toggles the touched cards against the previous selection, **Shift** + drag adds them. Past the top or bottom edge the view scrolls by itself (faster the further away), and a plain click on an empty spot unselects everything.
+- Works everywhere the gallery is used (including **Find duplicates** groups), counting cards far from view from the layout, and in the Find copies / face results window.
+- Pressing on a card still selects it or drags its files, as before.
+
 ### 71efd5f · 2026-12-14 · Find this face in other photos
 - With one photo selected: right-click → **Find this face in other photos…** (also in the selection bar's More menu). It opens the Find copies window in face mode.
 - The photo's faces are found and numbered, both as boxes on the image and as small crops. A click on either leaves a face out of the search.
