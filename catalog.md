@@ -5,6 +5,11 @@ app grew. Add a new entry at the top with each commit (short hash, date, summary
 
 ---
 
+### 5674773 · 2026-12-14 · Find copies: select results and act on them
+- The searched image is never listed as its own copy, even when searching its own folder or reaching the same file by another path (compared by file identity).
+- Results can be selected like gallery cards (click, Ctrl, Shift): they get the accent frame and check, and the main selection bar floats over the window with all its actions (rotate, rename, move, delete, rate, find copies…). Delete, F2, Ctrl+Z and 0–5 work too; Esc unselects, then closes.
+- The list follows what the actions do: renamed or moved results update, deleted ones leave, modified ones reload their thumbnail. The gallery selection is put aside while the window is open and comes back on close.
+
 ### 47b4e38 · 2026-12-14 · Find copies of one image
 - With one image selected: right-click → **Find copies of this image…** (also in the selection bar's More menu).
 - A split window: the image and its basic information (name, folder, format, size, date, dimensions) on the left; on the right a browser for drives and folders (This PC, Pictures, Desktop, the image's folder, a path box, up one level, or the system picker).
