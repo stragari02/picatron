@@ -21,7 +21,14 @@ public partial class FolderNodeViewModel : ObservableObject
     public string Name { get; }
     public FolderNodeViewModel? Parent { get; }
     public bool IsDrive { get; }
-    public bool IsFolder => !IsDrive;
+    public bool IsFolder => !IsDrive && !IsShortcut;
+
+    /// <summary>
+    /// A quick-access entry at the top of the tree (e.g. «Desktop (OneDrive)») for a folder that also appears in
+    /// its place inside its drive; it shows the same images and count.
+    /// </summary>
+    public FolderNodeViewModel? ShortcutTarget { get; init; }
+    public bool IsShortcut => ShortcutTarget is not null;
     public ObservableCollection<FolderNodeViewModel> Children { get; } = new();
 
     /// <summary>Images in this folder and its subfolders.</summary>
@@ -77,6 +84,25 @@ public class FolderTree
     }
 
     public FolderNodeViewModel? Find(string path) => _nodes.GetValueOrDefault(Normalize(path));
+
+    private int _shortcuts;
+
+    /// <summary>
+    /// Adds a quick-access entry above the drives for a folder (kept in the tree even when empty), named so
+    /// it's recognizable at a glance; it mirrors the folder's image count.
+    /// </summary>
+    public FolderNodeViewModel AddShortcut(string path, string name)
+    {
+        var target = Ensure(path);
+        Pin(path);
+        var shortcut = new FolderNodeViewModel(target.Path, name, null) { ShortcutTarget = target, ImageCount = target.ImageCount };
+        target.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FolderNodeViewModel.ImageCount)) shortcut.ImageCount = target.ImageCount;
+        };
+        Roots.Insert(_shortcuts++, shortcut);
+        return shortcut;
+    }
 
     /// <summary>Takes a drive (or root folder) and everything under it out of the tree.</summary>
     public void RemoveRoot(string path)

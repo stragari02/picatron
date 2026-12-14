@@ -327,6 +327,7 @@ public partial class MainWindow : Window
             // In the recycle bin: look at it, put it back, or delete it for good.
             if (n == 1) menu.Items.Add(WithIcon(Item(L.T("Open"), async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
             menu.Items.Add(WithIcon(Item(L.T("Restore to its folder"), async () => await vm.RestoreSelectedCommand.ExecuteAsync(null)), "I.Undo"));
+            menu.Items.Add(WithIcon(Item(L.T("Restore to another folder or drive…"), async () => await vm.RestoreSelectedToCommand.ExecuteAsync(null)), "I.Move"));
             menu.Items.Add(new Separator());
             menu.Items.Add(WithIcon(Item(L.T("Delete permanently"), () => vm.AskDeleteCommand.Execute(null)), "I.Delete"));
             menu.Open(card);

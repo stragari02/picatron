@@ -79,8 +79,16 @@ public partial class MainWindowViewModel
                 if (!roots.Any(r => IsUnder(desktop, r.Path)))
                     roots.Insert(Math.Min(1, roots.Count), (desktop, _tree.Ensure(desktop)));
                 _tree.Pin(desktop);
-                FolderTree.Reveal(_tree.Ensure(desktop));
             }
+            // …and each one also gets a named entry at the top of the tree, so the local Desktop and the one
+            // OneDrive backs up are told apart without digging into C:\Users\…
+            foreach (var (desktop, kind) in ImageScanner.GetDesktops())
+                _tree.AddShortcut(desktop, kind switch
+                {
+                    ImageScanner.DesktopKind.OneDrive => L.T("Desktop (OneDrive)"),
+                    ImageScanner.DesktopKind.Public => L.T("Public desktop"),
+                    _ => L.T("Desktop"),
+                });
         }
         else
         {

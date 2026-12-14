@@ -42,7 +42,7 @@ Picatron works on your files exactly where they live: no import step, no account
 ## Key Features
 
 **Finding and browsing**
-- Indexes every drive (or only the folders you choose) and skips system, program and dev folders (`Windows`, `AppData`, `node_modules`…). Your **Pictures and Desktop** folders are loaded first and always visible in the tree.
+- Indexes every drive (or only the folders you choose) and skips system, program and dev folders (`Windows`, `AppData`, `node_modules`…). Your **Pictures and Desktop** folders are loaded first and always visible in the tree. Every desktop (local, the one OneDrive moved, and the public one if it holds images) gets a labeled shortcut at the top of the tree, and OneDrive files that are only in the cloud are indexed too.
 - **Plug and browse:** USB sticks, memory cards and portable disks connected while Picatron is open appear in the tree and are indexed on the spot; when unplugged they leave the gallery, and their ratings, tags and albums are kept for next time.
 - **Instant reopen:** a binary index on disk lets the gallery show immediately; only the differences are checked in the background.
 - **New folders** right from the folder tree (right-click a folder, or the button next to its title).
@@ -61,7 +61,7 @@ Picatron works on your files exactly where they live: no import step, no account
 - Ratings, favorites, tags and albums. Your notes follow an image when it's renamed or moved.
 - Batch actions: **lossless JPEG rotation**, resized copies, batch rename, move, drag and drop to other apps, export to a folder or ZIP.
 - Deleting sends images to the recycle bin; hold **Ctrl** in the confirmation dialog to delete them permanently instead.
-- **Recycle bin view** (Catalogs → Recycle bin): the images and videos in the Windows recycle bin, to restore them to their folder or delete them for good.
+- **Recycle bin view** (Catalogs → Recycle bin): the images and videos in the Windows recycle bin, to restore them to their folder or delete them for good. If the original folder can't be used (a disconnected drive, a folder Windows won't let you write to), Picatron asks for another folder or drive; **Restore to another folder or drive…** does it directly.
 - **Undo (Ctrl+Z)** for every file-changing action.
 - **Duplicate finder** based on perceptual hashing: it finds resized or re-encoded copies too, not just byte-identical ones.
 - Non-destructive editor (crop, brightness, contrast, saturation, auto-levels) that always saves a new file.
@@ -275,7 +275,7 @@ picatron/
 
 ## Testing & Quality Assurance
 
-**Unit and integration tests:** 29 tests, all passing.
+**Unit and integration tests:** 30 tests, all passing.
 
 ```bash
 dotnet run --project tests/Picatron.Tests

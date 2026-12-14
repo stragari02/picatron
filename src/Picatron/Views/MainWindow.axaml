@@ -785,6 +785,8 @@
                               IsVisible="{Binding IsFolder}" />
                     <PathIcon Data="{StaticResource I.Drive}" Width="15" Height="15" Foreground="{DynamicResource T.AccentText}" Margin="0,0,10,0"
                               IsVisible="{Binding IsDrive}" />
+                    <PathIcon Data="{StaticResource I.Desktop}" Width="15" Height="15" Foreground="{DynamicResource T.AccentText}" Margin="0,0,10,0"
+                              IsVisible="{Binding IsShortcut}" />
                     <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <Border Grid.Column="2" Classes="count">
                       <TextBlock Text="{Binding CountText}" />
@@ -1131,6 +1133,10 @@
             <Button Classes="icon" x:Name="RestoreButton" ToolTip.Tip="{l:Tr 'Restore to its folder'}" AutomationProperties.Name="Restore"
                     Command="{Binding RestoreSelectedCommand}">
               <PathIcon Data="{StaticResource I.Undo}" />
+            </Button>
+            <Button Classes="icon" x:Name="RestoreToButton" ToolTip.Tip="{l:Tr 'Restore to another folder or drive…'}" AutomationProperties.Name="Restore to"
+                    Command="{Binding RestoreSelectedToCommand}">
+              <PathIcon Data="{StaticResource I.Move}" />
             </Button>
             <Button Classes="icon danger" ToolTip.Tip="{l:Tr 'Delete permanently (Del)'}" AutomationProperties.Name="Delete permanently"
                     Command="{Binding AskDeleteCommand}">

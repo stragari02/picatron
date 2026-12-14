@@ -46,17 +46,105 @@ public partial class MainWindowViewModel
         OnPropertyChanged(nameof(GalleryEmptyText));
         NotifySelectionCommands();
         RestoreSelectedCommand.NotifyCanExecuteChanged();
+        RestoreSelectedToCommand.NotifyCanExecuteChanged();
         if (IsRecycleMode && refresh) _ = RefreshRecycleBinAsync();
     }
 
     private bool CanRestore() => IsRecycleMode && HasSelection && !IsBusy;
 
-    /// <summary>Puts the selected files back in their folders and adds them to the gallery again.</summary>
+    /// <summary>
+    /// Puts the selected files back in their folders and adds them to the gallery again. Those that can't go back
+    /// (their drive isn't connected, the folder can't be created, no permission…) stay in the bin and a dialog
+    /// offers to restore them to another folder or drive.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanRestore))]
     private async Task RestoreSelected()
     {
         var items = GetSelectedItems().Where(i => i.Recycled is not null).ToList();
         if (items.Count == 0) return;
+        var (restored, failed) = await RestoreAsync(items, folder: null);
+        if (failed.Count == 0)
+        {
+            Status = L.F($"{Count(restored)} restored to their folder.");
+            return;
+        }
+        _restorePending = failed.Select(f => f.Item).ToList();
+        RestoreElsewherePrompt = RestorePrompt(restored, failed);
+        Dialog = DialogKind.RestoreElsewhere;
+    }
+
+    /// <summary>Restores the selected files into a folder or drive chosen now, instead of where they were.</summary>
+    [RelayCommand(CanExecute = nameof(CanRestore))]
+    private async Task RestoreSelectedTo()
+    {
+        var items = GetSelectedItems().Where(i => i.Recycled is not null).ToList();
+        if (items.Count == 0 || PickFolder is null) return;
+        if (await PickFolder(L.T("Folder or drive to restore into")) is not { } folder) return;
+        await RestoreIntoAsync(items, folder);
+    }
+
+    // ── Restoring elsewhere when the original folder isn't available ──
+
+    private List<ImageItemViewModel> _restorePending = new();
+    public bool IsRestoreElsewhereDialog => Dialog == DialogKind.RestoreElsewhere;
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty] private string _restoreElsewherePrompt = string.Empty;
+
+    /// <summary>«2 restored. 3 couldn't go back to their folder: E:\Photos isn't available (…)».</summary>
+    private string RestorePrompt(int restored, List<(ImageItemViewModel Item, string Reason)> failed)
+    {
+        var first = failed[0];
+        var reason = first.Reason;
+        var where = first.Item.Recycled!.OriginalFolder;
+        var text = restored > 0 ? L.F($"{Count(restored)} restored to their folder.") + " " : string.Empty;
+        text += failed.Count == 1
+            ? L.F($"«{first.Item.Name}» couldn't go back to {where}: {reason}")
+            : L.F($"{failed.Count} couldn't go back to their folder (for example {where}: {reason})");
+        return text + "\n\n" + (failed.Count == 1
+            ? L.T("Choose another folder or drive to restore it into; it stays in the recycle bin until then.")
+            : L.T("Choose another folder or drive to restore them into; they stay in the recycle bin until then."));
+    }
+
+    /// <summary>Why the original folder can't be used, in words.</summary>
+    private static string RestoreReason(RecycledFile file, Exception ex)
+    {
+        var root = Path.GetPathRoot(file.OriginalPath);
+        if (!string.IsNullOrEmpty(root) && !Directory.Exists(root))
+        {
+            var drive = root.TrimEnd('\\');
+            return L.F($"the drive {drive} isn't connected.");
+        }
+        if (ex is UnauthorizedAccessException) return L.T("Windows doesn't allow writing there.");
+        return L.T("the folder can't be created or used there.");
+    }
+
+    [RelayCommand]
+    private async Task ChooseRestoreFolder()
+    {
+        var pending = _restorePending;
+        Dialog = DialogKind.None;
+        if (pending.Count == 0 || PickFolder is null) return;
+        if (await PickFolder(L.T("Folder or drive to restore into")) is not { } folder)
+        {
+            Status = L.F($"{Count(pending.Count)} are still in the recycle bin.");
+            return;
+        }
+        _restorePending = new();
+        await RestoreIntoAsync(pending, folder);
+    }
+
+    private async Task RestoreIntoAsync(List<ImageItemViewModel> items, string folder)
+    {
+        var (restored, failed) = await RestoreAsync(items, folder);
+        Status = failed.Count == 0
+            ? L.F($"{Count(restored)} restored to {folder}.")
+            : L.F($"{Count(restored)} restored to {folder}; {failed.Count} couldn't be restored: {failed[0].Reason}");
+    }
+
+    /// <summary>Restores to their folder (or to <paramref name="folder"/>) and puts back in the library what lands in an indexed place.</summary>
+    private async Task<(int Restored, List<(ImageItemViewModel Item, string Reason)> Failed)> RestoreAsync(List<ImageItemViewModel> items, string? folder)
+    {
+        int restoredCount = 0;
+        var failed = new List<(ImageItemViewModel, string)>();
         await RunBusy(L.F($"Restoring {Count(items.Count)}…"), async () =>
         {
             var restored = await Task.Run(() =>
@@ -64,23 +152,21 @@ public partial class MainWindowViewModel
                 var done = new List<(ImageItemViewModel Item, string Path)>();
                 foreach (var item in items)
                 {
-                    try { done.Add((item, RecycleBin.Restore(item.Recycled!))); }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* counted as failed */ }
+                    try { done.Add((item, RecycleBin.Restore(item.Recycled!, folder))); }
+                    catch (Exception ex) when (RecycleBin.IsRestoreError(ex)) { failed.Add((item, RestoreReason(item.Recycled!, ex))); }
                 }
                 return done;
             });
             RemoveRecycled(restored.Select(r => r.Item));
             // Back in the library if they're in an indexed place (the folder watcher may add them too).
             var back = restored.Select(r => r.Path)
-                .Where(p => _roots.Any(root => IsUnder(p, root)) && ImageScanner.IsRelevant(p, _excluded))
+                .Where(p => _roots.Any(root => IsUnder(p, root)) && ImageScanner.IsRelevant(p, _excluded) && !_byPath.ContainsKey(p))
                 .Select(p => new ImageItemViewModel(new FileInfo(p))).ToList();
             AddItems(back);
             RebuildCatalogs(reapplyFilter: true);
-            int failed = items.Count - restored.Count;
-            Status = failed == 0
-                ? L.F($"{Count(restored.Count)} restored to their folder.")
-                : L.F($"{Count(restored.Count)} restored; {failed} couldn't be restored.");
+            restoredCount = restored.Count;
         });
+        return (restoredCount, failed);
     }
 
     /// <summary>Deletes recycle bin items for good (from the delete dialog in this view).</summary>

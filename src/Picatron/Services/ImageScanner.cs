@@ -1,4 +1,4 @@
-namespace Picatron.Services;
+﻿namespace Picatron.Services;
 
 public static class ImageScanner
 {
@@ -68,19 +68,77 @@ public static class ImageScanner
     /// Desktop at "OneDrive\Desktop", but the local "%USERPROFILE%\Desktop" usually still exists with files in
     /// it: both are returned, the one Windows uses first.
     /// </summary>
-    public static List<string> GetDesktopFolders()
+    public static List<string> GetDesktopFolders() => GetDesktops().Select(d => d.Path).ToList();
+
+    /// <summary>Where a Desktop folder lives, to name it in the tree.</summary>
+    public enum DesktopKind { Local, OneDrive, Public }
+
+    /// <summary>
+    /// Every Desktop folder of the user that exists, the one Windows uses first:
+    /// <list type="bullet">
+    /// <item>the Desktop Windows points at (which may already be inside OneDrive),</item>
+    /// <item>the local «%USERPROFILE%\Desktop», which keeps its files when OneDrive starts backing up the Desktop,</item>
+    /// <item>the Desktop inside each OneDrive (personal or work, «Desktop» or a localized name like «Escritorio»),</item>
+    /// <item>the public Desktop shared by every user (shown on everyone's desktop), only if it has images.</item>
+    /// </list>
+    /// </summary>
+    public static List<(string Path, DesktopKind Kind)> GetDesktops()
     {
-        var folders = new List<string>();
-        void Add(string? path)
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var oneDrives = OneDriveFolders(profile);
+        return GetDesktops(GetDesktopFolder(), profile, oneDrives, Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory));
+    }
+
+    /// <summary>Testable core of <see cref="GetDesktops()"/>.</summary>
+    internal static List<(string Path, DesktopKind Kind)> GetDesktops(string? windowsDesktop, string? profile, IReadOnlyList<string> oneDrives, string? publicDesktop)
+    {
+        var found = new List<(string Path, DesktopKind Kind)>();
+        DesktopKind KindOf(string path) =>
+            oneDrives.Any(o => path.StartsWith(Path.TrimEndingDirectorySeparator(o) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                ? DesktopKind.OneDrive : DesktopKind.Local;
+        void Add(string? path, DesktopKind? kind = null)
         {
             if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
             var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-            if (!folders.Any(f => string.Equals(f, full, StringComparison.OrdinalIgnoreCase))) folders.Add(full);
+            if (found.Any(f => string.Equals(f.Path, full, StringComparison.OrdinalIgnoreCase))) return;
+            found.Add((full, kind ?? KindOf(full)));
         }
-        Add(GetDesktopFolder());
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Add(windowsDesktop);
         if (!string.IsNullOrEmpty(profile)) Add(Path.Combine(profile, "Desktop"));
-        return folders;
+        foreach (var od in oneDrives)
+            foreach (var name in new[] { "Desktop", "Escritorio", "Bureau", "Schreibtisch", "Área de Trabalho", "Scrivania" })
+                Add(Path.Combine(od, name), DesktopKind.OneDrive);
+        if (!string.IsNullOrEmpty(publicDesktop) && HasImages(publicDesktop)) Add(publicDesktop, DesktopKind.Public);
+        return found;
+    }
+
+    /// <summary>The user's OneDrive folders: personal and work («OneDrive - Company»).</summary>
+    private static List<string> OneDriveFolders(string? profile)
+    {
+        var list = new List<string>();
+        foreach (var v in new[] { "OneDrive", "OneDriveConsumer", "OneDriveCommercial" })
+            if (Environment.GetEnvironmentVariable(v) is { Length: > 0 } p && Directory.Exists(p)) list.Add(p);
+        if (!string.IsNullOrEmpty(profile))
+        {
+            try { list.AddRange(Directory.EnumerateDirectories(profile, "OneDrive*")); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* no access to the profile */ }
+        }
+        return list.Select(p => Path.TrimEndingDirectorySeparator(Path.GetFullPath(p)))
+                   .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static bool HasImages(string folder)
+    {
+        try { return Directory.EnumerateFiles(folder).Any(f => Extensions.Contains(Path.GetExtension(f))); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>A junction or symbolic link (not a OneDrive placeholder, which is a reparse point without a target).</summary>
+    private static bool IsLink(DirectoryInfo dir)
+    {
+        if ((dir.Attributes & FileAttributes.ReparsePoint) == 0) return false;
+        try { return dir.LinkTarget is not null; }
+        catch (IOException) { return true; } // unreadable: don't risk a loop
     }
 
     /// <summary>Available fixed and removable drives, with the system one first.</summary>
@@ -127,10 +185,12 @@ public static class ImageScanner
         if (!Directory.Exists(root)) yield break;
         var skip = new HashSet<string>((skipFolders ?? Enumerable.Empty<string>())
             .Select(s => s.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), StringComparer.OrdinalIgnoreCase);
+        // Reparse points aren't skipped as a whole: OneDrive files and folders (especially «online-only» ones) are
+        // reparse points too. Only real links (junctions, symbolic links) are left out, to avoid loops.
         var options = new EnumerationOptions
         {
             IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint,
+            AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
         };
         var pending = new Stack<DirectoryInfo>();
         pending.Push(new DirectoryInfo(root));
@@ -146,7 +206,7 @@ public static class ImageScanner
             {
                 if (entry is DirectoryInfo sub)
                 {
-                    if (!sub.Name.StartsWith('.') && !excluded.Contains(sub.Name) && !skip.Contains(sub.FullName))
+                    if (!sub.Name.StartsWith('.') && !excluded.Contains(sub.Name) && !skip.Contains(sub.FullName) && !IsLink(sub))
                         pending.Push(sub);
                 }
                 else if (entry is FileInfo file && Extensions.Contains(file.Extension) && !file.Name.StartsWith('.'))

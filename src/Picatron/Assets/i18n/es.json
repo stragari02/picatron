@@ -873,5 +873,22 @@
   "Checked {0:N0} images · {1:N0} with this face…": "{0:N0} imágenes revisadas · {1:N0} con esta cara…",
   "No photos with this face among {0:N0} images.": "No hay fotos con esta cara entre {0:N0} imágenes.",
   "{0:N0} photos with this face among {1:N0} images checked.": "{0:N0} fotos con esta cara entre {1:N0} imágenes revisadas.",
-  "Click to include or leave out this face": "Haz clic para incluir o dejar fuera esta cara"
+  "Click to include or leave out this face": "Haz clic para incluir o dejar fuera esta cara",
+  "Desktop (OneDrive)": "Escritorio (OneDrive)",
+  "Public desktop": "Escritorio público",
+  "Folder or drive to restore into": "Carpeta o unidad donde restaurar",
+  "«{0}» couldn't go back to {1}: {2}": "«{0}» no pudo volver a {1}: {2}",
+  "{0} couldn't go back to their folder (for example {1}: {2})": "{0} no pudieron volver a su carpeta (por ejemplo {1}: {2})",
+  "Choose another folder or drive to restore it into; it stays in the recycle bin until then.": "Elige otra carpeta o unidad donde restaurarla; mientras tanto sigue en la papelera.",
+  "Choose another folder or drive to restore them into; they stay in the recycle bin until then.": "Elige otra carpeta o unidad donde restaurarlas; mientras tanto siguen en la papelera.",
+  "the drive {0} isn't connected.": "la unidad {0} no está conectada.",
+  "Windows doesn't allow writing there.": "Windows no permite escribir ahí.",
+  "the folder can't be created or used there.": "la carpeta no se puede crear ni usar ahí.",
+  "{0} are still in the recycle bin.": "{0} siguen en la papelera.",
+  "{0} restored to {1}.": "{0} restaurada(s) en {1}.",
+  "{0} restored to {1}; {2} couldn't be restored: {3}": "{0} restaurada(s) en {1}; {2} no se pudieron restaurar: {3}",
+  "Restore to another folder or drive…": "Restaurar en otra carpeta o unidad…",
+  "Restore elsewhere": "Restaurar en otro lugar",
+  "Not now": "Ahora no",
+  "Choose folder or drive…": "Elegir carpeta o unidad…"
 }

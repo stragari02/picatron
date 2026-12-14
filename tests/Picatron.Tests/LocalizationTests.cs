@@ -37,6 +37,34 @@ public static class LocalizationTests
     }
 
     [Test]
+    public static void DesktopsMovedToOneDriveAreAllFound()
+    {
+        var root = Directory.CreateTempSubdirectory("picatron-desktops-").FullName;
+        try
+        {
+            string Dir(params string[] parts) => Directory.CreateDirectory(Path.Combine([root, .. parts])).FullName;
+            var local = Dir("profile", "Desktop");                         // stays with its old files
+            var redirected = Dir("profile", "OneDrive", "Escritorio");      // where Windows points the Desktop now
+            var work = Dir("profile", "OneDrive - Company", "Desktop");     // a work OneDrive also backing it up
+            var pub = Dir("Public", "Desktop");
+            File.WriteAllBytes(Path.Combine(pub, "shared.jpg"), [1]);
+            var oneDrives = new[] { Path.Combine(root, "profile", "OneDrive"), Path.Combine(root, "profile", "OneDrive - Company") };
+
+            var found = ImageScanner.GetDesktops(redirected, Path.Combine(root, "profile"), oneDrives, pub);
+            Assert.True(found.Count == 4, "all four: " + string.Join(" | ", found));
+            Assert.True(found[0] == (redirected, ImageScanner.DesktopKind.OneDrive), "the one Windows uses first, marked as OneDrive");
+            Assert.True(found.Contains((local, ImageScanner.DesktopKind.Local)), "the local Desktop is still there");
+            Assert.True(found.Contains((work, ImageScanner.DesktopKind.OneDrive)), "the work OneDrive Desktop");
+            Assert.True(found.Contains((pub, ImageScanner.DesktopKind.Public)), "the public Desktop, since it has images");
+
+            File.Delete(Path.Combine(pub, "shared.jpg"));
+            Assert.True(!ImageScanner.GetDesktops(local, Path.Combine(root, "profile"), [], pub).Any(d => d.Kind == ImageScanner.DesktopKind.Public),
+                "a public Desktop with no images (just shortcuts) isn't listed");
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    [Test]
     public static void FolderNamesAreValidated()
     {
         foreach (var ok in new[] { "Vacaciones 2026", "fotos.raw", "Año nuevo", "a" })

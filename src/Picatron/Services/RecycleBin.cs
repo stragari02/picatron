@@ -46,15 +46,24 @@ public static class RecycleBin
         return list.OrderByDescending(f => f.DeletedAt).ToList();
     }
 
-    /// <summary>Puts the file back where it was (with « (2)» if that name is taken now). Returns the final path.</summary>
-    public static string Restore(RecycledFile file)
+    /// <summary>
+    /// Puts the file back where it was, or into <paramref name="folder"/> if given (with « (2)» if that name is
+    /// taken now). Returns the final path. Throws when it can't (see <see cref="IsRestoreError"/>): for example the
+    /// original drive isn't connected any more, or there's no permission to write there.
+    /// </summary>
+    public static string Restore(RecycledFile file, string? folder = null)
     {
-        Directory.CreateDirectory(file.OriginalFolder);
-        var target = FileOperations.UniquePath(file.OriginalPath);
-        File.Move(file.DataPath, target);
+        var targetFolder = folder ?? file.OriginalFolder;
+        Directory.CreateDirectory(targetFolder);
+        var target = FileOperations.UniquePath(Path.Combine(targetFolder, file.OriginalName));
+        File.Move(file.DataPath, target); // also across drives (copies, then removes it from the bin)
         TryDelete(file.InfoPath);
         return target;
     }
+
+    /// <summary>Errors that mean «it can't go there» (the file stays in the recycle bin).</summary>
+    public static bool IsRestoreError(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException;
 
     /// <summary>Deletes the file for good. True if it's gone.</summary>
     public static bool Delete(RecycledFile file)

@@ -298,6 +298,17 @@
           </StackPanel>
         </StackPanel>
 
+        <!-- Recycle bin: files that can't go back to their folder -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsRestoreElsewhereDialog}">
+          <TextBlock Text="{l:Tr 'Restore elsewhere'}" Classes="brand" FontSize="21" />
+          <TextBlock Text="{Binding RestoreElsewherePrompt}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="{l:Tr 'Not now'}" Command="{Binding CloseDialogCommand}" />
+            <Button Content="{l:Tr 'Choose folder or drive…'}" Classes="accent" x:Name="ChooseRestoreFolderButton"
+                    Command="{Binding ChooseRestoreFolderCommand}" />
+          </StackPanel>
+        </StackPanel>
+
         <!-- Compare two folders -->
         <StackPanel Spacing="10" IsVisible="{Binding IsCompareDialog}">
           <TextBlock Text="{l:Tr 'Compare folders'}" Classes="brand" FontSize="21" />
