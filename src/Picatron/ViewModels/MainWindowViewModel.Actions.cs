@@ -64,6 +64,7 @@ public partial class MainWindowViewModel
         OpenEditorCommand.NotifyCanExecuteChanged();
         ShowOnMapCommand.NotifyCanExecuteChanged();
         FindCopiesCommand.NotifyCanExecuteChanged();
+        FindFacesCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsBusyChanged(bool value)
@@ -456,7 +457,7 @@ public partial class MainWindowViewModel
             });
             PushMoveUndo(L.F($"move {Count(done.Count)}"), done.Select(d => (d.Item1.Path, d.Item2!)).ToList());
             ApplyFileChanges(done);
-            var msg = $"{Count(done.Count)} movida(s) a {folder}";
+            var msg = L.F($"{Count(done.Count)} moved to {folder}");
             if (renamed > 0) msg += L.F($" ({renamed} with another name because one with the same name already existed)");
             if (errors.Count > 0) msg += L.F($"; errors: {string.Join("; ", errors.Take(3))}");
             Status = msg + ".";

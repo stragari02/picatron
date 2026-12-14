@@ -1,7 +1,10 @@
 namespace Picatron.Services;
 
-/// <summary>A file found by the copy search: how similar it looks (0–100 %, 0 = unknown) and whether its name matches.</summary>
-public sealed record SimilarMatch(string Path, int Similarity, bool SameName)
+/// <summary>
+/// A file found by the copy search: how similar it looks (0–100 %, 0 = unknown) and whether its name matches.
+/// In a face search, <paramref name="Faces"/> is how many of its faces match and Similarity is the best face's.
+/// </summary>
+public sealed record SimilarMatch(string Path, int Similarity, bool SameName, int Faces = 0)
 {
     /// <summary>Looks like the source (above the threshold), whatever its name.</summary>
     public bool LooksSame => Similarity >= SimilarSearch.MinSimilarity;

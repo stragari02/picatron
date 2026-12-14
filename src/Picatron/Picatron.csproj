@@ -45,5 +45,8 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
     <PackageReference Include="LibVLCSharp.Avalonia" Version="3.10.2" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+    <!-- Face recognition (MIT): SCRFD detector + ArcFace embeddings, run on ONNX Runtime (native, CPU) -->
+    <PackageReference Include="FaceAiSharp.Bundle" Version="0.6.38" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.26.0" />
   </ItemGroup>
 </Project>

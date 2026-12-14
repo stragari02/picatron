@@ -18,6 +18,12 @@ public partial class SimilarSearchView : UserControl
             vm.SimilarSearch.OpenEntryCommand.Execute(entry);
     }
 
+    /// <summary>A click on a face's box on the image includes it in the search or leaves it out.</summary>
+    private void OnFaceBoxTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is SourceFaceViewModel face) face.ToggleCommand.Execute(null);
+    }
+
     /// <summary>Click on a result selects it like a gallery card (Ctrl toggles, Shift selects a range); its buttons don't.</summary>
     private void OnResultTapped(object? sender, TappedEventArgs e)
     {

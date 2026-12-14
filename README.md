@@ -51,6 +51,7 @@ Picatron works on your files exactly where they live: no import step, no account
 - **Stays in sync:** files copied, renamed or deleted by other programs show up without a manual refresh.
 - Virtualized mosaic gallery that stays smooth with 20,000+ images, plus a monthly timeline, search, filters (media type, date, size, shape) and smart catalogs (recent, screenshots, by year, by format).
 - **Find copies of one image** (right-click → Find copies of this image…): a split window shows the image and its details on the left and, on the right, a drive and folder browser to choose where to look; it lists files with the same name and images that look more than 90 % alike (resized, re-encoded or converted), with their similarity. The image itself is never listed, even when searching its own folder or reaching it by another path. Results can be selected (click, Ctrl, Shift) and the main selection bar floats over the window to rotate, rename, move, delete, rate them and more; the list follows the changes, and the gallery selection comes back on close.
+- **Find this face in other photos** (right-click a photo, or the selection bar's More menu): the same window, in face mode. The faces in the photo are found and numbered (on the image and as small crops; a click leaves one out), and the search lists photos where any chosen face appears with 90 % or more similarity, with how many faces match. Everything runs offline. 90 % is the model's same-person threshold, so it finds the same people in other photos, not only copies; 100 % is the same face in the same photo.
 - Hovering a photo frosts its top half and shows the **album it belongs to** (or its folder).
 - HEIC, AVIF, TIFF, camera RAW and video thumbnails through the Windows shell; built-in video playback with LibVLC.
 - **English and Spanish** UI (Settings → Language), four color themes and an optional translucent selection bar.
@@ -138,6 +139,7 @@ flowchart LR
 | Image decoding | **SkiaSharp** (bundled with Avalonia) | Already in the process; supports native JPEG downscaled decoding (1/2, 1/4, 1/8), which is much faster than decoding at full size. |
 | Exotic formats | **Windows Shell (IShellItemImageFactory)** | Gives HEIC, RAW, AVIF and video thumbnails using the codecs the user already has, instead of bundling large native libraries. |
 | Video | **LibVLCSharp + LibVLC 3** | Plays almost anything without depending on the system's codecs. |
+| Face recognition | **FaceAiSharp** (SCRFD + ArcFace on ONNX Runtime, CPU) | Runs entirely offline, with no cloud service or Python; the models are loaded only the first time a face search is used. Adds about 80 MB (the ArcFace model is 63 MB). |
 | Metadata and forensics | **Custom parsers** (PNG, JPEG, GIF, BMP, WebP, ICO, TIFF/EXIF) | They have to tolerate tampered and malformed files and report byte offsets. General-purpose metadata libraries hide exactly the anomalies the analyzer needs to see. |
 | Static analysis | **Semgrep** (custom rules) + SonarAnalyzer | Project-specific rules (async void, unbounded file reads, relative process paths) catch the bugs that matter for this codebase. |
 | Packaging | PowerShell scripts, `dotnet publish` | Two options: a portable framework-dependent ZIP (~64 MB) and self-contained single-file builds. |
@@ -272,7 +274,7 @@ picatron/
 
 ## Testing & Quality Assurance
 
-**Unit and integration tests:** 27 tests, all passing.
+**Unit and integration tests:** 29 tests, all passing.
 
 ```bash
 dotnet run --project tests/Picatron.Tests
@@ -325,6 +327,8 @@ Third-party components keep their own licenses:
 - Font Awesome Free icons: SIL OFL 1.1 (see `src/Picatron/Assets/FontAwesome/LICENSE.txt`).
 - Pacifico font: SIL OFL 1.1 (see `src/Picatron/Assets/Pacifico/OFL.txt`).
 - LibVLC: LGPL 2.1+.
+- FaceAiSharp: MIT; ONNX Runtime: MIT; SixLabors.ImageSharp (pulled in by FaceAiSharp): Six Labors Split License.
+- Face models: ArcFace (ONNX Model Zoo, Apache 2.0) and SCRFD (InsightFace, with its own license file in the NuGet package; InsightFace's pretrained models are offered for non-commercial research use). Review these terms before any commercial distribution.
 
 Feedback, bug reports and ideas are welcome (pull requests are not accepted). Open an issue or reach out:
 **LinkedIn:** _[your-profile](#)_ · **Portfolio:** _[your-site](#)_

@@ -36,6 +36,7 @@ public static class Icons
         ("Compare", [0xf0db]),         // table-columns
         ("Analyze", [0xf002]),         // magnifying-glass
         ("Search", [0xf002]),          // magnifying-glass
+        ("Face", [0xf2bd, 0xf007]),    // circle-user (or user)
         ("More", [0xf142]),            // ellipsis-vertical
         ("Delete", [0xf2ed]),          // trash-can
         ("SelectAll", [0xf560]),       // check-double

@@ -858,5 +858,20 @@
   "Stop": "Detener",
   "Open with the default app": "Abrir con la aplicación predeterminada",
   "No copies found there. Try a larger folder or a whole drive.": "No se encontraron copias ahí. Prueba con una carpeta más grande o una unidad entera.",
-  "Choose where to search and press Search: copies with the same name or that look more than 90 % alike will appear here.": "Elige dónde buscar y pulsa Buscar: aquí aparecerán las copias con el mismo nombre o que se parezcan más de un 90 %."
+  "Choose where to search and press Search: copies with the same name or that look more than 90 % alike will appear here.": "Elige dónde buscar y pulsa Buscar: aquí aparecerán las copias con el mismo nombre o que se parezcan más de un 90 %.",
+  "Find this face": "Buscar esta cara",
+  "Find this face in other photos…": "Buscar esta cara en otras fotos…",
+  "Choose where to search and press Search: photos where one of the chosen faces appears (90 % or more alike) will appear here.": "Elige dónde buscar y pulsa Buscar: aquí aparecerán las fotos donde salga alguna de las caras elegidas (90 % o más de parecido).",
+  "No photos with this face there. Try a larger folder or a whole drive.": "No hay fotos con esta cara ahí. Prueba con una carpeta más grande o una unidad entera.",
+  "same face · {0} %": "misma cara · {0} %",
+  "{0} faces match · {1} %": "{0} caras coinciden · {1} %",
+  "Looking for faces in this image…": "Buscando caras en esta imagen…",
+  "No faces were found in this image.": "No se encontraron caras en esta imagen.",
+  "1 face found.": "1 cara encontrada.",
+  "{0} faces found: click one to leave it out of the search.": "{0} caras encontradas: haz clic en una para dejarla fuera de la búsqueda.",
+  "Face recognition isn't available: {0}": "El reconocimiento facial no está disponible: {0}",
+  "Checked {0:N0} images · {1:N0} with this face…": "{0:N0} imágenes revisadas · {1:N0} con esta cara…",
+  "No photos with this face among {0:N0} images.": "No hay fotos con esta cara entre {0:N0} imágenes.",
+  "{0:N0} photos with this face among {1:N0} images checked.": "{0:N0} fotos con esta cara entre {1:N0} imágenes revisadas.",
+  "Click to include or leave out this face": "Haz clic para incluir o dejar fuera esta cara"
 }

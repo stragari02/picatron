@@ -15,6 +15,39 @@
       <Setter Property="Background" Value="{DynamicResource T.Card}" />
       <Setter Property="BoxShadow" Value="0 3 10 0 #40000000" />
     </Style>
+    <Style Selector="ItemsControl.faceboxes > ContentPresenter" x:DataType="vm:SourceFaceViewModel">
+      <Setter Property="Canvas.Left" Value="{Binding Left}" />
+      <Setter Property="Canvas.Top" Value="{Binding Top}" />
+    </Style>
+    <Style Selector="Border.facenum">
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="CornerRadius" Value="6" />
+      <!-- Above the box, so the number never covers a small face -->
+      <Setter Property="Margin" Value="0,-32,0,0" />
+    </Style>
+    <Style Selector="Border.facenum.off">
+      <Setter Property="Background" Value="#99555555" />
+    </Style>
+    <Style Selector="Button.facechip">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.facechip.off">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Border.chipnum">
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+      <Setter Property="CornerRadius" Value="0,0,8,0" />
+      <Setter Property="Padding" Value="5,0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
     <Style Selector="Button.place">
       <Setter Property="Padding" Value="10,5" />
       <Setter Property="FontSize" Value="12" />
@@ -24,7 +57,7 @@
   <Grid Background="{DynamicResource T.Window}" RowDefinitions="Auto,*">
     <Border Grid.Row="0" Background="{DynamicResource T.Bar}" Padding="16,10">
       <Grid ColumnDefinitions="Auto,*,Auto">
-        <TextBlock Text="{l:Tr 'Find copies'}" Classes="brand" FontSize="21" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding SimilarSearch.Title}" Classes="brand" FontSize="21" VerticalAlignment="Center" />
         <TextBlock Grid.Column="1" Text="{Binding SimilarSearch.Source.Name, FallbackValue=''}" Foreground="{DynamicResource T.TextSec}"
                    VerticalAlignment="Center" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" />
         <Button Grid.Column="2" Classes="icon" Command="{Binding SimilarSearch.CloseCommand}" ToolTip.Tip="{l:Tr 'Close (Esc)'}"
@@ -36,11 +69,65 @@
 
     <Grid Grid.Row="1" ColumnDefinitions="2*,3*">
       <!-- ── Left: the image and its basic information ── -->
-      <Grid RowDefinitions="*,Auto" Margin="16,16,8,16">
+      <Grid RowDefinitions="*,Auto,Auto" Margin="16,16,8,16">
         <Border Background="{DynamicResource T.Panel}" CornerRadius="14" ClipToBounds="True" Padding="8">
-          <Image Source="{Binding SimilarSearch.Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+          <Panel>
+            <Image Source="{Binding SimilarSearch.Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality"
+                   IsVisible="{Binding !SimilarSearch.HasFaces}" />
+            <!-- Face mode: the image in a frame of fixed width with a numbered box on each face found -->
+            <Viewbox Stretch="Uniform" IsVisible="{Binding SimilarSearch.HasFaces}">
+              <Panel Width="1000" Height="{Binding SimilarSearch.FaceFrameHeight}">
+                <Image Source="{Binding SimilarSearch.Preview}" Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <ItemsControl Classes="faceboxes" ItemsSource="{Binding SimilarSearch.Faces}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SourceFaceViewModel">
+                      <Panel Width="{Binding Width}" Height="{Binding Height}" Cursor="Hand" Background="Transparent" Tapped="OnFaceBoxTapped">
+                        <Border BorderThickness="6" CornerRadius="8" BorderBrush="{DynamicResource T.Accent}" IsVisible="{Binding IsChosen}" />
+                        <Border BorderThickness="4" CornerRadius="8" BorderBrush="#99FFFFFF" IsVisible="{Binding !IsChosen}" />
+                        <Border Classes="facenum" Classes.off="{Binding !IsChosen}">
+                          <TextBlock Text="{Binding Label}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource T.OnAccent}" />
+                        </Border>
+                      </Panel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Panel>
+            </Viewbox>
+          </Panel>
         </Border>
-        <Border Grid.Row="1" Background="{DynamicResource T.Panel}" CornerRadius="14" Padding="14,10" Margin="0,12,0,0">
+
+        <!-- Face mode: what was found, and the faces to look for (a click leaves one out) -->
+        <Border Grid.Row="1" Background="{DynamicResource T.Panel}" CornerRadius="14" Padding="14,10" Margin="0,12,0,0"
+                IsVisible="{Binding SimilarSearch.IsFaceMode}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding SimilarSearch.FacesStatus}" Foreground="{DynamicResource T.TextSec}" TextWrapping="Wrap" />
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding SimilarSearch.IsDetecting}" />
+            <ItemsControl ItemsSource="{Binding SimilarSearch.Faces}" IsVisible="{Binding SimilarSearch.HasFaces}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SourceFaceViewModel">
+                  <Button Classes="facechip" Classes.off="{Binding !IsChosen}" Command="{Binding ToggleCommand}"
+                          ToolTip.Tip="{l:Tr 'Click to include or leave out this face'}">
+                    <Panel Width="60" Height="60">
+                      <Image Source="{Binding Crop}" Stretch="UniformToFill" />
+                      <Border CornerRadius="10" BorderThickness="3" BorderBrush="{DynamicResource T.Accent}" IsVisible="{Binding IsChosen}" />
+                      <Border Classes="chipnum">
+                        <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource T.OnAccent}" />
+                      </Border>
+                    </Panel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="{DynamicResource T.Panel}" CornerRadius="14" Padding="14,10" Margin="0,12,0,0">
           <ItemsControl ItemsSource="{Binding SimilarSearch.Info}" Grid.IsSharedSizeScope="True">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SearchInfoRow">
@@ -189,9 +276,9 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <TextBlock Text="{l:Tr 'No copies found there. Try a larger folder or a whole drive.'}" Foreground="{DynamicResource T.TextTer}"
+          <TextBlock Text="{Binding SimilarSearch.NoResultsText}" Foreground="{DynamicResource T.TextTer}"
                      HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding SimilarSearch.NoResults}" />
-          <TextBlock Text="{l:Tr 'Choose where to search and press Search: copies with the same name or that look more than 90 % alike will appear here.'}"
+          <TextBlock Text="{Binding SimilarSearch.IntroText}"
                      Foreground="{DynamicResource T.TextTer}" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"
                      HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !SimilarSearch.Searched}" />
         </Panel>

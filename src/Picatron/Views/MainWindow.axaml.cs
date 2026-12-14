@@ -329,6 +329,8 @@ public partial class MainWindow : Window
             menu.Items.Add(WithIcon(Item(L.T("Open"), async () => { ResetZoom(); await vm.Open(item); }), "I.OpenImage"));
             menu.Items.Add(WithIcon(Item(L.T("Show in folder"), () => Services.SystemExplorer.Reveal(item.Path)), "I.FolderOpen"));
             menu.Items.Add(WithIcon(Item(L.T("Find copies of this image…"), () => vm.FindCopiesCommand.Execute(null)), "I.Search"));
+            if (!item.IsVideo)
+                menu.Items.Add(WithIcon(Item(L.T("Find this face in other photos…"), () => vm.FindFacesCommand.Execute(null)), "I.Face"));
             menu.Items.Add(new Separator());
         }
         menu.Items.Add(WithIcon(Item(L.T("Rotate left"), () => vm.AskRotateCommand.Execute("left")), "I.RotateLeft"));

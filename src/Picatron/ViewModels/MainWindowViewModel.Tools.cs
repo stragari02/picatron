@@ -103,7 +103,16 @@ public partial class MainWindowViewModel
     private bool CanFindCopies() => SelectionCount == 1 && !IsBusy && !IsRecycleMode;
 
     [RelayCommand(CanExecute = nameof(CanFindCopies))]
-    private void FindCopies()
+    private void FindCopies() => OpenSimilarSearch(faces: false);
+
+    // Faces need a still image (videos aren't analysed).
+    private bool CanFindFaces() => CanFindCopies() && FirstSelected() is { IsVideo: false };
+
+    /// <summary>Same window, looking for other photos of the people in this one (face recognition).</summary>
+    [RelayCommand(CanExecute = nameof(CanFindFaces))]
+    private void FindFaces() => OpenSimilarSearch(faces: true);
+
+    private void OpenSimilarSearch(bool faces)
     {
         if (FirstSelected() is not { } item) return;
         // The gallery selection is put aside while the window is open (results are selected instead) and given back on close.
@@ -133,7 +142,8 @@ public partial class MainWindowViewModel
                 var transient = new ImageItemViewModel(new FileInfo(path));
                 ApplyNotes(transient);
                 return transient;
-            });
+            },
+            faces);
         SetSelection([], null);
     }
 

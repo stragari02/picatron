@@ -1201,6 +1201,9 @@
                   <MenuItem Header="{l:Tr 'Find copies of this image…'}" Command="{Binding FindCopiesCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Search}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem Header="{l:Tr 'Find this face in other photos…'}" Command="{Binding FindFacesCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource I.Face}" Width="16" Height="16" /></MenuItem.Icon>
+                  </MenuItem>
                   <MenuItem Header="{l:Tr 'Find duplicates'}" Command="{Binding FindDuplicatesCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource I.Duplicates}" Width="16" Height="16" /></MenuItem.Icon>
                   </MenuItem>
