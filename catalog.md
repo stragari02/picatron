@@ -5,6 +5,12 @@ app grew. Add a new entry at the top with each commit (short hash, date, summary
 
 ---
 
+### 881846a · 2026-12-14 · Every desktop in the tree, restore to another folder
+- Each desktop gets a labeled shortcut at the top of the folder tree: **Desktop** (local), **Desktop (OneDrive)** when OneDrive moved it (Desktop, Escritorio, Bureau…) and **Public desktop** when it holds images.
+- OneDrive files that live only in the cloud are now indexed (they were skipped as reparse points); junctions and symbolic links are still skipped.
+- Recycle bin: if an image can't go back to its folder (drive disconnected, folder Windows won't let you write to), a dialog explains why and asks for another folder or drive; it stays in the recycle bin until then.
+- **Restore to another folder or drive…** in the selection bar and the context menu restores straight into a folder you pick, with a free name if one is taken.
+
 ### ad1f4c8 · 2026-12-14 · Drag selection like Explorer
 - Press on an empty spot of the gallery and drag: a translucent accent rectangle follows the pointer and every card it touches is selected (the selection bar appears and works on them).
 - **Ctrl** + drag toggles the touched cards against the previous selection, **Shift** + drag adds them. Past the top or bottom edge the view scrolls by itself (faster the further away), and a plain click on an empty spot unselects everything.
