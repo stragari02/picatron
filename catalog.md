@@ -5,6 +5,15 @@ app grew. Add a new entry at the top with each commit (short hash, date, summary
 
 ---
 
+### 47b4e38 · 2026-12-14 · Find copies of one image
+- With one image selected: right-click → **Find copies of this image…** (also in the selection bar's More menu).
+- A split window: the image and its basic information (name, folder, format, size, date, dimensions) on the left; on the right a browser for drives and folders (This PC, Pictures, Desktop, the image's folder, a path box, up one level, or the system picker).
+- **Search** looks in the selected folder or drive (with or without subfolders) for files with the same name (any extension) and images that look more than 90 % alike, using the perceptual fingerprint. Results appear as they're found, most alike first, with thumbnails, the similarity and buttons to show them in the folder or open them; the search can be stopped.
+- Fingerprints already in the index are reused and new ones are saved for next time.
+
+### 7f69abe · 2026-12-14 · Catalog entry
+- catalog.md entry for the folder drag and compare features.
+
 ### fe4b587 · 2026-12-14 · Drag folders and compare folders
 - Tree folders can be dragged onto another folder to move them; Ctrl copies. A confirmation shows what moves where, the target lights up while dragging, and Ctrl+Z undoes it (an undone copy goes to the recycle bin).
 - Images inside a moved folder keep their ratings, tags and albums; folders dragged in from Explorer are indexed.
