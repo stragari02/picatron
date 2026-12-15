@@ -876,6 +876,7 @@
   "Click to include or leave out this face": "Haz clic para incluir o dejar fuera esta cara",
   "Desktop (OneDrive)": "Escritorio (OneDrive)",
   "Public desktop": "Escritorio público",
+  "Local desktop": "Escritorio local (sin OneDrive)",
   "Folder or drive to restore into": "Carpeta o unidad donde restaurar",
   "«{0}» couldn't go back to {1}: {2}": "«{0}» no pudo volver a {1}: {2}",
   "{0} couldn't go back to their folder (for example {1}: {2})": "{0} no pudieron volver a su carpeta (por ejemplo {1}: {2})",

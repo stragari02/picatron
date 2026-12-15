@@ -52,7 +52,7 @@ public static class LocalizationTests
 
             var found = ImageScanner.GetDesktops(redirected, Path.Combine(root, "profile"), oneDrives, pub);
             Assert.True(found.Count == 4, "all four: " + string.Join(" | ", found));
-            Assert.True(found[0] == (redirected, ImageScanner.DesktopKind.OneDrive), "the one Windows uses first, marked as OneDrive");
+            Assert.True(found[0] == (redirected, ImageScanner.DesktopKind.Main), "the one Windows shows first, as the main Desktop even inside OneDrive");
             Assert.True(found.Contains((local, ImageScanner.DesktopKind.Local)), "the local Desktop is still there");
             Assert.True(found.Contains((work, ImageScanner.DesktopKind.OneDrive)), "the work OneDrive Desktop");
             Assert.True(found.Contains((pub, ImageScanner.DesktopKind.Public)), "the public Desktop, since it has images");
@@ -60,6 +60,8 @@ public static class LocalizationTests
             File.Delete(Path.Combine(pub, "shared.jpg"));
             Assert.True(!ImageScanner.GetDesktops(local, Path.Combine(root, "profile"), [], pub).Any(d => d.Kind == ImageScanner.DesktopKind.Public),
                 "a public Desktop with no images (just shortcuts) isn't listed");
+            Assert.True(ImageScanner.GetDesktops(local, Path.Combine(root, "profile"), [], null) is [(var only, ImageScanner.DesktopKind.Main)] && only == local,
+                "without OneDrive the local Desktop is the main one, listed once");
         }
         finally { Directory.Delete(root, recursive: true); }
     }

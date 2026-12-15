@@ -80,14 +80,15 @@ public partial class MainWindowViewModel
                     roots.Insert(Math.Min(1, roots.Count), (desktop, _tree.Ensure(desktop)));
                 _tree.Pin(desktop);
             }
-            // …and each one also gets a named entry at the top of the tree, so the local Desktop and the one
-            // OneDrive backs up are told apart without digging into C:\Users\…
+            // …and each one also gets a named entry at the top of the tree. "Desktop" is always the one Windows
+            // shows on screen, even when OneDrive moved it to "OneDrive\Desktop"; the others are named apart.
             foreach (var (desktop, kind) in ImageScanner.GetDesktops())
                 _tree.AddShortcut(desktop, kind switch
                 {
+                    ImageScanner.DesktopKind.Main => L.T("Desktop"),
                     ImageScanner.DesktopKind.OneDrive => L.T("Desktop (OneDrive)"),
                     ImageScanner.DesktopKind.Public => L.T("Public desktop"),
-                    _ => L.T("Desktop"),
+                    _ => L.T("Local desktop"),
                 });
         }
         else

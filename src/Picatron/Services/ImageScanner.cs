@@ -70,8 +70,11 @@ public static class ImageScanner
     /// </summary>
     public static List<string> GetDesktopFolders() => GetDesktops().Select(d => d.Path).ToList();
 
-    /// <summary>Where a Desktop folder lives, to name it in the tree.</summary>
-    public enum DesktopKind { Local, OneDrive, Public }
+    /// <summary>
+    /// Where a Desktop folder lives, to name it in the tree. <see cref="Main"/> is the one Windows shows on screen,
+    /// wherever it is (often «OneDrive\Desktop»); the others are extra copies that still hold files.
+    /// </summary>
+    public enum DesktopKind { Main, Local, OneDrive, Public }
 
     /// <summary>
     /// Every Desktop folder of the user that exists, the one Windows uses first:
@@ -103,7 +106,7 @@ public static class ImageScanner
             if (found.Any(f => string.Equals(f.Path, full, StringComparison.OrdinalIgnoreCase))) return;
             found.Add((full, kind ?? KindOf(full)));
         }
-        Add(windowsDesktop);
+        Add(windowsDesktop, DesktopKind.Main);
         if (!string.IsNullOrEmpty(profile)) Add(Path.Combine(profile, "Desktop"));
         foreach (var od in oneDrives)
             foreach (var name in new[] { "Desktop", "Escritorio", "Bureau", "Schreibtisch", "Área de Trabalho", "Scrivania" })
