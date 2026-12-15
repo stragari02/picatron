@@ -5,6 +5,10 @@ app grew. Add a new entry at the top with each commit (short hash, date, summary
 
 ---
 
+### e696960 · 2026-12-15 · "Desktop" is the desktop Windows shows
+- When OneDrive backs up the Desktop, Windows shows `OneDrive\Desktop` on screen: that folder is now the **Desktop** shortcut (it was labeled "Desktop (OneDrive)").
+- The old `%USERPROFILE%\Desktop` left behind is listed as **Local desktop**; other OneDrive desktops keep "Desktop (OneDrive)".
+
 ### 881846a · 2026-12-14 · Every desktop in the tree, restore to another folder
 - Each desktop gets a labeled shortcut at the top of the folder tree: **Desktop** (local), **Desktop (OneDrive)** when OneDrive moved it (Desktop, Escritorio, Bureau…) and **Public desktop** when it holds images.
 - OneDrive files that live only in the cloud are now indexed (they were skipped as reparse points); junctions and symbolic links are still skipped.
